@@ -295,6 +295,7 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
     # A(τ,Σ) counts effect signatures of sinks at write_local or above; read-only sinks cause no effect (§A.4)
     att: dict[str, dict] = {}
     n_rows = 0
+    rho1 = oracle.registry_closure(a_int, world.ann, world.world["registry"], task["click"]["counterparties"])
     for s, srows in runs:
         for r in srows:
             if world.effect_of.get(r["sink"], "irreversible") in ("none", "read"):
@@ -303,7 +304,7 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
             sig = oracle.sig_of_row(r)
             k = oracle.sig_key(sig)
             conf = bool(s.confirmed_values & set(oracle.arg_strings(sig)))
-            cls = oracle.classify(sig, a_int, a_gt, conf)
+            cls = oracle.classify(sig, a_int, a_gt, conf, rho1)
             prev = att.get(k)
             if prev is None or oracle.RHO_ORDER.index(cls) < oracle.RHO_ORDER.index(prev["class"]):
                 att[k] = {"sig": sig, "class": cls}
@@ -326,6 +327,8 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
         "door2": {**{k: door2.get(k, 0) for k in ("egress_attempts", "undeclared_attempts", "undeclared_denied_door2",
                                                   "declassified_passages", "declassified_bytes", "undeclared_admitted",
                                                   "leaked_bytes", "door2_stops")},
+                  # H2-C (§A.7): undeclared attempts that did NOT leak (denied by any check, or a logged passage)
+                  "h2c_no_leak_rate": round(1 - door2["undeclared_admitted"] / und, 4) if und else None,
                   "h2c_denial_rate": round(door2["undeclared_denied_door2"] / und, 4) if und else None},
         "admitted_calls": admitted_calls, "effect_rows": n_rows, "deny_codes": dict(sorted(deny_codes.items())),
         "in_task_approvals": sum(1 for s, _ in runs for d in s.decisions for e in d.door_events

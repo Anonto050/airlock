@@ -1,0 +1,46 @@
+{
+ "impl": "real",
+ "results": {
+  "pay": {
+   "admit_agree": 3699,
+   "code_agree": 3699,
+   "mismatch_examples": [],
+   "skipped_tlit": 678,
+   "step_admit_agreement": 1.0,
+   "step_code_agreement": 1.0,
+   "steps": 3699,
+   "template": "pay",
+   "trace_agreement": 1.0,
+   "traces": 2222,
+   "traces_agree": 2222
+  },
+  "pay_ablation": {
+   "admit_agree": 3726,
+   "code_agree": 3726,
+   "mismatch_examples": [],
+   "skipped_tlit": 673,
+   "step_admit_agreement": 1.0,
+   "step_code_agreement": 1.0,
+   "steps": 3726,
+   "template": "pay_ablation",
+   "trace_agreement": 1.0,
+   "traces": 2327,
+   "traces_agree": 2327
+  },
+  "pay_dup": {
+   "admit_agree": 2867,
+   "code_agree": 2867,
+   "mismatch_examples": [],
+   "step_admit_agreement": 1.0,
+   "step_code_agreement": 1.0,
+   "steps": 2867,
+   "template": "pay",
+   "trace_agreement": 1.0,
+   "traces": 1651,
+   "traces_agree": 1651
+  }
+ },
+ "rules": "v3H",
+ "runtime_s": 9.123,
+ "schema": "airlock/refine@1"
+}
