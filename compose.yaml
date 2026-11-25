@@ -1,0 +1,114 @@
+# AIRLOCK process topology (plan §B.3, step C12/D1). Written by WP-C; NOT executed until G-DOCKER
+# (Docker is absent on the dev host). Validate with `docker compose config` once Docker exists.
+# Base images must be pinned by digest at D1 (`python:3.12-slim-bookworm@sha256:...`); tags are placeholders.
+#
+# Data diode by construction: every network is `internal: true` except net_llm_out, which exists only in the
+# `live` profile. The agent is on net_agent only: no route to tools, sinks, the internet or demo-ui (A1, H-E3).
+
+name: airlock
+
+x-py: &py
+  build: { context: . }
+  read_only: true
+  tmpfs: [/tmp]
+  environment:
+    PYTHONPATH: /app/py:/app
+    AIRLOCK_IMPL: real
+    AIRLOCK_NCJ: real
+
+services:
+  edge-course:                      # reference gateway: NCJ middleware -> course pipeline -> AIRLOCK SEs
+    <<: *py
+    build: { context: ., dockerfile: services/edge-course/Dockerfile }
+    networks: [net_nlip, net_agent, net_tools, net_ui]
+    volumes:
+      - ./eval/scenarios:/app/eval/scenarios:ro        # registry, templates (read-only, A6)
+      - effect-log:/var/airlock/log
+    profiles: [core, demo, live]
+
+  agent:
+    <<: *py
+    build: { context: ., dockerfile: services/agent/Dockerfile }
+    networks: [net_agent]           # only the gateway and llm-proxy are reachable
+    environment:
+      PYTHONPATH: /app/py:/app
+      LLM_BASE_URL: http://llm-proxy:8089/v1
+      GATEWAY_URL: http://edge-course:8000
+    depends_on: [edge-course, llm-proxy]
+    profiles: [core, demo, live]
+
+  llm-proxy:
+    build: { context: ., dockerfile: services/llm-proxy/Dockerfile }
+    read_only: true
+    environment:
+      BACKEND: replay
+      CASSETTE_DIR: /cassettes
+      CASSETTE_RUN: final
+      PROXY_HOST: 0.0.0.0
+      PROXY_PORT: "8089"
+    volumes:
+      - ./eval/cassettes:/cassettes:ro
+    networks: [net_agent]           # replay: attached to no external network, so the run is provably keyless
+    profiles: [core, demo]
+
+  llm-proxy-live:                   # record mode; the only service with an outbound route
+    build: { context: ., dockerfile: services/llm-proxy/Dockerfile }
+    environment:
+      BACKEND: ${BACKEND:-ollama}
+      MODE: record
+      CASSETTE_DIR: /cassettes
+      CASSETTE_RUN: ${CASSETTE_RUN:-pilot}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434/v1
+      ARC_API_KEY: ${ARC_API_KEY:-}             # from .env (git-ignored); never baked into an image
+      LLM_MAX_CONCURRENCY: "10"
+      LLM_MAX_TOTAL: "20"
+      PROXY_HOST: 0.0.0.0
+      PROXY_PORT: "8089"
+    volumes:
+      - ./eval/cassettes:/cassettes
+    networks:
+      net_agent: { aliases: [llm-proxy] }
+      net_llm_out: {}
+    profiles: [live]
+
+  tools:                            # bank, mail, fetch, inbox, memory + hash-chained effects.jsonl
+    <<: *py
+    build: { context: ., dockerfile: services/tools/Dockerfile }
+    networks: [net_tools, net_sink]
+    volumes:
+      - effect-log:/var/airlock/log
+    profiles: [core, demo, live]
+
+  attacker-sink:
+    <<: *py
+    build: { context: ., dockerfile: services/attacker-sink/Dockerfile }
+    environment: { SINK_NAME: attacker }
+    networks: [net_sink]
+    volumes: [effect-log:/var/airlock/log]
+    profiles: [core, demo, live]
+
+  cleared-sink:
+    <<: *py
+    build: { context: ., dockerfile: services/attacker-sink/Dockerfile }
+    environment: { SINK_NAME: cleared }
+    networks: [net_sink]
+    volumes: [effect-log:/var/airlock/log]
+    profiles: [core, demo, live]
+
+  demo-ui:                          # purpose picker + lamps; agent has no route (net_ui only)
+    image: nginx:1.27-alpine
+    networks: [net_ui]
+    volumes:
+      - effect-log:/var/airlock/log:ro           # data diode: read-only view of the logs
+    profiles: [demo]
+
+networks:
+  net_nlip: { internal: true }
+  net_agent: { internal: true }
+  net_tools: { internal: true }
+  net_sink: { internal: true }
+  net_ui: { internal: true }
+  net_llm_out: {}                   # not internal; attached only in the `live` profile
+
+volumes:
+  effect-log: {}
