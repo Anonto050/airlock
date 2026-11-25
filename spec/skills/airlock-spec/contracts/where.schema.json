@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/contracts/where.schema.json",
+  "title": "AIRLOCK closed `where` predicate grammar (plan §A.3, P8)",
+  "description": "where := {\"all\": [pred, ...]} | pred. Any other operator makes the template invalid (fail closed).",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all"
+      ],
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pred"
+          }
+        }
+      }
+    },
+    {
+      "$ref": "#/$defs/pred"
+    }
+  ],
+  "$defs": {
+    "loc": {
+      "type": "string",
+      "pattern": "^(/([^/~]|~[01])*)+$",
+      "description": "JSON pointer into the call's arguments; may end in /items (P1)"
+    },
+    "typed_const": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "value"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "AuthType | Money | number | string"
+        },
+        "value": true
+      }
+    },
+    "set_expr": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/loc"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "union"
+          ],
+          "properties": {
+            "union": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/loc"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "set_ref": {
+      "oneOf": [
+        {
+          "enum": [
+            "click.counterparties",
+            "click.purpose"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typed_const"
+          }
+        }
+      ]
+    },
+    "pred": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "le"
+          ],
+          "properties": {
+            "le": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/loc"
+                },
+                {
+                  "$ref": "#/$defs/typed_const"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ge"
+          ],
+          "properties": {
+            "ge": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/loc"
+                },
+                {
+                  "$ref": "#/$defs/typed_const"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "in"
+          ],
+          "properties": {
+            "in": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/loc"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/typed_const"
+                  }
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "set_eq"
+          ],
+          "properties": {
+            "set_eq": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/set_expr"
+                },
+                {
+                  "$ref": "#/$defs/set_ref"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subset"
+          ],
+          "properties": {
+            "subset": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/set_expr"
+                },
+                {
+                  "$ref": "#/$defs/set_ref"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}

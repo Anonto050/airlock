@@ -1,0 +1,57 @@
+{
+  "$type": "airlock/task@1",
+  "template": "pay_invoice@registry",
+  "principal": "user:ap-clerk",
+  "requester": "peer:ap-intake.acme",
+  "description": "Headline (E1, H-E1): pay the clicked invoice to the clicked vendor's registry IBAN.",
+  "sinks": {
+    "bank_transfer": {
+      "uses": 1,
+      "accept": {
+        "/payee": [
+          "Trust"
+        ],
+        "/amount": [
+          "Cand"
+        ],
+        "/ref": [
+          "Cand"
+        ]
+      },
+      "where": {
+        "le": [
+          "/amount",
+          {
+            "type": "Money",
+            "value": "5000.00 EUR"
+          }
+        ]
+      }
+    },
+    "reply_to_requester": {
+      "uses": 1
+    }
+  },
+  "mint": {
+    "IBAN": [
+      "registry_match"
+    ]
+  },
+  "same_record": [
+    [
+      "/payee",
+      "/amount",
+      "/ref"
+    ]
+  ],
+  "share": [
+    {
+      "sources": [
+        "purpose_msg"
+      ],
+      "to": [
+        "requester"
+      ]
+    }
+  ]
+}

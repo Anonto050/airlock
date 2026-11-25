@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: dup in submessage",
+  "wire": "json",
+  "input": "{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"x\",\"submessages\":[{\"format\":\"text\",\"subformat\":\"en\",\"Content\":\"a\",\"content\":\"b\"}]}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_DUP"
+    }
+  }
+}

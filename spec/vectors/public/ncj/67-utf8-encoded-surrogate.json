@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: utf8 encoded surrogate",
+  "wire": "json",
+  "input_hex": "7b22666f726d6174223a2274657874222c22737562666f726d6174223a22656e222c22636f6e74656e74223a22eda080227d",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1",
+    "note": "composed (WP-A); bytes in input_hex because they are not valid UTF-8 text"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

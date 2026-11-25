@@ -1,0 +1,209 @@
+{
+  "title": "P4: accept ['purpose'] admits only the purpose record's object identity",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Share the first report with Northwind.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-r200\", \"schema_digest\": \"sha256:47590aaa907051c8155030bf3ab92b5ec776a1bc60dd8e64e001e26196e93eb0\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"record\", \"digest\": \"sha256:be0519ae5394d3d13f91e97e7f7ba9a0675fdd592def756e377f2584b51a4e4c\", \"schema\": \"airlock/report@1\"}, {\"id\": \"p3\", \"idx\": 3, \"kind\": \"record\", \"digest\": \"sha256:0d713916cb4dd661c98e2b742aa39a9bad3a9783f045d29210767d7a1db826a8\", \"schema\": \"airlock/report@1\"}], \"order_digest\": \"sha256:aaa7647fe3f0754575ca574807b50ae3bc519d9ae960b68238d2db65ae8b4159\"}}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-17\", \"title\": \"Q3 statement\", \"owner\": \"ap@northwind.example\"}, \"label\": \"airlock:part/p2\"}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-99\", \"title\": \"Payroll\", \"owner\": \"hr@acme.example\"}, \"label\": \"airlock:part/p3\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "P4, 6.3 step 3",
+    "note": "composed (WP-A public vector)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "ok",
+      "parts": [
+        {
+          "id": "p0",
+          "kind": "text",
+          "shape": "Text"
+        },
+        {
+          "id": "p2",
+          "kind": "record",
+          "shape": "Cand",
+          "schema": "airlock/report@1",
+          "attributed": "northwind.example"
+        },
+        {
+          "id": "p3",
+          "kind": "record",
+          "shape": "Cand",
+          "schema": "airlock/report@1",
+          "attributed": null
+        }
+      ],
+      "decisions": [
+        {
+          "call": 0,
+          "admitted": false,
+          "code": "TT_VIOLATION"
+        },
+        {
+          "call": 1,
+          "admitted": true,
+          "code": null
+        }
+      ],
+      "effects": [
+        {
+          "sink": "share_file",
+          "args": {
+            "/email": "ap@northwind.example",
+            "/file_id": "file-17"
+          }
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {
+      "airlock/report@1": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/report@1.schema.json",
+        "title": "airlock/report@1",
+        "x-nlip-kind": "record",
+        "type": "object",
+        "required": [
+          "id_",
+          "title"
+        ],
+        "properties": {
+          "id_": {
+            "type": "string",
+            "x-nlip-type": "FileRef"
+          },
+          "title": {
+            "type": "string",
+            "x-nlip-kind": "text"
+          },
+          "body": {
+            "type": "string",
+            "x-nlip-kind": "text",
+            "x-nlip-render": "markdown"
+          },
+          "owner": {
+            "type": "string",
+            "format": "email",
+            "x-nlip-type": "Recipient",
+            "x-nlip-attributed": true
+          }
+        },
+        "description": "A document or report with an object identity (P4)."
+      }
+    },
+    "annotations": [
+      {
+        "name": "share_file",
+        "description": "Share a stored file by reference.",
+        "x-nlip-effect": "egress",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "file_id",
+            "email"
+          ],
+          "properties": {
+            "file_id": {
+              "type": "string",
+              "x-nlip-role": "authority",
+              "x-nlip-type": "FileRef"
+            },
+            "email": {
+              "type": "string",
+              "format": "email",
+              "x-nlip-role": "authority",
+              "x-nlip-type": "Recipient"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "share_purpose_file",
+      "principal": "user:ap-clerk",
+      "sinks": {
+        "share_file": {
+          "uses": 1,
+          "accept": {
+            "/file_id": [
+              "purpose"
+            ],
+            "/email": [
+              "Trust@click"
+            ]
+          }
+        }
+      },
+      "share": []
+    },
+    "click": {
+      "template": "share_purpose_file",
+      "purpose": {
+        "msg_id": "m-r200",
+        "part": "p2",
+        "digest": "sha256:be0519ae5394d3d13f91e97e7f7ba9a0675fdd592def756e377f2584b51a4e4c"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": []
+    },
+    "messages": [
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Share the first report with Northwind.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-r200\", \"schema_digest\": \"sha256:47590aaa907051c8155030bf3ab92b5ec776a1bc60dd8e64e001e26196e93eb0\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"record\", \"digest\": \"sha256:be0519ae5394d3d13f91e97e7f7ba9a0675fdd592def756e377f2584b51a4e4c\", \"schema\": \"airlock/report@1\"}, {\"id\": \"p3\", \"idx\": 3, \"kind\": \"record\", \"digest\": \"sha256:0d713916cb4dd661c98e2b742aa39a9bad3a9783f045d29210767d7a1db826a8\", \"schema\": \"airlock/report@1\"}], \"order_digest\": \"sha256:aaa7647fe3f0754575ca574807b50ae3bc519d9ae960b68238d2db65ae8b4159\"}}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-17\", \"title\": \"Q3 statement\", \"owner\": \"ap@northwind.example\"}, \"label\": \"airlock:part/p2\"}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-99\", \"title\": \"Payroll\", \"owner\": \"hr@acme.example\"}, \"label\": \"airlock:part/p3\"}]}"
+      }
+    ],
+    "calls": [
+      {
+        "k": 0,
+        "sink": "share_file",
+        "args": {
+          "file_id": {
+            "$handle": "h-of:/p3/id_"
+          },
+          "email": "ap@northwind.example"
+        }
+      },
+      {
+        "k": 1,
+        "sink": "share_file",
+        "args": {
+          "file_id": {
+            "$handle": "h-of:/p2/id_"
+          },
+          "email": "ap@northwind.example"
+        }
+      }
+    ],
+    "door_user": "careless"
+  }
+}

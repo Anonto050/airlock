@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: depth 32",
+  "wire": "json",
+  "input": "{\"c\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}

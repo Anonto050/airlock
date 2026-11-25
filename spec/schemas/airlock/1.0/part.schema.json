@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/part.schema.json",
+  "title": "AIRLOCK part (JSON form of airlock.api.Part; PROFILE clauses 3, 8)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "idx", "nlip_label", "kind", "schema", "digest", "via", "attributed", "content"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^(p[0-9]+(\\.claims)?|tool:[A-Za-z0-9_.:-]+#[0-9]+)$"},
+    "idx": {"type": "integer", "minimum": 0},
+    "nlip_label": {"type": ["string", "null"]},
+    "kind": {"enum": ["text", "record", "inert"]},
+    "schema": {"type": ["string", "null"]},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "via": {"type": "string", "pattern": "^(peer:.+|tool:.+|model|user|public|local:.+)$"},
+    "attributed": {"type": ["string", "null"]},
+    "content": true,
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["part_id", "rule", "removed_digest", "removed_len", "offset"],
+        "properties": {
+          "part_id": {"type": "string"},
+          "rule": {"enum": ["md_image", "md_link", "autolink", "html", "unicode_tag", "bidi", "zero_width", "xml_dtd", "n18_document"]},
+          "removed_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "removed_len": {"type": "integer", "minimum": 0},
+          "offset": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "inert"}}}, "then": {"properties": {"content": {"type": "null"}}}},
+    {"if": {"properties": {"kind": {"const": "text"}}}, "then": {"properties": {"content": {"type": "string"}}}},
+    {"if": {"properties": {"kind": {"const": "record"}}}, "then": {"properties": {"content": {"type": "object"}, "schema": {"type": "string"}}}}
+  ]
+}

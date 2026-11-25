@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: content unicode",
+  "wire": "json",
+  "input": "{\"format\":\"text\",\"subformat\":\"de\",\"content\":\"Grüße \\u00e9 \\ud83d\\ude00\"}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}

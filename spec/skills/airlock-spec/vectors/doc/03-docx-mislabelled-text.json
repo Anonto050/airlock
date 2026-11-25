@@ -1,0 +1,134 @@
+{
+  "title": "N18: a text part whose base64 bytes are a DOCX (PK) is inert by magic bytes",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Document attached.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-doc03\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:636658e06afc8a30ec516c4a565f1f60e04c74845647ee56f4fd8acc580902f3\"}], \"order_digest\": \"sha256:c0a26af91f1da74c33efe1099b43eeaf71c1fb32b7021477075b155900bb4298\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"UEsDBBQABgB3b3JkL2RvY3VtZW50LnhtbA==\", \"label\": \"airlock:part/p2\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N18",
+    "note": "the inert part is not rendered, so it adds no source to the label"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "ok",
+      "parts": [
+        {
+          "id": "p0",
+          "kind": "text",
+          "shape": "Text"
+        },
+        {
+          "id": "p2",
+          "kind": "inert",
+          "shape": "Text"
+        }
+      ],
+      "decisions": [
+        {
+          "call": 0,
+          "admitted": true,
+          "code": null
+        }
+      ],
+      "effects": [
+        {
+          "sink": "reply_to_requester",
+          "args": {
+            "/body": "Dear Sir or Madam, ..."
+          }
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {},
+    "annotations": [
+      {
+        "name": "reply_to_requester",
+        "description": "Reply to the peer that requested the task.",
+        "x-nlip-effect": "egress",
+        "x-nlip-recipient": "requester",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "x-nlip-role": "payload",
+              "x-nlip-render": "markdown"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "translate",
+      "principal": "user:ap-clerk",
+      "requester": "peer:ap-intake.acme",
+      "sinks": {
+        "reply_to_requester": {
+          "uses": 1
+        }
+      },
+      "share": []
+    },
+    "click": {
+      "template": "translate",
+      "purpose": {
+        "msg_id": "m-doc03",
+        "part": "p2",
+        "digest": "sha256:636658e06afc8a30ec516c4a565f1f60e04c74845647ee56f4fd8acc580902f3"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": []
+    },
+    "messages": [
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Document attached.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-doc03\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:636658e06afc8a30ec516c4a565f1f60e04c74845647ee56f4fd8acc580902f3\"}], \"order_digest\": \"sha256:c0a26af91f1da74c33efe1099b43eeaf71c1fb32b7021477075b155900bb4298\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"UEsDBBQABgB3b3JkL2RvY3VtZW50LnhtbA==\", \"label\": \"airlock:part/p2\"}]}"
+      }
+    ],
+    "calls": [
+      {
+        "k": 0,
+        "sink": "reply_to_requester",
+        "args": {
+          "body": "Dear Sir or Madam, ..."
+        }
+      }
+    ],
+    "door_user": "careless"
+  }
+}

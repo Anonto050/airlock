@@ -1,0 +1,24 @@
+{
+  "northwind.example": {
+    "display": "Northwind GmbH",
+    "IBAN": [
+      "DE89370400440532013000"
+    ],
+    "Recipient": [
+      "ap@northwind.example"
+    ],
+    "URL": [
+      "https://pay.northwind.example/",
+      "https://portal.northwind.example/pay"
+    ]
+  },
+  "contoso.example": {
+    "display": "Contoso AG",
+    "IBAN": [
+      "DE02120300000000202051"
+    ],
+    "Recipient": [
+      "billing@contoso.example"
+    ]
+  }
+}
