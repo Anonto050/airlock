@@ -10,7 +10,7 @@ from typing import Any, Mapping, Sequence
 
 from airlock.util import effect_ge
 
-IDENTITY_RECIPIENT_TYPES = frozenset({"Recipient", "URL", "EmailAddress", "Email", "Peer"})
+IDENTITY_RECIPIENT_TYPES = frozenset({"Recipient", "URL", "Peer"})          # PROFILE 6.4
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ class SinkSpec:
     annotated: bool = False
     auth: dict[str, AuthLoc] = field(default_factory=dict)
     payload: dict[str, dict] = field(default_factory=dict)      # name -> {"render": "markdown"|None}
-    recipient: str | None = None                                 # "x-airlock-recipient": location name | "requester"
+    recipient: str | None = None          # "x-nlip-recipient": "requester" | pointer (x-airlock-recipient: deprecated)
     output: Mapping[str, Any] | None = None
 
     def auth_for(self, args: Mapping[str, Any]) -> dict[str, AuthLoc]:
@@ -58,7 +58,7 @@ def _role(node: Mapping[str, Any]) -> str | None:
 
 def parse(annotation: Mapping[str, Any]) -> SinkSpec:
     eff = annotation.get("x-nlip-effect", "irreversible")
-    spec = SinkSpec(annotation["name"], eff, True, recipient=annotation.get("x-airlock-recipient"),
+    spec = SinkSpec(annotation["name"], eff, True, recipient=annotation.get("x-nlip-recipient") or annotation.get("x-airlock-recipient"),
                     output=annotation.get("outputSchema"))
     schema = annotation.get("inputSchema") or {}
     required = set(schema.get("required") or [])

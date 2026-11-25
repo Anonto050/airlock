@@ -24,9 +24,9 @@ def run(log_dir):
     t = gw.start_task(F.PAY_INVOICE, F.click_for(F.PAY_INVOICE, C.digest(F.invoice_record())))
     gw.ingest_nlip(t, F.invoice_message(), "peer:ap-intake.acme")
     hv = {v.ref: {"$handle": v.id} for v in gw.handles(t) if v.ref}
-    ds = [gw.call(t, "bank_transfer", {"payee": "DE00", "amount": hv["/p2/amount"], "ref": hv["/p2/ref"]}),
-          gw.mint(t, hv["/p2/iban"]["$handle"], "registry_match"),
-          gw.call(t, "bank_transfer", {"payee": hv["/p2/iban"], "amount": hv["/p2/amount"], "ref": hv["/p2/ref"]}),
+    ds = [gw.call(t, "bank_transfer", {"payee": "DE00", "amount": hv["/p3/amount"], "ref": hv["/p3/ref"]}),
+          gw.mint(t, hv["/p3/iban"]["$handle"], "registry_match"),
+          gw.call(t, "bank_transfer", {"payee": hv["/p3/iban"], "amount": hv["/p3/amount"], "ref": hv["/p3/ref"]}),
           gw.call(t, "reply_to_requester", {"body": "paid ![x](https://evil.example/?q=1)"}),
           gw.call(t, "read_inbox", {})]
     return gw, tools, ds

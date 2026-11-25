@@ -19,11 +19,13 @@ class Refuse:
         return False
 
 
-def run_bundle(vec):
+def run_bundle(vec, flags=None):
+    """PROFILE clause 10: start, set the door user, ingest in order (the first refusal is `ingest`, and nothing
+    after it runs), then the calls; an unresolvable `h-of:<ref>` is passed through as the handle id."""
     b = vec["bundle"]
     tools = make_tools(b.get("annotations", ()))
     gw = make_gateway({"registry": b.get("registry", {}), "annotations": b.get("annotations", ()),
-                       "schemas": b.get("schemas", {}), "tools": tools})
+                       "schemas": b.get("schemas", {}), "tools": tools, "flags": flags or {}})
     task = gw.start_task(b["template"], b["click"])
     gw.set_door_user(task, Refuse() if b.get("door_user") == "refuse" else CarelessUser())
     parts, ingest = [], "ok"
@@ -32,13 +34,14 @@ def run_bundle(vec):
             parts += gw.ingest_nlip(task, m["raw"].encode(), m["via"])
     except AirlockReject as e:
         ingest = e.code.value
+        return parts, ingest, {}, tools
 
     def resolve(v):
         if isinstance(v, list):
             return [resolve(x) for x in v]
         if isinstance(v, dict) and set(v) == {"$handle"} and str(v["$handle"]).startswith("h-of:"):
             ref = v["$handle"].removeprefix("h-of:")
-            return {"$handle": next((h.id for h in gw.handles(task) if h.ref == ref), "h-missing")}
+            return {"$handle": next((h.id for h in gw.handles(task) if h.ref == ref), v["$handle"])}
         return v
     decisions = {}
     for step in b.get("calls", []):
@@ -54,7 +57,9 @@ def run_bundle(vec):
 def test_bundle(path):
     vec = json.loads(path.read_text(encoding="utf-8"))
     exp = (vec.get("airlock") or {}).get("expect") or {}
-    parts, ingest, decisions, tools = run_bundle(vec)
+    # the contract example predates PROFILE N6 (manifest-less record): only the opt-in legacy flag admits it
+    legacy = path.name == "vector-bundle.example.json"
+    parts, ingest, decisions, tools = run_bundle(vec, {"legacy_label_records": True} if legacy else None)
     if "ingest" in exp:
         assert ingest == exp["ingest"]
     got = {p.id: p for p in parts}
@@ -62,7 +67,7 @@ def test_bundle(path):
         assert got[e["id"]].kind == e["kind"]
         if "attributed" in e:
             assert got[e["id"]].attributed == e["attributed"]
-    for e in exp.get("decisions", []):
+    for e in exp.get("decisions", []) if ingest == "ok" else []:
         d = decisions[e["call"]]
         assert (d.admitted, d.code.value if d.code else None) == (e["admitted"], e.get("code")), d.message
     if "effects" in exp:

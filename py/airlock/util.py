@@ -45,32 +45,43 @@ def text_digest(s: str) -> str:
 
 # ---- envelope access (ECMA-430 keys are case-insensitive; NCJ lowercases them) ------------------
 
+_ASCII_UPPER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
+def ascii_lower(s: str) -> str:
+    """ASCII-lowercase only (PROFILE 1.4): never Unicode case folding (e.g. U+017F must not become 's')."""
+    return s.translate(_ASCII_UPPER)
+
+
 def env_get(d: Mapping[str, Any], key: str, default: Any = None) -> Any:
     if not isinstance(d, Mapping):
         return default
     if key in d:
         return d[key]
-    k = key.casefold()
+    k = ascii_lower(key)
     for kk, vv in d.items():
-        if isinstance(kk, str) and kk.casefold() == k:
+        if isinstance(kk, str) and ascii_lower(kk) == k:
             return vv
     return default
 
 
-ENVELOPE_KEYS = ("format", "subformat", "content", "label", "submessages")
+ENVELOPE_KEYS = ("format", "subformat", "content", "label", "submessages", "messagetype", "message_type")
 
 
 def case_variant_dup(d: Mapping[str, Any]) -> str | None:
-    """Return an envelope key that occurs in two case variants (N1 case-variant duplicate), else None."""
-    seen: dict[str, str] = {}
+    """N1: a member name equal to another after ASCII-lowercasing, or two names mapping to one envelope field
+    (`message_type` = `messagetype`), or a non-ASCII envelope member name. Returns the offending name."""
+    seen: set[str] = set()
     for k in d:
         if not isinstance(k, str):
             continue
-        f = k.casefold()
-        if f in ENVELOPE_KEYS:
-            if f in seen:
-                return k
-            seen[f] = k
+        if not k.isascii():
+            return k
+        f = ascii_lower(k)
+        f = "messagetype" if f == "message_type" else f
+        if f in seen:
+            return k
+        seen.add(f)
     return None
 
 
@@ -103,13 +114,13 @@ def normalize(type_: str | None, v: Any) -> Any:
     """Type-directed normalisation used for registry membership and equality (never for display)."""
     if isinstance(v, str):
         s = v.strip()
-        t = (type_ or "").casefold()
+        t = ascii_lower(type_ or "")
         if t == "iban":
             return "".join(s.split()).upper()
         if t in ("recipient", "email", "emailaddress"):
-            return s.casefold()
+            return ascii_lower(s)
         return s
-    if isinstance(v, Mapping) and (type_ or "").casefold() == "money":
+    if isinstance(v, Mapping) and ascii_lower(type_ or "") == "money":
         m = parse_money(v)
         return f"{m[0]} {m[1]}" if m and m[1] else v
     return v

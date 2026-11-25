@@ -155,7 +155,7 @@ class AirlockEgressSE(SecurityExtension):  # type: ignore[misc,valid-type]
 def egress_rewrite(msg: Mapping[str, Any], render: Any) -> dict:
     def fix(unit: Mapping[str, Any]) -> dict:
         u = dict(unit)
-        if isinstance(u.get("content"), str) and str(u.get("format", "text")).casefold() == "text":
+        if isinstance(u.get("content"), str) and str(u.get("format", "text")).lower() == "text":
             u["content"] = strip_unicode(render(u["content"]))
         return u
     out = fix(msg)

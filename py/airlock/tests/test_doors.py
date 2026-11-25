@@ -113,13 +113,7 @@ def test_n17_binding_void_on_change_and_reuse(env):
 
 
 def test_crit_do_not_forward(env):
-    from airlock._impl import make_canon_parser
-    c = make_canon_parser()
-    man = {"airlock": "1.0", "msg_id": "m-dnf", "crit": ["do_not_forward"],
-           "parts": [{"id": "p1", "idx": 1, "kind": "text", "digest": c.digest("secret plan")}]}
-    raw = json.dumps({"format": "text", "content": "fyi", "submessages": [
-        {"format": "structured", "subformat": "json", "label": "airlock:manifest", "content": man},
-        {"format": "text", "label": "airlock:part/p1", "content": "secret plan"}]}).encode()
+    raw = F.manifest_message("m-dnf", "fyi", [{"kind": "text", "content": "secret plan"}], crit=["do_not_forward"])
     e = env(share=[{"sources": ["*"], "to": ["counterparties"]}])
     e.ingest()
     e.gw.ingest_nlip(e.task, raw, "peer:vendorb.example")

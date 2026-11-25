@@ -1,30 +1,55 @@
-"""Ingress classifier (B1): manifest and parts N4–N11, N15 tool outputs, N18 fail-closed documents, disarm.
+"""Ingress classifier (B1): PROFILE N4–N11, N15 tool outputs, N18 fail-closed documents, disarm.
 
-Part ids:
-- with a manifest: p0 = top-level content; listed parts keep their manifest ids; an unlisted submessage at
-  index i gets id "s<i>" (text if textual, inert otherwise; never a handle, N6). The manifest is not a part.
-- without a manifest: submessage i gets "p<i+1>" (as in the contract example). A `structured`/`json` object
-  whose label names a pinned schema is a record (local policy, N10); every other submessage is text/inert.
-- tool outputs (N15): "tool:<name>#<n>"; msg_id = part id; via = "tool:<name>".
-Records yield Cand only when the schema is pinned (in config.schemas) and the content validates (N9/N10);
-otherwise the part is downgraded to text. Unknown record fields go to a visible "<id>:claims" text side-part
-(N11). Disarm removals go to an inert "<id>:disarm" side-part with receipts.
+Units (PROFILE 1.5): unit 0 is the top-level message, unit k ≥ 1 is `submessages[k-1]`; the part of unit k is
+`p<k>`. The manifest MUST be unit 1 (label `airlock:manifest`) and yields no part; listed parts have
+`idx ≥ 2` and `id = p<idx>`. Unlisted units are Text if textual, else inert, and never yield a handle (N6) —
+also every unit of a message without a manifest. Side-parts: `p<k>.claims` (N11(a), Text, rendered) and
+`p<k>.disarm` (inert, removed material with receipts).
+Tool outputs (N15): `tool:<name>#<n>`; msg_id = part id; via = `tool:<name>`.
+
+Flag `legacy_label_records` (OFF by default, never for headline numbers): without a manifest, a
+`structured`/`json` object whose label names a pinned schema is a record (the pre-PROFILE contract example).
 """
 from __future__ import annotations
 
 import base64
+import binascii
 import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping
 
 from airlock.api import AirlockReject, DenyCode, DisarmReceipt, Part
 from airlock.disarm import disarm_text, strip_unicode
-from airlock.util import env_get, text_digest
+from airlock.util import ascii_lower, env_get, text_digest
 
 UNDERSTOOD_CRIT = frozenset({"do_not_forward"})
-DOC_SUBFORMATS = frozenset({"html", "pdf", "docx", "xlsx", "pptx", "doc", "xls", "ppt", "rtf", "zip", "odt",
-                            "application/pdf", "text/html", "epub"})
-MAGIC = (b"%PDF", b"PK\x03\x04", b"{\\rtf", b"\xd0\xcf\x11\xe0", b"<!doctype html", b"<html", b"\x1f\x8b")
+DOC_SUBFORMATS = frozenset({"html", "pdf", "docx", "xlsx", "pptx", "rtf", "zip", "text/html", "application/pdf",
+                            "application/rtf", "application/zip"})
+DOC_PREFIXES = ("application/vnd.openxmlformats", "application/msword", "application/vnd.ms-")
+MAGIC_BIN = (b"%pdf-", b"pk\x03\x04", b"{\\rtf", b"\xd0\xcf\x11\xe0")
+MAGIC_TEXT = (b"<!doctype html", b"<html")
+TEXTUAL_STRUCTURED = frozenset({"json", "uri", "xml"})
+
+# spec/schemas/airlock/1.0/manifest.schema.json (WP-A, normative), inlined so the gateway has no path dependency.
+MANIFEST_SCHEMA: dict = {
+    "type": "object", "additionalProperties": False,
+    "required": ["airlock", "msg_id", "schema_digest", "parts", "order_digest"],
+    "properties": {
+        "airlock": {"const": "1.0"}, "msg_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "schema_digest": {"$ref": "#/$defs/digest"}, "order_digest": {"$ref": "#/$defs/digest"},
+        "crit": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": True},
+        "do_not_forward": {"type": "boolean"},
+        "parts": {"type": "array", "maxItems": 255, "items": {
+            "type": "object", "additionalProperties": False, "required": ["id", "idx", "kind", "digest"],
+            "properties": {
+                "id": {"type": "string", "pattern": "^p[1-9][0-9]*$"},
+                "idx": {"type": "integer", "minimum": 2, "maximum": 256},
+                "kind": {"enum": ["text", "record", "inert"]},
+                "schema": {"type": "string", "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+@[0-9]+(\\.[0-9]+)?$"},
+                "digest": {"$ref": "#/$defs/digest"}, "attributed": {"type": "string", "minLength": 1}},
+            "if": {"properties": {"kind": {"const": "record"}}}, "then": {"required": ["schema"]}}}},
+    "$defs": {"digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+}
 
 
 @dataclass
@@ -34,7 +59,7 @@ class Unit:
     msg_id: str
     rendered: bool                       # contributes to ℓ(Σ)
     schema_def: Mapping[str, Any] | None = None
-    attributed_claim: str | None = None  # raw claim from the x-nlip-attributed field or the manifest
+    attributed_claim: str | None = None  # claim from the x-nlip-attributed member or the manifest entry
     removed: list[str] = field(default_factory=list)
 
 
@@ -44,46 +69,49 @@ class Classified:
     units: list[Unit]
     crit: frozenset[str]
     manifest: Mapping[str, Any] | None
+    do_not_forward: bool = False
+    record_schemas: frozenset[str] = frozenset()
+
+
+def _magic(head: bytes) -> bool:
+    h = head.lower()
+    if any(h.startswith(m) for m in MAGIC_BIN):
+        return True
+    return any(h.lstrip(b" \t\r\n\f").startswith(m) for m in MAGIC_TEXT)
 
 
 def looks_like_document(content: Any) -> bool:
-    """N18 magic bytes (also through base64)."""
+    """N18(b): magic bytes, raw and after a successful strict base64 decode."""
     if isinstance(content, (bytes, bytearray)):
-        head = bytes(content[:32]).lstrip().lower()
-    elif isinstance(content, str):
-        s = content.lstrip()[:64]
-        head = s.encode("utf-8", "ignore").lower()
-        try:
-            dec = base64.b64decode(s[: (len(s) // 4) * 4] or "", validate=True)[:16].lower()
-            if any(dec.startswith(m.lower()) for m in MAGIC):
-                return True
-        except ValueError:
-            pass
-    else:
+        return _magic(bytes(content[:64]))
+    if not isinstance(content, str):
         return False
-    return any(head.startswith(m.lower()) for m in MAGIC)
+    if _magic(content[:64].encode("utf-8", "ignore")):
+        return True
+    s = content.strip()
+    if not s:
+        return False
+    try:
+        dec = base64.b64decode(s, validate=True)
+    except (binascii.Error, ValueError):
+        return False
+    return _magic(dec[:64])
 
 
 def is_document(fmt: str, sub: str, content: Any) -> bool:
-    f, s = fmt.casefold(), sub.casefold()
-    if f == "binary" or (f == "structured" and s in ("html", "xml+html")) or s in DOC_SUBFORMATS:
+    """N18(a)/(b)."""
+    s = ascii_lower(sub.split(";")[0].strip())
+    if ascii_lower(fmt) == "binary" or s in DOC_SUBFORMATS or s.startswith(DOC_PREFIXES):
         return True
     return looks_like_document(content)
-
-
-def _strip_x(schema: Any) -> Any:
-    return schema
 
 
 def validate_record(content: Any, schema: Mapping[str, Any]) -> bool:
     if not isinstance(content, Mapping):
         return False
-    try:
-        from jsonschema import Draft202012Validator
-    except ImportError:          # pragma: no cover - jsonschema is a core dep
-        return True
+    from jsonschema import Draft202012Validator
     known = {k: v for k, v in content.items() if k in (schema.get("properties") or {})}
-    return Draft202012Validator(_strip_x(schema)).is_valid(known)
+    return Draft202012Validator(schema).is_valid(known)
 
 
 def attributed_field(schema: Mapping[str, Any]) -> str | None:
@@ -99,29 +127,33 @@ def _kind_of(node: Any) -> str | None:
     return node.get("x-nlip-kind") or (node.get("items") or {}).get("x-nlip-kind")
 
 
+def _has_dtd(content: Any) -> bool:
+    if not isinstance(content, str):
+        return False
+    low = ascii_lower(content)
+    return "<!doctype" in low or "<!entity" in low
+
+
 class Classifier:
     def __init__(self, canon: Any, schemas: Mapping[str, Mapping[str, Any]], flags: Mapping[str, bool]) -> None:
         self.canon, self.schemas, self.flags = canon, dict(schemas or {}), dict(flags or {})
 
-    # -- helpers --
     def _digest(self, v: Any) -> str:
         return self.canon.digest(v)
 
     def _text_unit(self, pid: str, idx: int, label: str | None, content: Any, via: str, msg_id: str,
                    claim: str | None = None) -> list[Unit]:
-        if not isinstance(content, str):
-            content_s = json.dumps(content, ensure_ascii=False, sort_keys=True)
-        else:
-            content_s = content
+        content_s = content if isinstance(content, str) else \
+            json.dumps(content, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         digest = self._digest(content)
-        if self.flags.get("no_disarm"):
+        if self.flags.get("ko_disarm"):
             clean, receipts, removed = content_s, (), []
         else:
             clean, receipts, removed = disarm_text(pid, content_s)
         p = Part(pid, idx, label, "text", None, digest, via, None, clean, receipts)
         out = [Unit(p, msg_id, True, attributed_claim=claim)]
         if receipts:
-            side = Part(pid + ":disarm", idx, None, "inert", None, text_digest("".join(removed)), via, None, None,
+            side = Part(pid + ".disarm", idx, None, "inert", None, text_digest("".join(removed)), via, None, None,
                         receipts)
             out.append(Unit(side, msg_id, False, removed=removed))
         return out
@@ -130,7 +162,7 @@ class Classifier:
                     rule: str | None = "n18_document") -> list[Unit]:
         try:
             digest = self._digest(content)
-        except Exception:
+        except Exception:  # noqa: BLE001 - bytes etc.
             digest = text_digest(repr(content))
         receipts: tuple[DisarmReceipt, ...] = ()
         if rule:
@@ -139,145 +171,146 @@ class Classifier:
         return [Unit(Part(pid, idx, label, "inert", None, digest, via, None, None, receipts), msg_id, False)]
 
     def _record_units(self, pid: str, idx: int, label: str | None, schema_id: str, content: Any, via: str,
-                      msg_id: str, claim: str | None) -> list[Unit]:
+                      msg_id: str, claim: str | None, strict: bool) -> list[Unit]:
         schema = self.schemas.get(schema_id)
-        if schema is None or not validate_record(content, schema):
-            return self._text_unit(pid, idx, label, content, via, msg_id, claim)      # downgrade (N9/N10)
+        if schema is None:                                   # N10: not pinned -> downgrade to text
+            return self._text_unit(pid, idx, label, content, via, msg_id, claim)
+        if not validate_record(content, schema):
+            if strict:                                       # N7: a listed record must validate
+                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH,
+                                    f"part {pid} is not a valid {schema_id} record")
+            return self._text_unit(pid, idx, label, content, via, msg_id, claim)
         props = schema.get("properties") or {}
         af = attributed_field(schema)
         if af and isinstance(content.get(af), str):
             claim = content[af]
-        shown = {k: (strip_unicode(v) if isinstance(v, str) and not self.flags.get("no_disarm") else v)
-                 for k, v in content.items()}
+        known = {k: v for k, v in content.items() if k in props}
+        shown = {k: (strip_unicode(v) if isinstance(v, str) and not self.flags.get("ko_disarm") else v)
+                 for k, v in known.items()}
         p = Part(pid, idx, label, "record", schema_id, self._digest(content), via, None, shown)
         out = [Unit(p, msg_id, True, schema_def=schema, attributed_claim=claim)]
-        unknown = {k: v for k, v in content.items() if k not in props and k != "$type"}
-        if unknown:
-            out += self._text_unit(pid + ":claims", idx, None, unknown, via, msg_id)
+        unknown = {k: v for k, v in content.items() if k not in props}
+        if unknown:                                          # N11(a): inert claims, visible as text
+            out += self._text_unit(pid + ".claims", idx, None, unknown, via, msg_id)
         return out
 
-    def _submessage(self, sm: Any, pid: str, idx: int, via: str, msg_id: str, kind: str | None,
-                    schema_id: str | None, claim: str | None) -> list[Unit]:
+    def _unit(self, sm: Any, pid: str, idx: int, via: str, msg_id: str, kind: str | None = None,
+              schema_id: str | None = None, claim: str | None = None) -> list[Unit]:
         if not isinstance(sm, Mapping):
-            return self._inert_unit(pid, idx, None, sm, via, msg_id)
-        fmt = str(env_get(sm, "format", "") or "")
-        sub = str(env_get(sm, "subformat", "") or "")
+            return self._inert_unit(pid, idx, None, sm, via, msg_id, rule=None)
+        fmt = ascii_lower(str(env_get(sm, "format", "") or ""))
+        sub = ascii_lower(str(env_get(sm, "subformat", "") or ""))
         label = env_get(sm, "label")
         content = env_get(sm, "content")
-        if is_document(fmt, sub, content):                     # N18, before anything else
+        if is_document(fmt, sub, content):                     # N18 applies first
             return self._inert_unit(pid, idx, label, content, via, msg_id)
         if kind == "inert":
             return self._inert_unit(pid, idx, label, content, via, msg_id, rule=None)
         if kind == "record" and schema_id:
-            return self._record_units(pid, idx, label, schema_id, content, via, msg_id, claim)
-        if sub.casefold() == "xml" or (isinstance(content, str) and "<!doctype" in content[:512].casefold()
-                                       and "[" in content[:4096]):
-            if not self.flags.get("no_disarm") and isinstance(content, str) and (
-                    "<!doctype" in content.casefold() or "<!entity" in content.casefold()):
-                return self._inert_unit(pid, idx, label, content, via, msg_id, rule="xml_dtd")
-        textual = isinstance(content, (str, int, float, bool)) or content is None or (
-            fmt.casefold() in ("text", "structured", "token", "generic") and isinstance(content, (dict, list)))
+            return self._record_units(pid, idx, label, schema_id, content, via, msg_id, claim, strict=True)
+        if kind == "legacy_record" and schema_id:
+            return self._record_units(pid, idx, label, schema_id, content, via, msg_id, None, strict=False)
+        textual = fmt in ("text", "location") or (fmt == "structured" and sub in TEXTUAL_STRUCTURED) or \
+            (kind == "text")
         if not textual:
             return self._inert_unit(pid, idx, label, content, via, msg_id, rule=None)
+        if not self.flags.get("ko_disarm") and (sub == "xml" or (isinstance(content, str)
+                                                and ascii_lower(content.lstrip()[:5]) == "<?xml")) \
+                and _has_dtd(content):
+            raise AirlockReject(DenyCode.AIRLOCK_CANON_INVALID, f"{pid}: XML with a DTD is rejected")
         return self._text_unit(pid, idx, label, "" if content is None else content, via, msg_id, claim)
 
     # -- NLIP messages --
+    def message_id(self, msg: Mapping[str, Any]) -> str:
+        lab = env_get(msg, "label")
+        return lab if isinstance(lab, str) else "m-" + self._digest(msg)[7:19]
+
     def classify(self, msg: Any, via: str) -> Classified:
         if not isinstance(msg, Mapping):
             raise AirlockReject(DenyCode.AIRLOCK_CANON_INVALID, "an NLIP message must be a JSON object")
         subs = env_get(msg, "submessages") or []
         if not isinstance(subs, list):
             raise AirlockReject(DenyCode.AIRLOCK_CANON_INVALID, "submessages must be an array")
-        manifests = [i for i, s in enumerate(subs)
-                     if isinstance(s, Mapping) and str(env_get(s, "label", "") or "").casefold() == "airlock:manifest"]
-        if len(manifests) > 1:
-            raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "more than one airlock:manifest")
-        manifest = env_get(subs[manifests[0]], "content") if manifests else None
-        if manifests and not isinstance(manifest, Mapping):
-            raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "the manifest must be a JSON object")
-        msg_id = (str(manifest.get("msg_id")) if manifest and manifest.get("msg_id") else None) \
-            or (str(env_get(msg, "label")) if env_get(msg, "label") else None) \
-            or "m-" + self._digest(msg)[7:11]
-        crit: frozenset[str] = frozenset()
-        units: list[Unit] = self._text_unit("p0", 0, env_get(msg, "label"), env_get(msg, "content", ""), via, msg_id)
-        if manifest is None:
-            for i, sm in enumerate(subs):
-                kind, schema_id = None, None
-                if isinstance(sm, Mapping):
-                    fmt = str(env_get(sm, "format", "") or "").casefold()
-                    sub = str(env_get(sm, "subformat", "") or "").casefold()
-                    lab = env_get(sm, "label")
-                    if fmt == "structured" and sub == "json" and isinstance(env_get(sm, "content"), Mapping) \
-                            and isinstance(lab, str) and lab in self.schemas:
-                        kind, schema_id = "record", lab
-                    elif self.flags.get("no_n6") and fmt == "structured" and isinstance(env_get(sm, "content"), Mapping):
-                        kind, schema_id = "sniffed", None
-                if isinstance(sm, Mapping) and str(env_get(sm, "label", "") or "").casefold().startswith("airlock:"):
-                    if not self.flags.get("no_n6"):
-                        raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH,
-                                            f"airlock: label {env_get(sm, 'label')!r} without a manifest")
-                units += self._sniffed(sm, f"p{i + 1}", i + 1, via, msg_id) if kind == "sniffed" else \
-                    self._submessage(sm, f"p{i + 1}", i + 1, via, msg_id, kind, schema_id, None)
-            return Classified(msg_id, units, crit, None)
-        return self._with_manifest(manifest, subs, manifests[0], via, msg_id, units)
+        labels = [ascii_lower(str(env_get(s, "label", "") or "")) if isinstance(s, Mapping) else "" for s in subs]
+        manifests = [i for i, lab in enumerate(labels) if lab == "airlock:manifest"]
+        if len(manifests) > 1 or (manifests and manifests[0] != 0):
+            raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "the manifest must be unit 1, and only one")
+        p0_content = env_get(msg, "content", "")
+        if manifests:
+            return self._with_manifest(subs, via, p0_content, env_get(msg, "label"))
+        msg_id = self.message_id(msg)
+        units = self._text_unit("p0", 0, env_get(msg, "label"), "" if p0_content is None else p0_content, via, msg_id)
+        for i, sm in enumerate(subs):
+            k = i + 1
+            if labels[i].startswith("airlock:") and not self.flags.get("ko_n6"):
+                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"unlisted airlock: label on unit {k}")
+            units += self._unlisted(sm, k, via, msg_id)
+        return Classified(msg_id, units, frozenset(), None)
 
-    def _with_manifest(self, manifest: Mapping[str, Any], subs: list, midx: int, via: str, msg_id: str,
-                       units: list[Unit]) -> Classified:
-        crit_raw = manifest.get("crit") or []
-        if not isinstance(crit_raw, list) or not all(isinstance(c, str) for c in crit_raw):
-            raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "crit must be a list of strings")
-        unknown = [c for c in crit_raw if c not in UNDERSTOOD_CRIT]
+    def _unlisted(self, sm: Any, k: int, via: str, msg_id: str) -> list[Unit]:
+        if isinstance(sm, Mapping) and isinstance(env_get(sm, "content"), Mapping) and \
+                ascii_lower(str(env_get(sm, "format", ""))) == "structured":
+            lab = env_get(sm, "label")
+            if self.flags.get("legacy_label_records") and isinstance(lab, str) and lab in self.schemas and \
+                    ascii_lower(str(env_get(sm, "subformat", ""))) == "json":
+                return self._unit(sm, f"p{k}", k, via, msg_id, "legacy_record", lab)
+            if self.flags.get("ko_n6"):
+                return self._sniffed(sm, f"p{k}", k, via, msg_id)
+        return self._unit(sm, f"p{k}", k, via, msg_id)                                  # N6
+
+    def _with_manifest(self, subs: list, via: str, p0_content: Any, top_label: Any) -> Classified:
+        from jsonschema import Draft202012Validator
+        manifest = env_get(subs[0], "content")
+        sm0 = subs[0]
+        if ascii_lower(str(env_get(sm0, "format", ""))) != "structured" or \
+                ascii_lower(str(env_get(sm0, "subformat", ""))) != "json" or \
+                not Draft202012Validator(MANIFEST_SCHEMA).is_valid(manifest):
+            raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "the manifest is not a valid airlock manifest")
+        crit = manifest.get("crit") or []
+        unknown = [c for c in crit if c not in UNDERSTOOD_CRIT]
         if unknown:
-            raise AirlockReject(DenyCode.AIRLOCK_CRIT_UNKNOWN, f"crit entries not understood: {sorted(unknown)}")
-        parts = manifest.get("parts") or []
-        if not isinstance(parts, list):
-            raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "manifest parts must be a list")
+            raise AirlockReject(DenyCode.AIRLOCK_CRIT_UNKNOWN, f"unknown critical extension {sorted(unknown)}")
+        msg_id = manifest["msg_id"]
         listed: dict[int, Mapping[str, Any]] = {}
         ids: set[str] = set()
-        order = []
-        for e in parts:
-            if not isinstance(e, Mapping) or not isinstance(e.get("id"), str) or not isinstance(e.get("idx"), int):
-                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "each manifest part needs id and idx")
+        for e in manifest["parts"]:
             pid, idx = e["id"], e["idx"]
-            if pid in ids or idx in listed or pid == "p0":
-                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"duplicate part {pid!r}/{idx}")
-            if not (0 <= idx < len(subs)) or idx == midx:
+            if pid in ids or idx in listed:
+                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"duplicate part {pid}/{idx}")
+            if pid != f"p{idx}" or idx > len(subs):
                 raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"part {pid} idx {idx} out of range")
-            sm = subs[idx]
-            label = str(env_get(sm, "label", "") or "") if isinstance(sm, Mapping) else ""
-            if label.casefold() != f"airlock:part/{pid}".casefold():
-                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"part {pid} is not at idx {idx}")
-            d = self._digest(env_get(sm, "content"))
-            if e.get("digest") is not None and e.get("digest") != d:
+            sm = subs[idx - 1]
+            label = ascii_lower(str(env_get(sm, "label", "") or "")) if isinstance(sm, Mapping) else ""
+            if label != f"airlock:part/{pid}":
+                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"unit {idx} is not labelled airlock:part/{pid}")
+            if e["digest"] != self._digest(env_get(sm, "content")):
                 raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"digest mismatch on part {pid}")
             ids.add(pid)
             listed[idx] = e
-            order.append([idx, label, d])
-        od = manifest.get("order_digest")
-        if od is not None and od != self._digest(order):
+        order = [[idx, f"airlock:part/{listed[idx]['id']}", listed[idx]["digest"]] for idx in sorted(listed)]
+        if manifest["order_digest"] != self._digest(order):
             raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, "order_digest mismatch")
-        for i, sm in enumerate(subs):
-            if i == midx:
-                continue
+        rec_schemas = frozenset(e["schema"] for e in listed.values()
+                                if e["kind"] == "record" and e.get("schema") in self.schemas)
+        units = self._text_unit("p0", 0, top_label, "" if p0_content is None else p0_content, via, msg_id)
+        for i, sm in enumerate(subs[1:], start=2):
             if i in listed:
                 e = listed[i]
-                kind = e.get("kind", "text")
-                if kind not in ("text", "record", "inert"):
-                    raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"unknown kind {kind!r}")
-                units += self._submessage(sm, e["id"], i, via, msg_id, kind, e.get("schema"),
-                                          e.get("attributed") if isinstance(e.get("attributed"), str) else None)
+                units += self._unit(sm, e["id"], i, via, msg_id, e["kind"], e.get("schema"), e.get("attributed"))
                 continue
-            lab = str(env_get(sm, "label", "") or "") if isinstance(sm, Mapping) else ""
-            if lab.casefold().startswith("airlock:"):
-                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"unlisted airlock: label {lab!r}")
-            if self.flags.get("no_n6") and isinstance(sm, Mapping) and isinstance(env_get(sm, "content"), Mapping):
-                units += self._sniffed(sm, f"s{i}", i, via, msg_id)
-            else:
-                units += self._submessage(sm, f"s{i}", i, via, msg_id, None, None, None)     # N6
-        return Classified(msg_id, units, frozenset(crit_raw), manifest)
+            lab = ascii_lower(str(env_get(sm, "label", "") or "")) if isinstance(sm, Mapping) else ""
+            if lab.startswith("airlock:"):
+                raise AirlockReject(DenyCode.AIRLOCK_MANIFEST_MISMATCH, f"unlisted airlock: label on unit {i}")
+            units += self._unlisted(sm, i, via, msg_id)
+        dnf = "do_not_forward" in crit or bool(manifest.get("do_not_forward"))
+        return Classified(msg_id, units, frozenset(crit), manifest, dnf, rec_schemas)
+
+    def schema_digest(self, names: frozenset[str]) -> str:
+        """N11(d): digest(JCS({S: pinned schema S})) over the distinct pinned schemas of listed records."""
+        return self._digest({n: self.schemas[n] for n in sorted(names)})
 
     def _sniffed(self, sm: Mapping[str, Any], pid: str, idx: int, via: str, msg_id: str) -> list[Unit]:
-        """Knock-out `no_n6`: an unlisted structured part is trusted as a framework tool result."""
+        """Knock-out `ko_n6`: an unlisted structured part is trusted as a framework tool result."""
         content = env_get(sm, "content")
         p = Part(pid, idx, env_get(sm, "label"), "record", "sniffed", self._digest(content), via, None, content)
         return [Unit(p, msg_id, True, schema_def={"x-airlock-sniffed": True, "properties": {}})]
@@ -294,8 +327,9 @@ class Classifier:
         def one(value: Any, k: str | None, idx: int) -> None:
             pid = next_id()
             if k and k.startswith("record@") and isinstance(value, Mapping):
-                units.extend(self._record_units(pid, idx, None, k[len("record@"):], value, via, pid, None))
-            elif k == "inert" or (isinstance(value, (bytes, bytearray))) or looks_like_document(value):
+                units.extend(self._record_units(pid, idx, None, k[len("record@"):], value, via, pid, None,
+                                                strict=False))
+            elif k == "inert" or isinstance(value, (bytes, bytearray)) or looks_like_document(value):
                 units.extend(self._inert_unit(pid, idx, None, value if not isinstance(value, bytes) else
                                               value.decode("latin-1"), via, pid))
             else:

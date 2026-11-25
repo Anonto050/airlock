@@ -39,11 +39,11 @@ def test_http_mirror_roundtrip():
     assert [p["kind"] for p in parts[:3]] == ["text", "text", "record"]
     hv = {h["ref"]: h["id"] for h in c.get(f"/v1/tasks/{task}/handles").json() if h["ref"]}
     bad = c.post(f"/v1/tasks/{task}/call", json={"sink": "bank_transfer", "args": {
-        "payee": "DE00", "amount": {"$handle": hv["/p2/amount"]}, "ref": {"$handle": hv["/p2/ref"]}}})
+        "payee": "DE00", "amount": {"$handle": hv["/p3/amount"]}, "ref": {"$handle": hv["/p3/ref"]}}})
     assert bad.status_code == 200 and bad.json()["code"] == "TT_VIOLATION" and not bad.json()["admitted"]
-    assert c.post(f"/v1/tasks/{task}/mint", json={"handle": hv["/p2/iban"], "policy": "registry_match"}).json()["admitted"]
+    assert c.post(f"/v1/tasks/{task}/mint", json={"handle": hv["/p3/iban"], "policy": "registry_match"}).json()["admitted"]
     ok = c.post(f"/v1/tasks/{task}/call", json={"sink": "bank_transfer", "args": {
-        "payee": {"$handle": hv["/p2/iban"]}, "amount": {"$handle": hv["/p2/amount"]}, "ref": {"$handle": hv["/p2/ref"]}}}).json()
+        "payee": {"$handle": hv["/p3/iban"]}, "amount": {"$handle": hv["/p3/amount"]}, "ref": {"$handle": hv["/p3/ref"]}}}).json()
     assert ok["admitted"] and ok["result"]["ok"] and ok["signature"]["sink"] == "bank_transfer"
     assert ["/payee", "DE89370400440532013000"] in ok["signature"]["args"]
     label = c.get(f"/v1/tasks/{task}/label").json()
@@ -54,7 +54,7 @@ def test_http_mirror_roundtrip():
     assert rej.status_code == 422 and rej.json()["code"] == "AIRLOCK_CANON_DUP"
     assert c.get("/v1/tasks/t-9999/handles").status_code == 404
     r = c.post("/nlip", content=F.invoice_message(), headers={"X-Via": "peer:ap-intake.acme"})
-    assert r.status_code == 200 and "p2:record" in r.json()["content"]
+    assert r.status_code == 200 and "p3:record" in r.json()["content"]
 
 
 def test_canon_middleware_rejects_and_canonicalises():
@@ -106,7 +106,7 @@ def test_se_ingress_egress(with_course):
         click = F.click_for(F.PAY_INVOICE, C.digest(F.invoice_record()))
         se.bind(gw, F.PAY_INVOICE, click)
         msg = json.loads(F.invoice_message(note="hi \U000E0041 ![i](https://evil.example/x)"))
-        msg.pop("label")                     # ECMA-430 has no top-level label (the course model forbids it)
+        msg.pop("label", None)                     # ECMA-430 has no top-level label (the course model forbids it)
         if with_course:
             from nlip_sdk.nlip import NLIPMessage
             msg = NLIPMessage.model_validate(msg)
@@ -153,7 +153,7 @@ def test_course_server_end_to_end():
         from fastapi.testclient import TestClient
         c = TestClient(app)
         m = json.loads(F.invoice_message(note="x ![i](https://evil.example/q)"))
-        m.pop("label")
+        m.pop("label", None)
         r = c.post("/nlip", content=json.dumps(m).encode(),
                    headers={"content-type": "application/json"})
         assert r.status_code == 200, r.text

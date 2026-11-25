@@ -85,8 +85,9 @@ class _Disarmer:
         return "".join(out)
 
 
-def _step(d: _Disarmer, s: str, allow: Callable[[str], bool]) -> str:
-    s = d.unicode(s)
+def _step(d: _Disarmer, s: str, allow: Callable[[str], bool], unicode: bool = True) -> str:
+    if unicode:
+        s = d.unicode(s)
     s = d.sub(RE_DTD, "xml_dtd", s, lambda m: "")
     s = d.sub(RE_HTML_COMMENT, "html", s, lambda m: "")
     s = _sub_unless(d, RE_IMG_INLINE, "md_image", s, allow, lambda m: m.group(1), url_group=2)
@@ -154,15 +155,15 @@ def _defang_bare(d: _Disarmer, s: str, allow: Callable[[str], bool]) -> str:
     return "".join(out)
 
 
-def disarm_text(part_id: str, text: str, allow_urls: Iterable[str] = (), max_rounds: int = 16
-                ) -> tuple[str, tuple[DisarmReceipt, ...], list[str]]:
+def disarm_text(part_id: str, text: str, allow_urls: Iterable[str] = (), max_rounds: int = 16,
+                unicode: bool = True) -> tuple[str, tuple[DisarmReceipt, ...], list[str]]:
     """Return (clean text, receipts, removed snippets). `allow_urls` are minted URLs (N14) left live."""
     allowed = {u.strip() for u in allow_urls}
     allow = (lambda u: u in allowed) if allowed else (lambda u: False)
     d = _Disarmer(part_id)
     s = text
     for _ in range(max_rounds):
-        n = _step(d, s, allow)
+        n = _step(d, s, allow, unicode)
         if n == s:
             break
         s = n
@@ -178,6 +179,7 @@ def strip_unicode(text: str) -> str:
 
 
 def render_rule(text: str, minted_urls: Iterable[str] = ()) -> tuple[str, tuple[DisarmReceipt, ...]]:
-    """N14: a renderer is an egress sink; any URL not minted is rendered as inert text."""
-    clean, receipts, _ = disarm_text("render", text, minted_urls)
+    """N14: a renderer is an egress sink; any URL not minted is rendered as inert text. URLs/markup only:
+    Unicode tag/bidi/zero-width removal belongs to disarm (so the two knock-outs stay separable)."""
+    clean, receipts, _ = disarm_text("render", text, minted_urls, unicode=False)
     return clean, receipts

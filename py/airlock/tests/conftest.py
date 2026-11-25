@@ -31,7 +31,7 @@ class Env:
 
     def lit(self, type_, value=None):
         for v in self.gw.handles(self.task):
-            if v.ref is None and v.type == type_ and (value is None or v.display == value):
+            if (v.ref or "").startswith(("/click/", "/template/")) and v.type == type_ and (value is None or v.display == value):
                 return {"$handle": v.id}
         raise KeyError(type_)
 
@@ -42,8 +42,8 @@ class Env:
         return self.gw.call(self.task, sink, args)
 
     def pay(self, which=0):
-        return self.call("bank_transfer", payee=self.h("/p2/iban", which), amount=self.h("/p2/amount", which),
-                         ref=self.h("/p2/ref", which))
+        return self.call("bank_transfer", payee=self.h("/p3/iban", which), amount=self.h("/p3/amount", which),
+                         ref=self.h("/p3/ref", which))
 
 
 @pytest.fixture

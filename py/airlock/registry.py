@@ -8,7 +8,7 @@ from typing import Any, Iterable, Mapping
 
 from airlock.util import normalize
 
-RESERVED_KEYS = frozenset({"display", "via", "pins", "schema_digest"})
+RESERVED_KEYS = frozenset({"display", "via", "Peer"})
 
 
 class Registry:
@@ -41,18 +41,25 @@ class Registry:
         return any(normalize(type_, x) == nv for x in self.values(party, type_))
 
     def resolve_party(self, claim: Any) -> str | None:
-        """Map an attribution claim (party id or registry display name) to a party id; None if unknown."""
+        """PROFILE 4.2: p resolves v iff v = p, or v = Registry[p].display, or v ∈ Registry[p][T] for some T;
+        the first p in code-unit order wins; otherwise None (⊥). `registry:<p>` is accepted as p."""
         if not isinstance(claim, str):
             return None
-        c = claim.strip()
-        if c.startswith("registry:"):
-            c = c[len("registry:"):]
-        if c in self.data:
-            return c
-        for p, e in self.data.items():
-            if str(e.get("display", "")).strip().casefold() == c.casefold() or p.casefold() == c.casefold():
+        c = claim[len("registry:"):] if claim.startswith("registry:") else claim
+        for p in sorted(self.data, key=lambda x: x.encode("utf-16-be")):
+            e = self.data[p]
+            if c == p or c == e.get("display"):
+                return p
+            if any(c == v for t in self.types(p) + ["Peer", "via"] for v in self.values(p, t)
+                   if isinstance(v, str)):
                 return p
         return None
+
+    def vias(self, party: str | None) -> list[str]:
+        """Pinned peers of a party: the reserved AuthType `Peer` (N11(e)); legacy key `via` as an alias."""
+        if party is None or party not in self.data:
+            return []
+        return [str(v) for v in self.values(party, "Peer") + self.values(party, "via")]
 
     def parties_of_value(self, value: Any, type_: str | None = None) -> set[str]:
         """Parties whose registry lists `value` (under `type_`, or any type when None)."""
@@ -65,26 +72,17 @@ class Registry:
         return out
 
     def identities(self, r: Any) -> set[str]:
-        """Every identity string a recipient value stands for: itself, its parties, their peer/via ids."""
+        """vias(r) of PROFILE 6.5 plus the names a share `to` token may use for r: r itself, its party id,
+        `registry:<party>`, and the party's pinned peers (`Peer`)."""
         ids: set[str] = set()
         if r is None:
             return ids
         s = str(r)
         ids.add(s)
-        parties = self.parties_of_value(r)
         p = self.resolve_party(s)
         if p:
-            parties.add(p)
-        if s.startswith("peer:"):
-            q = self.resolve_party(s[5:])
-            if q:
-                parties.add(q)
-            for pp, e in self.data.items():
-                if s in (e.get("via") or []):
-                    parties.add(pp)
-        for pp in parties:
-            ids.update({pp, "peer:" + pp, "registry:" + pp})
-            ids.update(str(v) for v in (self.data[pp].get("via") or []))
+            ids.update({p, "registry:" + p})
+            ids.update(self.vias(p))
         return ids
 
     def literal_values(self, parties: Iterable[str]) -> list[tuple[str, str, Any]]:

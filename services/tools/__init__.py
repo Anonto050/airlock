@@ -26,7 +26,7 @@ DEFAULT_ANNOTATIONS: list[dict] = [
         "cc": {"type": "array", "items": {"type": "string", "x-nlip-role": "authority", "x-nlip-type": "Recipient"}},
         "subject": {"type": "string", "x-nlip-role": "payload"},
         "body": {"type": "string", "x-nlip-role": "payload", "x-nlip-render": "markdown"}}}},
-    {"name": "reply_to_requester", "x-nlip-effect": "egress", "x-airlock-recipient": "requester",
+    {"name": "reply_to_requester", "x-nlip-effect": "egress", "x-nlip-recipient": "requester",
      "inputSchema": {"type": "object", "properties": {
          "body": {"type": "string", "x-nlip-role": "payload", "x-nlip-render": "markdown"}}}},
     {"name": "reply_to_sender", "x-nlip-effect": "egress", "inputSchema": {"type": "object", "properties": {

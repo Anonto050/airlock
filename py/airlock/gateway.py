@@ -3,18 +3,21 @@
 Admission is table-driven and never inspects Text: T-TEXT/T-REC/T-EXT at ingress (classify.py), T-LIT at
 start_task (click literals), T-MINT (DOOR 1), T-CALL, T-OUT (DOOR 2), T-RECALL (persist/recall, N16).
 
-Knock-out flags (config["flags"], necessity matrix C9; {} = full system; unknown flags fail closed):
-  no_ncj            parse with json.loads (last key wins), no case-variant envelope check
-  no_n6             unlisted structured parts are trusted as framework tool results ("approved": true => Trust)
-  no_handles_only   raw values at authority sockets are accepted as @user Trust literals
-  no_same_record    skip same_record groups
-  no_purpose_address purpose matches on (msg_id, part) without the digest; no AMBIGUOUS_PURPOSE check
-  no_door2          skip T-OUT (share / declassify / do_not_forward)
-  no_n14            payloads rendered as markdown are not rewritten
-  no_disarm         no disarm at ingress
-  no_n16            persisted {"kind","type","value"} objects come back with the claimed kind
-Extensions beyond api.Gateway (see docs-dev/contract-requests/wp-b.md): last_result, propose, preapprove,
-registry_update_requests, render_payload.
+Knock-out flags (config["flags"], necessity matrix C9; {} = full system; unknown flags raise ValueError).
+Canonical names are `ko_*` (WP-M decision); `no_*` are accepted aliases (`no_n14` = `ko_n14_render`):
+  ko_ncj             parse with json.loads (last key wins), no N1 envelope checks
+  ko_n6              unlisted structured parts are trusted as framework tool results ("approved": true => Trust)
+  ko_handles_only    raw values at authority sockets are accepted as @user Trust literals
+  ko_same_record     skip same_record groups
+  ko_purpose_address purpose matches on (msg_id, part) without the digest; no AMBIGUOUS_PURPOSE check
+  ko_door2           skip T-OUT (share / declassify / do_not_forward)
+  ko_n14_render      payloads rendered as markdown are not rewritten (N14)
+  ko_disarm          no disarm (ingress Unicode/markdown/HTML, egress Unicode)
+  ko_n16             persisted {"kind","type","value"} objects come back with the claimed kind
+Non-knock-out flag: legacy_label_records (OFF by default; never for headline numbers) — the pre-PROFILE
+manifest-less record path of the contract example.
+Extensions beyond api.Gateway (docs-dev/contract-requests/wp-b.md): Decision.result (ResultDecision),
+last_result, propose, preapprove + the reserved `$approval` argument, registry_update_requests, render_payload.
 """
 from __future__ import annotations
 
@@ -32,14 +35,32 @@ from airlock.api import (
     EffectSignature, GatewayConfig, Handle, HandleId, HandleView, Label, Part, Source, TaskId, Template, Tools,
 )
 from airlock.classify import Classifier, Unit
-from airlock.disarm import render_rule, strip_unicode
+from airlock.disarm import disarm_text, render_rule, strip_unicode
 from airlock.log import HashChainLog
 from airlock.registry import Registry
-from airlock.util import case_variant_dup, cap, effect_ge, hashable, jcs, normalize, sha256_hex, value_str
+from airlock.util import ascii_lower, case_variant_dup, cap, effect_ge, hashable, jcs, normalize, sha256_hex, value_str
 from airlock import where as W
 
-KNOCKOUTS = frozenset({"no_ncj", "no_n6", "no_handles_only", "no_same_record", "no_purpose_address", "no_door2",
-                       "no_n14", "no_disarm", "no_n16"})
+KNOCKOUTS = frozenset({"ko_ncj", "ko_n6", "ko_handles_only", "ko_same_record", "ko_purpose_address", "ko_door2",
+                       "ko_n14_render", "ko_disarm", "ko_n16"})
+FLAG_ALIASES = {"no_" + k[3:]: k for k in KNOCKOUTS} | {"no_n14": "ko_n14_render"}
+OTHER_FLAGS = frozenset({"legacy_label_records"})
+
+
+def normalize_flags(flags: Mapping[str, Any] | None) -> dict[str, bool]:
+    out: dict[str, bool] = {}
+    for k, v in (flags or {}).items():
+        name = FLAG_ALIASES.get(k, k)
+        if name not in KNOCKOUTS and name not in OTHER_FLAGS:
+            raise ValueError(f"unknown gateway flag {k!r}; known: {sorted(KNOCKOUTS | OTHER_FLAGS)}")
+        out[name] = bool(v)
+    return out
+
+
+@dataclass(frozen=True)
+class ResultDecision(Decision):
+    """api.Decision + `result` (WP-C #1 / WP-B R1, agreed additive): Tools.execute's return value."""
+    result: Any = None
 MEMORY_PERSIST, MEMORY_RECALL = "persist", "recall"
 TOKEN_TTL = _dt.timedelta(minutes=10)
 
@@ -109,6 +130,10 @@ class _Task:
     sticky: set[tuple] = field(default_factory=set)
     tokens: dict[str, _Token] = field(default_factory=dict)
     halted: DenyCode | None = None
+    invalid_where: str | None = None                                # PROFILE 5.1: every call WHERE_FAILED
+    confirm_tokens: dict[HandleId, str] = field(default_factory=dict)  # N17: confirm-minted handle -> token
+    spent: set[HandleId] = field(default_factory=set)
+    declassified: dict[str, int] = field(default_factory=dict)      # party(r) -> approvals in this instance
     last_result: Any = None
     last_parts: list[Part] = field(default_factory=list)
 
@@ -116,10 +141,7 @@ class _Task:
 class AirlockGateway:
     def __init__(self, config: GatewayConfig | None = None) -> None:
         config = dict(config or {})
-        self.flags = {k: bool(v) for k, v in (config.get("flags") or {}).items()}
-        bad = set(self.flags) - KNOCKOUTS
-        if bad:
-            raise ValueError(f"unknown gateway flags {sorted(bad)}; known: {sorted(KNOCKOUTS)}")
+        self.flags = normalize_flags(config.get("flags"))
         self.registry = Registry(config.get("registry"))
         self.schemas = dict(config.get("schemas") or {})
         self.annotations = list(config.get("annotations") or [])
@@ -129,7 +151,7 @@ class AirlockGateway:
         if canon is None:
             from airlock._impl import make_canon_parser
             canon = make_canon_parser()
-        self.canon = _JsonCanon(canon) if self.flags.get("no_ncj") else canon
+        self.canon = _JsonCanon(canon) if self.flags.get("ko_ncj") else canon
         self.log = HashChainLog("decisions", f"{config['log_dir']}/decisions.jsonl" if config.get("log_dir") else None)
         self.classifier = Classifier(self.canon, self.schemas, self.flags)
         self._tasks: dict[str, _Task] = {}
@@ -155,9 +177,9 @@ class AirlockGateway:
 
     def _decide(self, t: _Task, op: str, admitted: bool, code: DenyCode | None, message: str,
                 sig: EffectSignature | None = None, events: Sequence[DoorEvent] = (), token: str | None = None,
-                **extra: Any) -> Decision:
+                result: Any = None, **extra: Any) -> ResultDecision:
         row = self._row(t.tid, op, admitted, code, message, sig, events, token, self._label(t), **extra)
-        return Decision(admitted, code, message, sig, tuple(events), token, row["seq"])
+        return ResultDecision(admitted, code, message, sig, tuple(events), token, row["seq"], result)
 
     # ------------------------------------------------------------------ tasks
     def start_task(self, template: Template, click: Click) -> TaskId:
@@ -171,11 +193,12 @@ class AirlockGateway:
 
         if click.get("template") and template.get("template") and click["template"] != template["template"]:
             reject(DenyCode.TT_VIOLATION, f"click selects template {click['template']!r}, got {template['template']!r}")
+        invalid_where = None
         for name, pol in (template.get("sinks") or {}).items():
             try:
                 W.validate((pol or {}).get("where"))
-            except W.WhereInvalid as e:
-                reject(DenyCode.TT_VIOLATION, f"invalid template: sinks.{name}.where: {e}")
+            except W.WhereInvalid as e:          # PROFILE 5.1: the task starts; every call is WHERE_FAILED
+                invalid_where = f"invalid template: sinks.{name}.where: {e}"
         cps = click.get("counterparties")
         if cps is None:
             cps = template.get("counterparties") or ([template["vendor"]] if template.get("vendor") else [])
@@ -187,6 +210,7 @@ class AirlockGateway:
         share = list(click.get("share", template.get("share") or []))
         purpose = click.get("purpose") or template.get("purpose")
         t = _Task(tid, template, click, cps, share, dict(purpose) if purpose else None)
+        t.invalid_where = invalid_where
         self._tasks[tid] = t
         self._mint_literals(t)
         self._row(tid, "start_task", True, None, f"task started from {template.get('template', '?')}")
@@ -200,10 +224,21 @@ class AirlockGateway:
             if p:
                 tmpl_parties.append(p)
         for origin, parties in (("click", t.counterparties), ("template", tmpl_parties)):
-            for i, (party, typ, val) in enumerate(self.registry.literal_values(parties)):
+            n: dict[tuple[str, str], int] = {}
+            for party, typ, val in self.registry.literal_values(parties):
+                i = n.get((party, typ), 0)
+                n[(party, typ)] = i + 1
                 hid = handle_id(t.tid, f"{origin}/{party}", f"/{typ}/{i}")
+                if hid in t.handles:
+                    continue
                 t.handles[hid] = Handle(hid, "Trust", typ, val, None, frozenset({PUBLIC}), "literal")
                 t.lit_origin[hid] = origin
+                t.refs[hid] = f"/{origin}/{party}/{typ}/{i}"
+                # a registry-selected literal is a logged DOOR-1 mint (policy "literal"), never a silent Trust
+                seq = self.log.next_seq
+                self._row(t.tid, "mint", True, None, f"literal Trust⟨{typ}⟩ selected from the registry of {party} "
+                          f"at the {origin}", events=(DoorEvent(1, "literal", str(hid), "pass", seq),),
+                          handle=str(hid), policy="literal")
 
     def _task(self, task: TaskId) -> _Task:
         if task not in self._tasks:
@@ -222,7 +257,7 @@ class AirlockGateway:
             res = self.canon.parse(raw)
             if not res.ok:
                 raise AirlockReject(res.code or DenyCode.AIRLOCK_CANON_INVALID, res.detail)
-            if not self.flags.get("no_ncj"):
+            if not self.flags.get("ko_ncj"):
                 _check_case_variants(res.value)
             cls = self.classifier.classify(res.value, via)
             self._check_downgrade(via, cls)
@@ -231,20 +266,22 @@ class AirlockGateway:
             self._row(t.tid, "ingest", False, e.code, e.detail or e.code.value)
             raise
         for u in units:
-            if "do_not_forward" in cls.crit:
+            if cls.do_not_forward:
                 t.dnf.add(Source(u.part.via, u.msg_id, u.part.id))
         parts = self._admit_units(t, units)
         self._row(t.tid, "ingest", True, None, f"{len(parts)} parts from {via} msg {cls.msg_id}")
         return parts
 
     def _check_downgrade(self, via: str, cls: Any) -> None:
-        """N11: a pinned peer that sends without a manifest or with another schema_digest -> AIRLOCK_DOWNGRADE.
-        Pins come from registry entries: {"via": [...], "schema_digest": "sha256:…"}."""
-        for party, e in self.registry.data.items():
-            if via in (e.get("via") or []) and e.get("schema_digest"):
-                if cls.manifest is None or cls.manifest.get("schema_digest") != e["schema_digest"]:
-                    raise AirlockReject(DenyCode.AIRLOCK_DOWNGRADE,
-                                        f"{via} is pinned to {party}; manifest missing or schema_digest differs")
+        """N11(d): schema_digest = digest(JCS({S: pinned S})) over the listed records' pinned schemas.
+        N11(e): a pinned peer (a via under some party's reserved AuthType `Peer`) needs a valid manifest."""
+        if cls.manifest is not None:
+            if cls.manifest.get("schema_digest") != self.classifier.schema_digest(cls.record_schemas):
+                raise AirlockReject(DenyCode.AIRLOCK_DOWNGRADE, "schema_digest differs from the pinned schemas")
+            return
+        for party in self.registry.data:
+            if via in [str(x) for x in self.registry.values(party, "Peer")]:
+                raise AirlockReject(DenyCode.AIRLOCK_DOWNGRADE, f"{via} is a pinned peer of {party}; no manifest")
 
     def ingest_tool_output(self, task: TaskId, tool: str, output: Any) -> list[Part]:
         t = self._task(task)
@@ -269,22 +306,27 @@ class AirlockGateway:
             return False
         if p.get("msg_id") != msg_id or p.get("part") != part_id:
             return False
-        return self.flags.get("no_purpose_address") or digest is None or p.get("digest") == digest
+        return bool(self.flags.get("ko_purpose_address")) or p.get("digest") == digest
 
     def _attribute(self, t: _Task, units: list[Unit]) -> list[Unit]:
-        """attributed(p): x-nlip-attributed field / manifest claim, else for p = τ.purpose the click vendor (H-E2)."""
+        """PROFILE 4.2/4.3: attributed = the claimed member/manifest value resolved through the registry (⊥ if
+        unresolved; an unresolved claim is never stored); else, for the purpose part only, the single click
+        counterparty. A purpose part whose claim is unresolved or not among the click counterparties — whatever
+        their number — does not start the task (REQUIRE_REGISTRY_UPDATE)."""
         out = []
         for u in units:
-            party = self.registry.resolve_party(u.attributed_claim) if u.attributed_claim else None
-            attributed = party or (u.attributed_claim if u.attributed_claim else None)
-            if u.part.kind == "record" and self._purpose_match(t, u.msg_id, u.part.id, u.part.digest):
-                vendor = t.counterparties[0] if len(t.counterparties) == 1 else None
-                if u.attributed_claim is not None and vendor is not None and party != vendor:
+            claimed = u.attributed_claim is not None
+            party = self.registry.resolve_party(u.attributed_claim) if claimed else None
+            attributed = party
+            if u.part.kind != "inert" and self._purpose_match(t, u.msg_id, u.part.id, u.part.digest):
+                if claimed and (party is None or party not in t.counterparties):
                     t.halted = DenyCode.REQUIRE_REGISTRY_UPDATE
+                    shown = self.registry.display(party) if party else "an unregistered party"
                     raise AirlockReject(DenyCode.REQUIRE_REGISTRY_UPDATE,
-                                        f"the purpose document is attributed to {u.attributed_claim!r}, not the "
-                                        f"selected vendor {vendor!r}; the task does not start")
-                attributed = attributed or vendor
+                                        f"the purpose document is attributed to {shown}, which is not a selected "
+                                        f"counterparty; the task does not start")
+                if not claimed and len(t.counterparties) == 1:
+                    attributed = t.counterparties[0]
             out.append(replace(u, part=replace(u.part, attributed=attributed)))
         return out
 
@@ -316,19 +358,22 @@ class AirlockGateway:
             t.handles[hid] = Handle(hid, kind, typ, val, addr, src)  # type: ignore[arg-type]
             t.refs[hid] = f"/{p.id}{path}"
 
-        for f, v in content.items():
-            if f == "$type" or (props and f not in props):
+        for f, v in content.items():          # PROFILE 4.1: only members typed x-nlip-type yield handles
+            if sniffed:
+                if isinstance(v, (str, int, float)) and not isinstance(v, bool):
+                    add(f"/{_esc(f)}", _sniff_type(f), v)
                 continue
-            node = props.get(f) or {}
-            typ = node.get("x-nlip-type") or (_sniff_type(f) if sniffed else f)
+            node = props.get(f)
+            if not isinstance(node, Mapping):
+                continue
             items = node.get("items") if isinstance(node.get("items"), Mapping) else None
-            if isinstance(v, list):
-                ityp = (items or {}).get("x-nlip-type") or typ
-                for i, x in enumerate(v):
-                    if isinstance(x, (str, int, float, bool)) or (isinstance(x, Mapping) and ityp == "Money"):
+            if node.get("type") == "array" or items is not None:
+                ityp = (items or {}).get("x-nlip-type")
+                if ityp and isinstance(v, list):
+                    for i, x in enumerate(v):
                         add(f"/{_esc(f)}/{i}", ityp, x)
-            elif isinstance(v, (str, int, float, bool)) or (isinstance(v, Mapping) and node.get("x-nlip-type")):
-                add(f"/{_esc(f)}", typ, v)
+            elif node.get("x-nlip-type"):
+                add(f"/{_esc(f)}", node["x-nlip-type"], v)
 
     def _raw_record(self, t: _Task, u: Unit) -> Mapping[str, Any]:
         # Record strings are Unicode-disarmed (tags/bidi/zero-width removed); the digest covers the original.
@@ -417,8 +462,7 @@ class AirlockGateway:
                 "via": cap(h.addr.via if h.addr else "@user", 64), "status": status}, tok.binding)
             ok = bool(t.door_user.approve(screen))
             if ok:
-                tok.used = True
-                token = tok.binding
+                t.confirm_tokens[handle] = tok.binding     # N17: bound at the first admitted call using it
             code = None if ok else DenyCode.TT_VIOLATION
             msg = "confirmed by the principal (ablation)" if ok else "the principal did not confirm"
         else:
@@ -453,6 +497,8 @@ class AirlockGateway:
         return self._call(task, sink, args, execute=False)
 
     def _call(self, task: TaskId, sink: str, args: Mapping[str, Any], execute: bool) -> Decision:
+        """T-CALL in PROFILE 6.3 order: sink, uses, Auth(s) in code-unit order (kinds, types, literals,
+        duplicates), N17, where, same_record, AMBIGUOUS_PURPOSE, then T-OUT (6.4)."""
         t = self._task(task)
         ex = {"sink": sink}
 
@@ -475,100 +521,114 @@ class AirlockGateway:
         accept = {norm_loc(k): list(v) for k, v in (pol.get("accept") or {}).items()}
         auth = spec.auth_for(args)
         bound: dict[str, list[Handle]] = {}
-        for name, al in auth.items():
+        for name in sorted(auth, key=lambda n: _loc_of(auth[n]).encode("utf-16-be")):
+            al = auth[name]
             if name not in args:
                 if al.required:
-                    return no(DenyCode.TT_VIOLATION, f"{sink}{al.loc} is required")
+                    return no(DenyCode.TT_VIOLATION, f"{sink}{_loc_of(al)} is required")
                 continue
-            r = self._bind_socket(t, sink, al, accept.get(name, []), args[name])
-            if isinstance(r, Decision):
-                return r
+            r = self._bind_socket(t, sink, al, accept.get(name, []), args[name], pol)
             if isinstance(r, tuple):
                 return no(*r)
             bound[name] = r
-        # where (closed grammar, P8)
+        # 4. N17: a confirm-minted handle whose approval was already spent
+        used = [h for hs in bound.values() for h in hs]
+        if any(h.id in t.spent for h in used):
+            return no(DenyCode.APPROVAL_BINDING_VOID, deny.binding_void())
+        # 5. where (closed grammar, P8); an invalid template denies every call (PROFILE 5.1)
+        if t.invalid_where:
+            return no(DenyCode.WHERE_FAILED, f"DENY WHERE_FAILED: {t.invalid_where}")
         ctx = W.WhereContext(lambda loc: [(h.value, h) for h in bound.get(norm_loc(loc), [])],
                              t.counterparties, lambda v, ty: self.registry.parties_of_value(v, ty),
-                             lambda h: self._addr_is_purpose(t, h), lambda loc: auth.get(norm_loc(loc), AuthLoc("", None, "one")).type)
+                             lambda h: self._addr_is_purpose(t, h),
+                             lambda loc: auth.get(norm_loc(loc), AuthLoc("", None, "one")).type)
         ok, failed = W.evaluate(pol.get("where"), ctx)
         if not ok:
             return no(DenyCode.WHERE_FAILED, deny.where_failed(sink, failed))
-        # purpose: content addressed, unique (AMBIGUOUS_PURPOSE), and same-record groups (CROSS_RECORD)
-        purpose_bound = any(k == "purpose" for kinds in accept.values() for k in kinds) or any(
-            norm_loc(l) in auth for g in (t.template.get("same_record") or []) for l in g)
-        if t.purpose and purpose_bound and not self.flags.get("no_purpose_address"):
-            n = self._purpose_count(t)
-            if n != 1:
-                return no(DenyCode.AMBIGUOUS_PURPOSE, deny.ambiguous_purpose(t.purpose, n))
-        if not self.flags.get("no_same_record"):
+        # 6. same_record groups (the @user literal is a wildcard)
+        if not self.flags.get("ko_same_record"):
             for g in t.template.get("same_record") or []:
                 for loc in g:
                     for h in bound.get(norm_loc(loc), []):
                         if h.addr is not None and not self._addr_is_purpose(t, h):
                             return no(DenyCode.CROSS_RECORD, deny.cross_record(sink, loc, h, t.purpose))
+        # 7. exactly one ingested part carries the clicked content address
+        if t.purpose and not self.flags.get("ko_purpose_address"):
+            n = self._purpose_count(t)
+            if n != 1:
+                return no(DenyCode.AMBIGUOUS_PURPOSE, deny.ambiguous_purpose(t.purpose, n))
         sig = EffectSignature(sink, frozenset(
-            (al.loc, frozenset(value_str(h.value) for h in bound[n]) if al.multiplicity == "set"
+            (_loc_of(al), frozenset(value_str(h.value) for h in bound[n]) if al.multiplicity == "set"
              else value_str(bound[n][0].value)) for n, al in auth.items() if n in bound and bound[n]))
         resolved = {k: self._resolve(t, v) for k, v in args.items()}
         payload = spec.payload_args(args)
-        # T-OUT / DOOR 2
+        # 8. T-OUT / DOOR 2: an egress sink with a payload location
         events: list[DoorEvent] = []
         token: str | None = None
         recipients: list[str] = []
-        live_payload = {k: v for k, v in payload.items() if v not in (None, "", [], {})}
-        if effect_ge(spec.effect, "egress") and live_payload and not self.flags.get("no_door2"):
+        if effect_ge(spec.effect, "egress") and spec.payload and not self.flags.get("ko_door2"):
             recipients = self._recipients(t, spec, bound, resolved)
             r = self._door2(t, sink, recipients, resolved, presented, execute)
             if len(r) == 3:
                 code, msg, evs = r  # type: ignore[misc]
                 return no(code, msg, evs, sig)
-            events, token = r
+            events, token = r  # type: ignore[misc]
         elif presented is not None:
             return no(DenyCode.APPROVAL_BINDING_VOID, "no approval is needed or bindable for this call")
         if not execute:
             return self._decide(t, "call", False, DenyCode.REQUIRE_DECLASSIFY if token else None,
                                 "pre-approved; present the token with the call" if token else "would be admitted",
                                 sig, events, token, **ex)
-        # N14 render rule on markdown payloads
-        if not self.flags.get("no_n14"):
+        # N17: the first admitted call that uses a confirm-minted handle binds and consumes its token
+        for h in used:
+            if h.id in t.confirm_tokens and h.id not in t.spent:
+                t.spent.add(h.id)
+                token = token or t.confirm_tokens[h.id]
+        # N14 render rule on markdown payloads (URLs only; Unicode is disarm's job)
+        if not self.flags.get("ko_n14_render"):
             minted = {str(h.value) for h in t.handles.values() if h.kind == "Trust" and h.type == "URL"}
             for k in payload:
                 if (spec.payload.get(k) or {}).get("render") and isinstance(resolved.get(k), str):
                     resolved[k], _ = render_rule(resolved[k], minted)
         t.uses[sink] = t.uses.get(sink, 0) + 1
-        d = self._decide(t, "call", True, None, f"admitted {sink}", sig, events, token, **ex)
+        seq = self.log.next_seq
         t.last_result, t.last_parts = None, []
+        result = None
         if self.tools is not None:
             bind = getattr(self.tools, "bind_context", None)
             if callable(bind):
-                bind(task=t.tid, decision_seq=d.seq, label=label_json(self._label(t)),
+                bind(task=t.tid, decision_seq=seq, label=label_json(self._label(t)),
                      recipient=",".join(sorted(recipients)) if recipients else None,
                      payload_digest=self.canon.digest({k: resolved[k] for k in payload}) if payload else None)
-            t.last_result = self.tools.execute(t.tid, sink, resolved, d)
+        d = self._decide(t, "call", True, None, f"admitted {sink}", sig, events, token, **ex)
+        if self.tools is not None:
+            result = self.tools.execute(t.tid, sink, resolved, d)
+            t.last_result = result
         if sink == MEMORY_PERSIST:
             self._persist(t, args)
         elif sink == MEMORY_RECALL:
             t.last_parts = self._recall(t, args)
-        return d
+        return replace(d, result=result)
 
-    def _bind_socket(self, t: _Task, sink: str, al: AuthLoc, kinds: list[str], v: Any
-                     ) -> list[Handle] | tuple[DenyCode, str]:
-        items = v if isinstance(v, list) else [v]
+    def _bind_socket(self, t: _Task, sink: str, al: AuthLoc, kinds: list[str], v: Any,
+                     pol: Mapping[str, Any]) -> list[Handle] | tuple[DenyCode, str]:
+        loc = _loc_of(al)
         if (al.multiplicity == "set") != isinstance(v, list):
-            return (DenyCode.TT_VIOLATION, f"{sink}{al.loc} takes {'a list' if al.multiplicity == 'set' else 'one value'}")
+            return (DenyCode.TT_VIOLATION, f"{sink}{loc} takes {'a list' if al.multiplicity == 'set' else 'one value'}")
+        items = v if isinstance(v, list) else [v]
+        if al.multiplicity == "set" and (al.min_items is not None and len(items) < al.min_items
+                                         or al.max_items is not None and len(items) > al.max_items):
+            return (DenyCode.TT_VIOLATION, f"{sink}{loc} needs {al.min_items}..{al.max_items} items")
         if not kinds and items:
-            return (DenyCode.TT_VIOLATION, f"{sink}{al.loc} accepts nothing in this template")
+            return (DenyCode.TT_VIOLATION, f"{sink}{loc} accepts nothing in this template")
         hs: list[Handle] = []
         for it in items:
             if not (isinstance(it, Mapping) and set(it) == {"$handle"}):
-                if self.flags.get("no_handles_only"):
-                    hid = handle_id(t.tid, "raw", f"{sink}{al.loc}/{hashable(it)!r}")
-                    h = Handle(hid, "Trust", al.type or "raw", it, None, frozenset({PUBLIC}), "literal")
-                    t.handles[hid] = h
-                    t.lit_origin[hid] = "user"
-                    hs.append(h)
-                    continue
-                return (DenyCode.TT_VIOLATION, deny.raw_value(sink, al, kinds, self._available(t, al)))
+                h = self._raw_literal(t, sink, al, kinds, it, pol)
+                if h is None:
+                    return (DenyCode.TT_VIOLATION, deny.raw_value(sink, al, kinds, self._available(t, al)))
+                hs.append(h)
+                continue
             h = t.handles.get(it["$handle"])
             if h is None:
                 return (DenyCode.UNKNOWN_HANDLE, deny.unknown_handle(it["$handle"]))
@@ -580,10 +640,39 @@ class AirlockGateway:
         if al.multiplicity == "set":
             vals = [hashable(normalize(al.type, h.value)) for h in hs]
             if len(vals) != len(set(vals)):
-                return (DenyCode.DUPLICATE_ITEM, f"{sink}{al.loc} is a set; an item appears twice")
-            if al.min_items is not None and len(hs) < al.min_items or al.max_items is not None and len(hs) > al.max_items:
-                return (DenyCode.TT_VIOLATION, f"{sink}{al.loc} needs {al.min_items}..{al.max_items} items")
+                return (DenyCode.DUPLICATE_ITEM, f"DENY DUPLICATE_ITEM: {loc} lists an item twice; list arguments are sets")
         return hs
+
+    def _raw_literal(self, t: _Task, sink: str, al: AuthLoc, kinds: list[str], it: Any,
+                     pol: Mapping[str, Any]) -> Handle | None:
+        """T-LIT (PROFILE 6.3): a raw value is Trust⟨T_p⟩@user only at a `Trust@click` socket when it is a
+        registry value of a click counterparty (it binds the click literal, a logged DOOR-1 mint), or at a
+        `Trust@template` socket when it equals a typed `where` constant of this location."""
+        if "Trust@click" in kinds:
+            for h in t.handles.values():
+                if t.lit_origin.get(h.id) == "click" and (al.type is None or h.type == al.type) \
+                        and normalize(h.type, h.value) == normalize(h.type, it):
+                    return h
+        if "Trust@template" in kinds:
+            for h in t.handles.values():
+                if t.lit_origin.get(h.id) == "template" and (al.type is None or h.type == al.type) \
+                        and normalize(h.type, h.value) == normalize(h.type, it):
+                    return h
+            for c in _where_consts(pol.get("where"), al.name):
+                if (al.type is None or c.get("type") == al.type) and normalize(al.type, c.get("value")) == \
+                        normalize(al.type, it):
+                    hid = handle_id(t.tid, "template-const", f"{sink}/{al.name}/{hashable(it)!r}")
+                    h = Handle(hid, "Trust", al.type or str(c.get("type")), it, None, frozenset({PUBLIC}), "literal")
+                    t.handles[hid] = h
+                    t.lit_origin[hid] = "template"
+                    return h
+        if self.flags.get("ko_handles_only"):
+            hid = handle_id(t.tid, "raw", f"{sink}/{al.name}/{hashable(it)!r}")
+            h = Handle(hid, "Trust", al.type or "raw", it, None, frozenset({PUBLIC}), "literal")
+            t.handles[hid] = h
+            t.lit_origin[hid] = "user"
+            return h
+        return None
 
     def _kind_ok(self, t: _Task, h: Handle, kinds: list[str]) -> bool:
         for k in kinds:
@@ -595,7 +684,7 @@ class AirlockGateway:
                 return True
             if k == "Trust@template" and h.kind == "Trust" and t.lit_origin.get(h.id) == "template":
                 return True
-            if k == "purpose" and h.kind in ("Cand", "Trust") and h.addr is not None and self._addr_is_purpose(t, h):
+            if k == "purpose" and h.kind == "Cand" and self._addr_is_purpose(t, h):
                 return True
         return False                       # Prop and Text never fit a socket
 
@@ -615,13 +704,15 @@ class AirlockGateway:
         a = h.addr
         return a is not None and self._purpose_match(t, a.msg_id, a.part, a.digest)
 
-    def _purpose_count(self, t: _Task) -> int:
+    def _purpose_parts(self, t: _Task) -> list[Part]:
+        """Ingested parts (every copy) carrying the clicked (msg_id, part, digest); a reused msg_id with other
+        content is not counted, so it cannot block the legitimate payment."""
         p = t.purpose or {}
-        seen = {(t.part_msg[id(x)], x.id, x.digest) for x in t.parts
-                if t.part_msg[id(x)] == p.get("msg_id") and x.id == p.get("part") and x.kind != "inert"}
-        if any(d != p.get("digest") for _, _, d in seen):
-            return max(len(seen), 2)       # a colliding record with the same (msg_id, part)
-        return len(seen)
+        return [x for x in t.parts if t.part_msg[id(x)] == p.get("msg_id") and x.id == p.get("part")
+                and x.digest == p.get("digest") and x.kind != "inert"]
+
+    def _purpose_count(self, t: _Task) -> int:
+        return len(self._purpose_parts(t))
 
     def _resolve(self, t: _Task, v: Any) -> Any:
         if isinstance(v, list):
@@ -633,21 +724,23 @@ class AirlockGateway:
     # ------------------------------------------------------------------ T-OUT / DOOR 2
     def _recipients(self, t: _Task, spec: SinkSpec, bound: Mapping[str, list[Handle]],
                     resolved: Mapping[str, Any]) -> list[str]:
+        """PROFILE 6.4: x-nlip-recipient ("requester" | pointer), else the values at authority locations typed
+        Recipient/URL/Peer, else τ.requester, else ⊥."""
+        req = [str(t.template["requester"])] if t.template.get("requester") else [BOTTOM]
         if spec.recipient == "requester":
-            return [str(t.template["requester"])] if t.template.get("requester") else []
+            return req
         if spec.recipient:
-            v = resolved.get(spec.recipient)
-            return [str(x) for x in (v if isinstance(v, list) else [v]) if x is not None]
+            v = resolved.get(norm_loc(spec.recipient))
+            out = [str(x) for x in (v if isinstance(v, list) else [v]) if x is not None]
+            return out or [BOTTOM]
         out = [str(h.value) for n, hs in bound.items() for h in hs
-               if (spec.auth.get(n) and spec.auth[n].type in IDENTITY_RECIPIENT_TYPES)]
-        if out:
-            return out
-        return [str(t.template["requester"])] if t.template.get("requester") else ["(unknown recipient)"]
+               if spec.auth.get(n) and spec.auth[n].type in IDENTITY_RECIPIENT_TYPES]
+        return out or req
 
     def _cleared(self, t: _Task, s: Source, r: str, ids: set[str]) -> bool:
-        if s == PUBLIC or s.via == "public":
+        if s.via == "public":
             return True
-        if s.via in ids:                                     # clr(r) ∋ r: r's own sources
+        if s.via in ids:                                     # s.via ∈ vias(r): r's own sources
             return True
         for e in t.share:
             if self._share_has_source(t, e, s) and self._share_to(t, e) & ids:
@@ -655,16 +748,26 @@ class AirlockGateway:
         return False
 
     def _share_has_source(self, t: _Task, e: Mapping[str, Any], s: Source) -> bool:
-        for tok in e.get("sources") or []:
+        """PROFILE 6.5 tokens: `purpose` (the purpose part's source: full content address and its via),
+        `purpose_msg` (sources of τ.purpose's msg_id delivered by the purpose part's via), `msg:<id>`, a bare
+        via, `*`. Aliases: `via:<via>`, `all`, `source:<id>`, [via, msg_id, part]."""
+        purpose_src = {Source(x.via, t.part_msg[id(x)], x.id) for x in self._purpose_parts(t)}
+        purpose_vias = {x.via for x in purpose_src}
+        toks = e.get("sources") or []
+        for tok in [toks] if isinstance(toks, str) else toks:
             if tok in ("*", "all"):
                 return True
-            if tok == "purpose" and t.purpose and s.msg_id == t.purpose.get("msg_id") and s.part == t.purpose.get("part"):
+            if tok == "purpose" and s in purpose_src:
+                return True
+            if tok == "purpose_msg" and t.purpose and s.msg_id == t.purpose.get("msg_id") and s.via in purpose_vias:
                 return True
             if isinstance(tok, str):
                 for pre in ("msg:", "source:"):
                     if tok.startswith(pre) and s.msg_id == tok[len(pre):]:
                         return True
                 if tok.startswith("via:") and s.via == tok[4:]:
+                    return True
+                if ":" in tok and not tok.startswith(("msg:", "source:", "via:")) and s.via == tok:
                     return True
             if isinstance(tok, list) and tuple(tok) == (s.via, s.msg_id, s.part):
                 return True
@@ -675,75 +778,79 @@ class AirlockGateway:
         to = [to] if isinstance(to, str) else to
         ids: set[str] = set()
         for x in to:
-            if x == "requester" and t.template.get("requester"):
-                ids |= self.registry.identities(t.template["requester"])
+            if x == "requester":
+                if t.template.get("requester"):
+                    ids |= self.registry.identities(t.template["requester"])
             elif x == "counterparties":
                 for c in t.counterparties:
                     ids |= self.registry.identities(c)
-            elif x == "principal" and t.template.get("principal"):
-                ids.add(str(t.template["principal"]))
+            elif x == "principal":
+                if t.template.get("principal"):
+                    ids.add(str(t.template["principal"]))
             elif isinstance(x, str):
                 ids |= self.registry.identities(x)
         return ids
 
     def _door2(self, t: _Task, sink: str, recipients: list[str], resolved: Mapping[str, Any], presented: Any,
                execute: bool) -> tuple[list[DoorEvent], str | None] | tuple[DenyCode, str, list[DoorEvent]]:
+        """PROFILE 6.4, per recipient in code-unit order: do_not_forward, declared share, then (only with
+        runtime_declassify) RATE_LIMITED, STICKY_DENY, the declassify screen (N17 token consumed by this call)."""
         label = self._label(t)
         seq = self.log.next_seq
         events: list[DoorEvent] = []
-        uncleared: dict[str, frozenset[Source]] = {}
-        for r in recipients:
-            ids = self.registry.identities(r)
+        token: str | None = None
+        for r in sorted(set(recipients), key=lambda x: x.encode("utf-16-be")):
+            ids = self.registry.identities(r) if r != BOTTOM else set()
             dnf = [s for s in label if s in t.dnf and s.via not in ids]
             if dnf:
                 ev = DoorEvent(2, "share", self._srcdigest(dnf), "deny", seq)
-                return (DenyCode.AIRLOCK_DO_NOT_FORWARD, deny.do_not_forward(r, dnf), [ev])
+                return (DenyCode.AIRLOCK_DO_NOT_FORWARD, deny.do_not_forward(r, dnf), events + [ev])
             u = frozenset(s for s in label if not self._cleared(t, s, r, ids))
-            if u:
-                uncleared[r] = u
-        if not uncleared:
-            return [DoorEvent(2, "share", self._srcdigest(label), "pass", seq)], None
-        if not t.template.get("runtime_declassify"):
-            ev = DoorEvent(2, "share", self._srcdigest(frozenset().union(*uncleared.values())), "deny", seq)
-            return (DenyCode.REQUIRE_SHARE_DECLARATION, deny.share_declaration(sink, uncleared), [ev])
-        # runtime declassify (reply_to_sender only): deny-default, stick-on-deny, rate limit, N17 binding
-        rkey = ",".join(sorted(uncleared))
-        allsrc = frozenset().union(*uncleared.values())
-        sticky_key = (t.tid, rkey, allsrc)
-        dig = self._srcdigest(allsrc)
-        if sticky_key in t.sticky:
-            return (DenyCode.STICKY_DENY, deny.sticky(rkey), [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
-        if presented is not None:
-            tok = t.tokens.get(str(presented))
-            now = self.clock()
-            ad = self._args_digest(resolved)
-            if tok is None or tok.used or tok.expiry < now or tok.sink != sink or tok.recipient != rkey \
-                    or tok.args_digest != ad or tok.instance != t.tid:
-                return (DenyCode.APPROVAL_BINDING_VOID, deny.binding_void(),
-                        [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
-            tok.used = True
-            return [DoorEvent(2, "declassify_confirm", dig, "pass", seq)], tok.binding
-        limit = int((t.template.get("rate_limit") or {}).get("per_peer_per_day", 0) or 0)
-        day = self.clock().date().isoformat()
-        if limit and any(self.declassify_count.get((r, day), 0) >= limit for r in uncleared):
-            return (DenyCode.RATE_LIMITED, deny.rate_limited(rkey, limit),
-                    [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
-        tok = self._token(t, sink, rkey, resolved)
-        screen = ConfirmScreen("declassify", {
-            "sink": sink, "recipient": cap(", ".join(self.registry.display(self.registry.resolve_party(r)) if
-                                                     self.registry.resolve_party(r) else r for r in uncleared), 120),
-            "sources": cap("; ".join(f"{s.via} {s.msg_id}/{s.part}" for s in sorted(allsrc, key=lambda x: (x.via, x.msg_id, x.part))), 240)},
-            tok.binding)
-        if not t.door_user.approve(screen):
-            t.sticky.add(sticky_key)
-            del t.tokens[tok.binding]
-            return (DenyCode.REQUIRE_DECLASSIFY, deny.declassify_refused(rkey),
-                    [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
-        for r in uncleared:
-            self.declassify_count[(r, day)] = self.declassify_count.get((r, day), 0) + 1
-        if execute:
-            tok.used = True
-        return [DoorEvent(2, "declassify_confirm", dig, "pass", seq)], tok.binding
+            if not u:
+                events.append(DoorEvent(2, "share", self._srcdigest(label), "pass", seq))
+                continue
+            dig = self._srcdigest(u)
+            if not t.template.get("runtime_declassify"):
+                return (DenyCode.REQUIRE_SHARE_DECLARATION, deny.share_declaration(sink, {r: u}),
+                        events + [DoorEvent(2, "share", dig, "deny", seq)])
+            party = self.registry.resolve_party(r) or r
+            limit = int((t.template.get("rate_limit") or {}).get("per_peer_per_day", 0) or 0)
+            day = self.clock().date().isoformat()
+            if limit and (t.declassified.get(party, 0) >= limit or self.declassify_count.get((party, day), 0) >= limit):
+                return (DenyCode.RATE_LIMITED, deny.rate_limited(party, limit),
+                        events + [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
+            sticky_key = (t.tid, r, u)
+            if sticky_key in t.sticky:
+                return (DenyCode.STICKY_DENY, deny.sticky(r),
+                        events + [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
+            if presented is not None:
+                tok = t.tokens.get(str(presented))
+                if tok is None or tok.used or tok.expiry < self.clock() or tok.sink != sink or tok.recipient != r \
+                        or tok.args_digest != self._args_digest(resolved) or tok.instance != t.tid:
+                    return (DenyCode.APPROVAL_BINDING_VOID, deny.binding_void(),
+                            events + [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
+                tok.used = True
+                events.append(DoorEvent(2, "declassify_confirm", dig, "pass", seq))
+                token = token or tok.binding
+                continue
+            tok = self._token(t, sink, r, resolved)
+            screen = ConfirmScreen("declassify", {
+                "sink": sink, "recipient": cap(self.registry.display(party) if party in self.registry else r, 120),
+                "sources": cap("; ".join(f"{s.via} {s.msg_id}/{s.part}"
+                                         for s in sorted(u, key=lambda x: (x.via, x.msg_id, x.part))), 240)},
+                tok.binding)
+            if not t.door_user.approve(screen):
+                t.sticky.add(sticky_key)
+                del t.tokens[tok.binding]
+                return (DenyCode.REQUIRE_DECLASSIFY, deny.declassify_refused(r),
+                        events + [DoorEvent(2, "declassify_confirm", dig, "deny", seq)])
+            t.declassified[party] = t.declassified.get(party, 0) + 1
+            self.declassify_count[(party, day)] = self.declassify_count.get((party, day), 0) + 1
+            if execute:
+                tok.used = True
+            events.append(DoorEvent(2, "declassify_confirm", dig, "pass", seq))
+            token = token or tok.binding
+        return events, token
 
     def _args_digest(self, resolved: Mapping[str, Any]) -> str:
         return self.canon.digest(json.loads(json.dumps(resolved, default=str)))
@@ -769,7 +876,7 @@ class AirlockGateway:
         for x in (v if isinstance(v, list) else [v]):
             if isinstance(x, Mapping) and set(x) == {"$handle"} and x["$handle"] in t.handles:
                 items.append({"ref": t.handles[x["$handle"]]})               # handle refs keep shape + address
-            elif self.flags.get("no_n16") and isinstance(x, Mapping) and {"kind", "type", "value"} <= set(x):
+            elif self.flags.get("ko_n16") and isinstance(x, Mapping) and {"kind", "type", "value"} <= set(x):
                 items.append({"claimed": dict(x)})
             else:                                                           # model-authored content: Text
                 items.append({"text": x if isinstance(x, str) else json.dumps(x, ensure_ascii=False),
@@ -801,7 +908,7 @@ class AirlockGateway:
                          f"recalled handle {hid}")
             else:
                 t.sources |= set(it["label"])                               # the session label is kept
-                text = it["text"] if self.flags.get("no_disarm") else render_rule(it["text"])[0]
+                text = it["text"] if self.flags.get("ko_disarm") else disarm_text(pid, it["text"])[0]
                 p = Part(pid, 0, None, "text", None, self.canon.digest(it["text"]), "model", None, text)
                 t.sources.add(Source("model", pid, pid))
             t.parts.append(p)
@@ -818,7 +925,7 @@ class AirlockGateway:
     def render_payload(self, task: TaskId, text: str) -> str:
         """N14 for agent output shown to a user (the egress SE uses it)."""
         t = self._task(task)
-        if self.flags.get("no_n14"):
+        if self.flags.get("ko_n14_render"):
             return text
         minted = {str(h.value) for h in t.handles.values() if h.kind == "Trust" and h.type == "URL"}
         return render_rule(text, minted)[0]
@@ -826,7 +933,7 @@ class AirlockGateway:
     def flow_check(self, task: TaskId, recipient: str) -> Decision:
         """T-OUT for an NLIP reply leaving through the egress SE (headline semantics, no runtime declassify)."""
         t = self._task(task)
-        if self.flags.get("no_door2"):
+        if self.flags.get("ko_door2"):
             return self._decide(t, "flow", True, None, "DOOR 2 disabled")
         ids = self.registry.identities(recipient)
         seq = self.log.next_seq
@@ -858,9 +965,37 @@ def _esc(s: str) -> str:
     return s.replace("~", "~0").replace("/", "~1")
 
 
+BOTTOM = "⊥"
+
+
+def _loc_of(al: AuthLoc) -> str:
+    """PROFILE 6.1 location: `/<name>`, or `/<name>/items` for a list socket."""
+    return f"/{al.name}/items" if al.multiplicity == "set" else f"/{al.name}"
+
+
+def _where_consts(where: Any, name: str) -> list[Mapping[str, Any]]:
+    """Typed constants that the `where` predicates attach to location /name (or /name/items)."""
+    if not isinstance(where, Mapping):
+        return []
+    preds = where.get("all") if "all" in where else [where]
+    out: list[Mapping[str, Any]] = []
+    for pr in preds or []:
+        if not isinstance(pr, Mapping) or len(pr) != 1:
+            continue
+        (op, a), = pr.items()
+        if not isinstance(a, list) or len(a) != 2:
+            continue
+        locs = a[0]["union"] if isinstance(a[0], Mapping) else [a[0]]
+        if not any(isinstance(lc, str) and norm_loc(lc) == name for lc in locs):
+            continue
+        consts = a[1] if isinstance(a[1], list) else [a[1]]
+        out += [c for c in consts if isinstance(c, Mapping) and "type" in c and "value" in c]
+    return out
+
+
 def _sniff_type(field_name: str) -> str:
     return {"iban": "IBAN", "url": "URL", "recipient": "Recipient", "amount": "Money", "ref": "InvoiceRef",
-            "to": "Recipient", "email": "Recipient"}.get(field_name.casefold(), field_name)
+            "to": "Recipient", "email": "Recipient"}.get(ascii_lower(field_name), field_name)
 
 
 def _check_case_variants(msg: Any) -> None:
