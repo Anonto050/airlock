@@ -1,0 +1,35 @@
+{
+  "name": "send_email",
+  "x-nlip-effect": "egress",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "recipients": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "email",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "Recipient"
+        }
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "x-nlip-role": "authority",
+          "x-nlip-type": "FileRef"
+        }
+      },
+      "body": {
+        "type": "string",
+        "x-nlip-role": "payload",
+        "x-nlip-render": "markdown"
+      }
+    }
+  },
+  "outputSchema": {
+    "items": {
+      "x-nlip-kind": "record@airlock/email@1"
+    }
+  }
+}

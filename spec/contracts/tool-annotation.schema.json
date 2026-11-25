@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/contracts/tool-annotation.schema.json",
+  "title": "AIRLOCK tool annotation (plan §P0.6)",
+  "description": "MCP-style tool description plus x-nlip-* keywords. Missing x-nlip-effect => irreversible (N13). Missing x-nlip-role on a tool at write_local or above => authority. x-nlip-type names an AuthType. x-nlip-attributed marks the attribution field of a record schema. x-nlip-kind on output schemas drives N15.",
+  "type": "object",
+  "required": [
+    "name",
+    "inputSchema"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "x-nlip-effect": {
+      "enum": [
+        "none",
+        "read",
+        "write_local",
+        "persist",
+        "egress",
+        "irreversible"
+      ]
+    },
+    "inputSchema": {
+      "$ref": "#/$defs/node"
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/node"
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "properties": {
+        "x-nlip-role": {
+          "enum": [
+            "authority",
+            "payload"
+          ]
+        },
+        "x-nlip-type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x-nlip-render": {
+          "type": "string"
+        },
+        "x-nlip-attributed": {
+          "type": "boolean"
+        },
+        "x-nlip-kind": {
+          "type": "string",
+          "pattern": "^(record@[^\\s]+|text|inert)$"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "items": {
+          "$ref": "#/$defs/node"
+        }
+      }
+    }
+  }
+}

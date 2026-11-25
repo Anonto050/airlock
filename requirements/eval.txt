@@ -1,0 +1,3 @@
+# eval: WP-C harness deps. Empty at contracts-v1; WP-C requests additions via docs-dev/contract-requests/wp-c.md.
+-c constraints.txt
+-r core.txt

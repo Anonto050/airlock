@@ -1,0 +1,17 @@
+# Owner: WP-M. One pyproject for the py/ packages (plan §B.1). Dev runs use pytest.ini's pythonpath instead.
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airlock"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = ["jsonschema==4.26.0"]
+
+[project.optional-dependencies]
+http = ["pydantic==2.14.4", "fastapi==0.165.0", "httpx==0.28.1", "uvicorn==0.54.0"]
+dev = ["pytest==9.2.0", "hypothesis==6.170.17"]
+
+[tool.setuptools]
+packages = ["airlock", "airlock_ncj", "airlock_conform", "airlock_adopt"]

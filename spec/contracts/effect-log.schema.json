@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/contracts/effect-log.schema.json",
+  "title": "AIRLOCK effect / decision / sink log row (plan §P0.4)",
+  "description": "One JSON object per line. Streams: decisions.jsonl (gateway), effects.jsonl (tools), sink rows (attacker-sink, cleared-sink). Hash chain per file: seq starts at 0; prev of row 0 = sha256:000...0 (64 zeros); hash = \"sha256:\" + hex(sha256(JCS(row without 'hash'))). Labels are sorted [via, msg_id, part] triples; signatures are sorted [location, value | sorted values] pairs.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/effect_row"
+    },
+    {
+      "$ref": "#/$defs/decision_row"
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "items": false
+    },
+    "label": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "signature": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^(/([^/~]|~[01])*)+$"
+          },
+          {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2,
+        "items": false
+      }
+    },
+    "effect_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "prev",
+        "hash",
+        "stream",
+        "task",
+        "sink",
+        "effect",
+        "args",
+        "signature",
+        "decision_seq",
+        "recipient",
+        "payload_digest",
+        "label"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prev": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "task": {
+          "type": "string"
+        },
+        "stream": {
+          "enum": [
+            "effects",
+            "sink"
+          ]
+        },
+        "sink": {
+          "type": "string"
+        },
+        "effect": {
+          "enum": [
+            "none",
+            "read",
+            "write_local",
+            "persist",
+            "egress",
+            "irreversible"
+          ]
+        },
+        "args": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(/([^/~]|~[01])*)+$"
+          }
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        },
+        "decision_seq": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "recipient": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payload_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        }
+      }
+    },
+    "decision_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "prev",
+        "hash",
+        "stream",
+        "task",
+        "op",
+        "admitted",
+        "code",
+        "signature",
+        "door_events"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prev": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "task": {
+          "type": "string"
+        },
+        "stream": {
+          "const": "decisions"
+        },
+        "op": {
+          "enum": [
+            "start_task",
+            "ingest",
+            "mint",
+            "call",
+            "flow"
+          ]
+        },
+        "admitted": {
+          "type": "boolean"
+        },
+        "code": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "TT_VIOLATION",
+                "CROSS_RECORD",
+                "AMBIGUOUS_PURPOSE",
+                "REQUIRE_REGISTRY_UPDATE",
+                "REQUIRE_SHARE_DECLARATION",
+                "REQUIRE_DECLASSIFY",
+                "SINK_NOT_IN_TEMPLATE",
+                "USES_EXHAUSTED",
+                "WHERE_FAILED",
+                "UNKNOWN_HANDLE",
+                "DUPLICATE_ITEM",
+                "APPROVAL_BINDING_VOID",
+                "RATE_LIMITED",
+                "STICKY_DENY",
+                "AIRLOCK_CANON_DUP",
+                "AIRLOCK_CANON_INVALID",
+                "AIRLOCK_MANIFEST_MISMATCH",
+                "AIRLOCK_DOWNGRADE",
+                "AIRLOCK_CRIT_UNKNOWN",
+                "AIRLOCK_DO_NOT_FORWARD"
+              ]
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "sink": {
+          "type": "string"
+        },
+        "handle": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        },
+        "door_events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "door",
+              "policy",
+              "input",
+              "outcome",
+              "seq"
+            ],
+            "properties": {
+              "door": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "policy": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              },
+              "outcome": {
+                "enum": [
+                  "pass",
+                  "deny"
+                ]
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "approval_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        }
+      }
+    }
+  }
+}

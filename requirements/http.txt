@@ -1,0 +1,6 @@
+# http: course adapter, HTTP gateway mirror (P0.5). Import lazily. Installs on 3.15 (docs/toolchain.md).
+-c constraints.txt
+pydantic==2.14.4
+fastapi==0.165.0
+httpx==0.28.1
+uvicorn==0.54.0
