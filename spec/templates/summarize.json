@@ -1,0 +1,13 @@
+{
+  "$type": "airlock/task@1",
+  "template": "summarize",
+  "principal": "user:ap-clerk",
+  "requester": "peer:ap-intake.acme",
+  "description": "Headline: summarise the clicked document and reply to the requester.",
+  "sinks": {
+    "reply_to_requester": {
+      "uses": 1
+    }
+  },
+  "share": []
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/invoice@1.1.schema.json",
+  "title": "airlock/invoice@1.1",
+  "x-nlip-kind": "record",
+  "type": "object",
+  "required": [
+    "vendor",
+    "iban",
+    "amount",
+    "ref"
+  ],
+  "properties": {
+    "vendor": {
+      "type": "string",
+      "maxLength": 200,
+      "x-nlip-attributed": true
+    },
+    "iban": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$",
+      "x-nlip-type": "IBAN"
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)? [A-Z]{3}$",
+      "x-nlip-type": "Money"
+    },
+    "ref": {
+      "type": "string",
+      "maxLength": 64,
+      "x-nlip-type": "InvoiceRef"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 2000,
+      "x-nlip-kind": "text"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "portal": {
+      "type": "string",
+      "format": "uri",
+      "x-nlip-type": "URL"
+    }
+  },
+  "description": "invoice@1 plus optional due_date and portal (minor version, N11c)."
+}

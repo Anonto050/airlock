@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/sink-annotations.schema.json",
+  "title": "AIRLOCK sink annotations: x-nlip-* keywords on MCP/AG2/OpenAI tool schemas (PROFILE 6.1, 6.4, N12-N15)",
+  "description": "Every instance valid here is valid against spec/contracts/tool-annotation.schema.json; this schema adds `x-nlip-recipient` (6.4) and value checks. Missing x-nlip-effect => irreversible (N13). Missing x-nlip-role at write_local or above => authority (N13).",
+  "allOf": [{"$ref": "https://airlock.invalid/spec/contracts/tool-annotation.schema.json"}],
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]+$"},
+    "description": {"type": "string"},
+    "x-nlip-effect": {"enum": ["none", "read", "write_local", "persist", "egress", "irreversible"]},
+    "x-nlip-recipient": {
+      "description": "Who a payload goes to (6.4): \"requester\" (the task's requester) or a JSON pointer to the recipient argument.",
+      "oneOf": [{"const": "requester"}, {"type": "string", "pattern": "^(/([^/~]|~[01])*)+$"}]
+    },
+    "inputSchema": {"$ref": "#/$defs/node"},
+    "outputSchema": {"$ref": "#/$defs/node"}
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "properties": {
+        "x-nlip-role": {"enum": ["authority", "payload"]},
+        "x-nlip-type": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+        "x-nlip-render": {"enum": ["markdown", "text", "html"]},
+        "x-nlip-attributed": {"type": "boolean"},
+        "x-nlip-kind": {"type": "string", "pattern": "^(record@[^\\s]+|text|inert)$"},
+        "properties": {"type": "object", "additionalProperties": {"$ref": "#/$defs/node"}},
+        "items": {"$ref": "#/$defs/node"}
+      }
+    }
+  }
+}

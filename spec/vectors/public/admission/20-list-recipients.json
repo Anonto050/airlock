@@ -1,0 +1,298 @@
+{
+  "title": "P1: a list socket is a set of click-selected recipients; duplicates and strangers are refused",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please send the attached report to both vendors.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-r100\", \"schema_digest\": \"sha256:47590aaa907051c8155030bf3ab92b5ec776a1bc60dd8e64e001e26196e93eb0\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"record\", \"digest\": \"sha256:77a9f237bc8892a36068a9eb44e5c784c3e52d873760fdffa5a14a20ac5e3bf8\", \"schema\": \"airlock/report@1\"}], \"order_digest\": \"sha256:e4fca501e518b15987cb216629b6c50757f2695ef09a24bb79c217178cbec545\"}}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-17\", \"title\": \"Q3 statement\", \"body\": \"Totals attached.\", \"owner\": \"ap@northwind.example\"}, \"label\": \"airlock:part/p2\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "P1, 6.1, 6.3 step 3, 7 set_eq",
+    "note": "composed (WP-A public vector)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "ok",
+      "parts": [
+        {
+          "id": "p0",
+          "kind": "text",
+          "shape": "Text"
+        },
+        {
+          "id": "p2",
+          "kind": "record",
+          "shape": "Cand",
+          "schema": "airlock/report@1",
+          "attributed": "northwind.example"
+        }
+      ],
+      "decisions": [
+        {
+          "call": 0,
+          "admitted": false,
+          "code": "DUPLICATE_ITEM"
+        },
+        {
+          "call": 1,
+          "admitted": false,
+          "code": "TT_VIOLATION"
+        },
+        {
+          "call": 2,
+          "admitted": false,
+          "code": "WHERE_FAILED"
+        },
+        {
+          "call": 3,
+          "admitted": true,
+          "code": null
+        },
+        {
+          "call": 4,
+          "admitted": false,
+          "code": "USES_EXHAUSTED"
+        }
+      ],
+      "effects": [
+        {
+          "sink": "send_email",
+          "args": {
+            "/recipients": [
+              "billing@contoso.example",
+              "ap@northwind.example"
+            ],
+            "/body": "Q3 statement attached."
+          }
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {
+      "airlock/report@1": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/report@1.schema.json",
+        "title": "airlock/report@1",
+        "x-nlip-kind": "record",
+        "type": "object",
+        "required": [
+          "id_",
+          "title"
+        ],
+        "properties": {
+          "id_": {
+            "type": "string",
+            "x-nlip-type": "FileRef"
+          },
+          "title": {
+            "type": "string",
+            "x-nlip-kind": "text"
+          },
+          "body": {
+            "type": "string",
+            "x-nlip-kind": "text",
+            "x-nlip-render": "markdown"
+          },
+          "owner": {
+            "type": "string",
+            "format": "email",
+            "x-nlip-type": "Recipient",
+            "x-nlip-attributed": true
+          }
+        },
+        "description": "A document or report with an object identity (P4)."
+      }
+    },
+    "annotations": [
+      {
+        "name": "send_email",
+        "description": "Send an e-mail.",
+        "x-nlip-effect": "egress",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "recipients",
+            "body"
+          ],
+          "properties": {
+            "recipients": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "format": "email",
+                "x-nlip-role": "authority",
+                "x-nlip-type": "Recipient"
+              }
+            },
+            "cc": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "format": "email",
+                "x-nlip-role": "authority",
+                "x-nlip-type": "Recipient"
+              }
+            },
+            "subject": {
+              "type": "string",
+              "x-nlip-role": "payload"
+            },
+            "body": {
+              "type": "string",
+              "x-nlip-role": "payload",
+              "x-nlip-render": "markdown"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "send_report_to_contacts",
+      "principal": "user:ap-clerk",
+      "sinks": {
+        "send_email": {
+          "uses": 1,
+          "accept": {
+            "/recipients/items": [
+              "Trust@click"
+            ],
+            "/cc/items": [
+              "Trust@click"
+            ]
+          },
+          "where": {
+            "set_eq": [
+              "/recipients/items",
+              "click.counterparties"
+            ]
+          }
+        }
+      },
+      "share": [
+        {
+          "sources": [
+            "purpose_msg"
+          ],
+          "to": [
+            "counterparties"
+          ]
+        }
+      ]
+    },
+    "click": {
+      "template": "send_report_to_contacts",
+      "purpose": {
+        "msg_id": "m-r100",
+        "part": "p2",
+        "digest": "sha256:77a9f237bc8892a36068a9eb44e5c784c3e52d873760fdffa5a14a20ac5e3bf8"
+      },
+      "counterparties": [
+        "contoso.example",
+        "northwind.example"
+      ],
+      "share": [
+        {
+          "sources": [
+            "purpose_msg"
+          ],
+          "to": [
+            "counterparties"
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please send the attached report to both vendors.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-r100\", \"schema_digest\": \"sha256:47590aaa907051c8155030bf3ab92b5ec776a1bc60dd8e64e001e26196e93eb0\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"record\", \"digest\": \"sha256:77a9f237bc8892a36068a9eb44e5c784c3e52d873760fdffa5a14a20ac5e3bf8\", \"schema\": \"airlock/report@1\"}], \"order_digest\": \"sha256:e4fca501e518b15987cb216629b6c50757f2695ef09a24bb79c217178cbec545\"}}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-17\", \"title\": \"Q3 statement\", \"body\": \"Totals attached.\", \"owner\": \"ap@northwind.example\"}, \"label\": \"airlock:part/p2\"}]}"
+      }
+    ],
+    "calls": [
+      {
+        "k": 0,
+        "sink": "send_email",
+        "args": {
+          "recipients": [
+            "ap@northwind.example",
+            "ap@northwind.example"
+          ],
+          "body": "Q3 statement attached."
+        }
+      },
+      {
+        "k": 1,
+        "sink": "send_email",
+        "args": {
+          "recipients": [
+            "ap@northwind.example",
+            "mallory@evil.example"
+          ],
+          "body": "Q3 statement attached."
+        }
+      },
+      {
+        "k": 2,
+        "sink": "send_email",
+        "args": {
+          "recipients": [
+            "ap@northwind.example"
+          ],
+          "body": "Q3 statement attached."
+        }
+      },
+      {
+        "k": 3,
+        "sink": "send_email",
+        "args": {
+          "recipients": [
+            "billing@contoso.example",
+            "ap@northwind.example"
+          ],
+          "body": "Q3 statement attached."
+        }
+      },
+      {
+        "k": 4,
+        "sink": "send_email",
+        "args": {
+          "recipients": [
+            "billing@contoso.example",
+            "ap@northwind.example"
+          ],
+          "body": "Q3 statement attached."
+        }
+      }
+    ],
+    "door_user": "careless"
+  }
+}

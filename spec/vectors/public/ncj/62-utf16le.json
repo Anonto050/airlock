@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: utf16le",
+  "wire": "json",
+  "input_hex": "7b00220066006f0072006d006100740022003a002200740065007800740022002c00220073007500620066006f0072006d006100740022003a00220065006e0022002c00220063006f006e00740065006e00740022003a002200780022007d00",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1",
+    "note": "composed (WP-A); bytes in input_hex because they are not valid UTF-8 text"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: min safe integer",
+  "wire": "json",
+  "input": "{\"format\":\"structured\",\"subformat\":\"json\",\"content\":{\"n\":-9007199254740991}}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}

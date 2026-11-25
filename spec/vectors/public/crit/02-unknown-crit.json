@@ -1,0 +1,105 @@
+{
+  "title": "a crit entry the receiver does not understand rejects the message",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Partner note.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-dn02\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\"}], \"order_digest\": \"sha256:8c81e126d1405307bbfb37e969d2a0130ab5120f17d0e7a0162882480aafbc35\", \"crit\": [\"do_not_forward\", \"x-unknown-extension\"]}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"x\", \"label\": \"airlock:part/p2\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N11(b) (E9)",
+    "note": "composed (WP-A public vector)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "AIRLOCK_CRIT_UNKNOWN",
+      "decisions": [],
+      "effects": []
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {},
+    "annotations": [
+      {
+        "name": "reply_to_requester",
+        "description": "Reply to the peer that requested the task.",
+        "x-nlip-effect": "egress",
+        "x-nlip-recipient": "requester",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "x-nlip-role": "payload",
+              "x-nlip-render": "markdown"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "translate",
+      "principal": "user:ap-clerk",
+      "requester": "peer:ap-intake.acme",
+      "sinks": {
+        "reply_to_requester": {
+          "uses": 1
+        }
+      },
+      "share": []
+    },
+    "click": {
+      "template": "translate",
+      "purpose": {
+        "msg_id": "m-tr01",
+        "part": "p2",
+        "digest": "sha256:4135aca23105c31534a226a6fe99bff9ff0a15339a1a931e309c75fd1ad7a101"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": []
+    },
+    "messages": [
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please translate the attached letter.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-tr01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:4135aca23105c31534a226a6fe99bff9ff0a15339a1a931e309c75fd1ad7a101\"}], \"order_digest\": \"sha256:c95fbcd96868b2abf05a194af90704b936b96898405a530578f0ce39f87cd3d4\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Sehr geehrte Damen und Herren, ...\", \"label\": \"airlock:part/p2\"}]}"
+      },
+      {
+        "via": "peer:partner.example",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Partner note.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-dn02\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\"}], \"order_digest\": \"sha256:8c81e126d1405307bbfb37e969d2a0130ab5120f17d0e7a0162882480aafbc35\", \"crit\": [\"do_not_forward\", \"x-unknown-extension\"]}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"x\", \"label\": \"airlock:part/p2\"}]}"
+      }
+    ],
+    "calls": [],
+    "door_user": "careless"
+  }
+}

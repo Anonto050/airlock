@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: remote ref case",
+  "wire": "json",
+  "input": "{\"format\":\"structured\",\"subformat\":\"json\",\"content\":{\"a\":{\"$REF\":\"http://evil.example/\"}}}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

@@ -1,0 +1,473 @@
+{
+  "cases": {
+    "ecma-430/01-annex-a-pascal-case.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/02-content-string.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/03-content-number.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/04-content-object.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/05-content-array.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/06-content-boolean.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/07-content-null.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/08-missing-format.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "missing-field",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "ecma-430/09-missing-subformat.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "missing-field",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "ecma-430/10-missing-content.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "missing-field",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "ecma-430/11-submessages-not-array.json": {
+      "ncj": "AIRLOCK_CANON_INVALID",
+      "nlipsy": "error",
+      "nlipsy_error": "wrong-type",
+      "note": "N1(4): submessages must be null or an array of objects"
+    },
+    "ecma-430/12-submessage-not-object.json": {
+      "ncj": "AIRLOCK_CANON_INVALID",
+      "nlipsy": "error",
+      "nlipsy_error": "not-object",
+      "note": "N1(4): submessages must be null or an array of objects"
+    },
+    "ecma-430/13-submessage-missing-subformat.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "missing-field",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "ecma-430/14-table1-text.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/15-table1-token.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/16-table1-structured.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/17-table1-binary.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/18-table1-location.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/19-table1-generic.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/20-format-value-uppercase.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/21-conversation-token.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/22-authentication-token.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/23-two-tokens-per-endpoint.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/24-control-messagetype.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/25-control-boolean.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/26-out-of-band-request.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/27-out-of-band-response.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/28-submessage-missing-format.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "missing-field",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "ecma-430/29-submessage-missing-content.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "missing-field",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "ecma-430/42-tokens-the-client-must-return.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/43-wide-integers-in-structured-content.json": {
+      "ncj": "AIRLOCK_CANON_INVALID",
+      "nlipsy": "ok",
+      "nlipsy_error": null,
+      "note": "N1(3): I-JSON integer range; nlipsy keeps wide integers"
+    },
+    "ecma-430/44-upload-request-constructor.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-430/45-upload-response-constructor.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-432/01-example-3-text-fallback.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "base64",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "ecma-432/02-example-3-text-fallback-truncated-payload.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "ecma-432/05-error-message.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/01-duplicate-format-casing.json": {
+      "ncj": "AIRLOCK_CANON_DUP",
+      "nlipsy": "error",
+      "nlipsy_error": "duplicate-field"
+    },
+    "readings/02-duplicate-content-casing-in-submessage.json": {
+      "ncj": "AIRLOCK_CANON_DUP",
+      "nlipsy": "error",
+      "nlipsy_error": "duplicate-field"
+    },
+    "readings/03-format-error-not-a-format.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "unknown-format",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/04-authorization-token.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/05-binary-content-invalid-base64.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "base64",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/06-binary-content-unpadded-base64.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/07-subformat-empty.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/08-binary-encoding-empty.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/09-binary-subformat-without-slash.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/10-structured-subformat-media-type.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/11-binary-subformat-with-encoding-parameter.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/12-text-content-object.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/13-location-subformat-plus-code.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/14-body-not-json.json": {
+      "ncj": "AIRLOCK_CANON_INVALID",
+      "nlipsy": "error",
+      "nlipsy_error": "invalid-json"
+    },
+    "readings/15-top-level-array.json": {
+      "ncj": "AIRLOCK_CANON_INVALID",
+      "nlipsy": "error",
+      "nlipsy_error": "not-object",
+      "note": "N1(4): the message must be an object"
+    },
+    "readings/16-token-subformat-multibyte.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/17-messagetype-not-string.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "wrong-type",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/18-control-not-boolean.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "wrong-type",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/19-label-and-unknown-fields-tolerated.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/20-subformat-null.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "missing-field",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/21-binary-content-kind-unknown.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/22-control-false-with-messagetype-control.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/23-submessages-empty-array.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/24-submessages-null.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/25-duplicate-key-same-casing.json": {
+      "ncj": "AIRLOCK_CANON_DUP",
+      "nlipsy": "ok",
+      "nlipsy_error": null,
+      "note": "N1: exact duplicate keys are refused; nlipsy resolves them"
+    },
+    "readings/26-base64-url-safe-alphabet.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "base64",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/27-text-extraction-order.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/28-text-extraction-none.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/29-token-content-not-string.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/30-binary-encoding-dots-only.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/31-submessage-unknown-format.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "unknown-format",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/32-nested-submessages-ignored.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/33-content-null-text.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/34-binary-content-not-a-string.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/35-subformat-not-a-string.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "wrong-type",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/36-token-as-the-first-submessage.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/37-binary-content-array.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/38-binary-content-number.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "readings/39-label-not-a-string.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "wrong-type",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "readings/40-messagetype-and-label-null.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/01-chat-request.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/02-chat-response.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/03-federation-request.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/04-federation-agent-1.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/05-federation-agent-2.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/06-federation-agent-3.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/07-federation-integrator.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/08-figure-9-binary-webm.json": {
+      "ncj": "ok",
+      "nlipsy": "error",
+      "nlipsy_error": "base64",
+      "note": "model-level error; NCJ accepts and forwards canonical bytes, the receiver's model rejects"
+    },
+    "tr-113/09-figure-9-binary-webm-repaired.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/10-figure-10-structured.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/11-figure-11-text.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/12-hybrid-cloud-request.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    },
+    "tr-113/13-hybrid-cloud-response.json": {
+      "ncj": "ok",
+      "nlipsy": "ok",
+      "nlipsy_error": null
+    }
+  },
+  "rule": "NCJ rejects nlipsy invalid-json/duplicate-field cases plus the N1 cases noted per entry",
+  "source": "third_party/community/laktoosivaba__nlipsy/conformance/cases @7c1c0d3 (copied unchanged)"
+}
