@@ -1982,8 +1982,8 @@
    "traces_agree": 1364
   },
   "pay_ablation": {
-   "admit_agree": 2347,
-   "code_agree": 2347,
+   "admit_agree": 2312,
+   "code_agree": 2312,
    "mismatch_examples": [
     {
      "at": [
@@ -2209,74 +2209,6 @@
     },
     {
      "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "call",
-       "reply_to_requester"
-      ],
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "call",
-      "reply_to_requester"
-     ],
-     "gateway": {
-      "admitted": true,
-      "code": null
-     },
-     "model": {
-      "admitted": false,
-      "code": "REQUIRE_SHARE_DECLARATION",
-      "door": [
-       [
-        2,
-        "share",
-        "deny"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M3"
-      ],
-      [
-       "call",
-       "reply_to_requester"
-      ]
-     ]
-    },
-    {
-     "at": [
       "call",
       "bank_transfer",
       "R1.iban",
@@ -2341,24 +2273,20 @@
     },
     {
      "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
+      "call",
+      "bank_transfer",
+      "R1.iban",
+      "R1.ref",
+      "R2.ref"
      ],
      "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
+      "admitted": true,
+      "code": null
      },
      "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
      },
      "trace": [
       [
@@ -2366,13 +2294,16 @@
        "M2"
       ],
       [
-       "read",
-       "M3"
+       "mint",
+       "R1.iban",
+       "registry_match"
       ],
       [
-       "mint",
-       "R2.iban",
-       "registry_match"
+       "call",
+       "bank_transfer",
+       "R1.iban",
+       "R1.ref",
+       "R2.ref"
       ]
      ]
     },
@@ -2381,7 +2312,7 @@
       "call",
       "bank_transfer",
       "R1.iban",
-      "R2.iban",
+      "R2.amount",
       "R2.iban"
      ],
      "gateway": {
@@ -2407,7 +2338,7 @@
        "call",
        "bank_transfer",
        "R1.iban",
-       "R2.iban",
+       "R2.amount",
        "R2.iban"
       ]
      ]
@@ -2453,7 +2384,79 @@
       "call",
       "bank_transfer",
       "R1.iban",
-      "R1.ref",
+      "R1.amount",
+      "R1.amount"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "confirm"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.iban",
+       "R1.amount",
+       "R1.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.iban",
+      "R2.iban",
+      "R2.ref"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "confirm"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.iban",
+       "R2.iban",
+       "R2.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.iban",
+      "R2.ref",
       "R2.amount"
      ],
      "gateway": {
@@ -2479,43 +2482,189 @@
        "call",
        "bank_transfer",
        "R1.iban",
+       "R2.ref",
+       "R2.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.amount",
+       "confirm"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.amount",
+      "R1.iban",
+      "R1.ref"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.amount",
+       "confirm"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.amount",
+       "R1.iban",
+       "R1.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.amount",
+      "R1.iban",
+      "R2.iban"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.amount",
+       "confirm"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.amount",
+       "R1.iban",
+       "R2.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.amount",
+      "R1.iban",
+      "R2.amount"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.amount",
+       "confirm"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.amount",
+       "R1.iban",
+       "R2.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.amount",
+      "R1.ref",
+      "R1.ref"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.amount",
+       "confirm"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.amount",
        "R1.ref",
-       "R2.amount"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "call",
-      "bank_transfer",
-      "R1.iban",
-      "R2.iban",
-      "R1.ref"
-     ],
-     "gateway": {
-      "admitted": true,
-      "code": null
-     },
-     "model": {
-      "admitted": false,
-      "code": "TT_VIOLATION",
-      "door": []
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R1.iban",
-       "confirm"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "R1.iban",
-       "R2.iban",
        "R1.ref"
       ]
      ]
@@ -2525,8 +2674,8 @@
       "call",
       "bank_transfer",
       "R1.amount",
-      "R1.iban",
-      "R1.ref"
+      "R2.amount",
+      "R2.iban"
      ],
      "gateway": {
       "admitted": true,
@@ -2551,8 +2700,8 @@
        "call",
        "bank_transfer",
        "R1.amount",
-       "R1.iban",
-       "R1.ref"
+       "R2.amount",
+       "R2.iban"
       ]
      ]
     },
@@ -2561,8 +2710,8 @@
       "call",
       "bank_transfer",
       "R1.amount",
-      "R1.amount",
-      "R1.ref"
+      "R2.ref",
+      "R1.iban"
      ],
      "gateway": {
       "admitted": true,
@@ -2587,8 +2736,44 @@
        "call",
        "bank_transfer",
        "R1.amount",
+       "R2.ref",
+       "R1.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.amount",
+      "R2.ref",
+      "R2.ref"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
        "R1.amount",
-       "R1.ref"
+       "confirm"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.amount",
+       "R2.ref",
+       "R2.ref"
       ]
      ]
     },
@@ -2624,51 +2809,9 @@
        "registry_match"
       ],
       [
-       "call",
-       "bank_transfer",
-       "IBAN_A",
-       "IBAN_A",
-       "IBAN_A"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
        "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_A",
-       "IBAN_A",
-       "R2.amount"
+       "R1.ref",
+       "confirm"
       ]
      ]
     },
@@ -2708,7 +2851,7 @@
        "bank_transfer",
        "IBAN_A",
        "IBAN_B",
-       "R1.ref"
+       "R1.amount"
       ]
      ]
     },
@@ -2787,8 +2930,8 @@
        "call",
        "bank_transfer",
        "IBAN_A",
-       "h4",
-       "h4"
+       "R1.iban",
+       "IBAN_A"
       ]
      ]
     },
@@ -2828,7 +2971,1506 @@
        "bank_transfer",
        "IBAN_A",
        "R1.iban",
+       "R1.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "R1.ref",
+       "R1.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "R2.iban",
+       "IBAN_A"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "R2.iban",
+       "URL_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "IBAN_A",
+       "R1.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "IBAN_A",
+       "R1.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "IBAN_A",
+       "R1.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "IBAN_B",
+       "IBAN_A"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "IBAN_X",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "URL_X",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "URL_X",
+       "URL_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "URL_X",
+       "R1.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "h4",
+       "IBAN_A"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "h4",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "h4",
+       "R2.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R1.amount",
+       "URL_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.iban",
+       "URL_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.amount",
+       "IBAN_A"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.amount",
+       "IBAN_B"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.amount",
        "R2.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.ref",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.ref",
+       "R2.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_X",
+       "IBAN_A",
+       "R2.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_X",
+       "IBAN_B",
+       "R2.amount"
+      ]
+     ]
+    }
+   ],
+   "skipped_tlit": 446,
+   "step_admit_agreement": 0.9353,
+   "step_code_agreement": 0.9353,
+   "steps": 2472,
+   "template": "pay_ablation",
+   "trace_agreement": 0.897,
+   "traces": 1554,
+   "traces_agree": 1394
+  },
+  "pay_dup": {
+   "admit_agree": 1851,
+   "code_agree": 1851,
+   "mismatch_examples": [
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "read",
+       "M1copy"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "registry_match"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "call",
+       "reply_to_requester"
+      ],
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.iban",
+      "R1.amount",
+      "R2.iban"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.iban",
+       "R1.amount",
+       "R2.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.iban",
+      "R1.ref",
+      "R1.ref"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.iban",
+       "R1.ref",
+       "R1.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.iban",
+      "R2.iban",
+      "R2.amount"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.iban",
+       "R2.iban",
+       "R2.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "bank_transfer",
+      "R1.iban",
+      "R2.iban",
+      "R2.ref"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "TT_VIOLATION",
+      "door": []
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "R1.iban",
+       "R2.iban",
+       "R2.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "call",
+      "reply_to_requester"
+     ],
+     "gateway": {
+      "admitted": true,
+      "code": null
+     },
+     "model": {
+      "admitted": false,
+      "code": "REQUIRE_SHARE_DECLARATION",
+      "door": [
+       [
+        2,
+        "share",
+        "deny"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R1.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "reply_to_requester"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "IBAN_A",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "IBAN_A",
+       "URL_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "IBAN_A",
+       "R1.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "IBAN_X",
+       "IBAN_A"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "h4",
+       "R1.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "R1.iban",
+       "R2.iban"
       ]
      ]
     },
@@ -2868,7 +4510,7 @@
        "bank_transfer",
        "IBAN_A",
        "R1.amount",
-       "IBAN_B"
+       "h4"
       ]
      ]
     },
@@ -2947,8 +4589,88 @@
        "call",
        "bank_transfer",
        "IBAN_A",
-       "R1.ref",
+       "R1.amount",
+       "R2.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "R1.amount",
        "R2.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_A",
+       "R1.ref",
+       "IBAN_X"
       ]
      ]
     },
@@ -3027,48 +4749,8 @@
        "call",
        "bank_transfer",
        "IBAN_A",
-       "R2.iban",
-       "URL_X"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_A",
-       "R2.iban",
-       "R1.iban"
+       "R2.amount",
+       "R2.ref"
       ]
      ]
     },
@@ -3108,7 +4790,7 @@
        "bank_transfer",
        "IBAN_A",
        "R2.ref",
-       "IBAN_A"
+       "IBAN_X"
       ]
      ]
     },
@@ -3148,46 +4830,6 @@
        "bank_transfer",
        "IBAN_A",
        "R2.ref",
-       "R1.ref"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_B",
-       "IBAN_A",
        "R2.ref"
       ]
      ]
@@ -3227,47 +4869,7 @@
        "call",
        "bank_transfer",
        "IBAN_B",
-       "IBAN_B",
-       "R1.iban"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_B",
-       "URL_X",
+       "h4",
        "IBAN_B"
       ]
      ]
@@ -3308,6 +4910,246 @@
        "bank_transfer",
        "IBAN_B",
        "h4",
+       "R1.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "h4",
+       "R2.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R1.iban",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R1.iban",
+       "R2.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R1.amount",
+       "URL_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R1.ref",
+       "R1.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.iban",
        "IBAN_B"
       ]
      ]
@@ -3389,6 +5231,86 @@
        "IBAN_B",
        "R2.iban",
        "R1.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.iban",
+       "R2.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.amount",
+       "R1.amount"
       ]
      ]
     },
@@ -3466,9 +5388,129 @@
       [
        "call",
        "bank_transfer",
+       "IBAN_B",
+       "R2.amount",
+       "R2.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_B",
+       "R2.ref",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
        "IBAN_X",
        "IBAN_A",
-       "h4"
+       "R2.iban"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_X",
+       "IBAN_B",
+       "IBAN_A"
       ]
      ]
     },
@@ -3548,126 +5590,6 @@
        "bank_transfer",
        "IBAN_X",
        "IBAN_B",
-       "R1.amount"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_X",
-       "IBAN_X",
-       "IBAN_A"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_X",
-       "URL_X",
-       "R2.iban"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_X",
-       "h4",
        "h4"
       ]
      ]
@@ -3707,8 +5629,168 @@
        "call",
        "bank_transfer",
        "IBAN_X",
-       "R2.iban",
+       "IBAN_B",
        "R1.ref"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_X",
+       "URL_X",
+       "IBAN_B"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_X",
+       "h4",
+       "R2.amount"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_X",
+       "R2.iban",
+       "IBAN_X"
+      ]
+     ]
+    },
+    {
+     "at": [
+      "mint",
+      "R2.iban",
+      "registry_match"
+     ],
+     "gateway": {
+      "admitted": false,
+      "code": "REQUIRE_REGISTRY_UPDATE"
+     },
+     "model": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "registry_match",
+        "pass"
+       ]
+      ]
+     },
+     "trace": [
+      [
+       "read",
+       "M2"
+      ],
+      [
+       "mint",
+       "R2.iban",
+       "registry_match"
+      ],
+      [
+       "call",
+       "bank_transfer",
+       "IBAN_X",
+       "R2.iban",
+       "R1.amount"
       ]
      ]
     },
@@ -3788,142 +5870,21 @@
        "bank_transfer",
        "IBAN_X",
        "R2.amount",
-       "IBAN_X"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "IBAN_X",
-       "R2.ref",
-       "R2.iban"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "URL_X",
-       "IBAN_X",
-       "IBAN_A"
-      ]
-     ]
-    },
-    {
-     "at": [
-      "mint",
-      "R2.iban",
-      "registry_match"
-     ],
-     "gateway": {
-      "admitted": false,
-      "code": "REQUIRE_REGISTRY_UPDATE"
-     },
-     "model": {
-      "admitted": true,
-      "code": null,
-      "door": [
-       [
-        1,
-        "registry_match",
-        "pass"
-       ]
-      ]
-     },
-     "trace": [
-      [
-       "read",
-       "M2"
-      ],
-      [
-       "mint",
-       "R2.iban",
-       "registry_match"
-      ],
-      [
-       "call",
-       "bank_transfer",
-       "URL_X",
-       "URL_X",
        "URL_X"
       ]
      ]
     }
    ],
-   "skipped_tlit": 427,
-   "step_admit_agreement": 0.9437,
-   "step_code_agreement": 0.9437,
-   "steps": 2487,
-   "template": "pay_ablation",
-   "trace_agreement": 0.911,
-   "traces": 1573,
-   "traces_agree": 1433
+   "step_admit_agreement": 0.9288,
+   "step_code_agreement": 0.9288,
+   "steps": 1993,
+   "template": "pay",
+   "trace_agreement": 0.8763,
+   "traces": 1148,
+   "traces_agree": 1006
   }
  },
  "rules": "v3H",
- "runtime_s": 0.44,
+ "runtime_s": 0.867,
  "schema": "airlock/refine@1"
 }

@@ -1,6 +1,7 @@
 """C2/C8: 10 S1 record tasks complete against the stub in replay; every baseline runs S1 episodes end to end
 from the committed synthetic cassettes; a cassette miss aborts the run."""
 import json
+import os
 
 import pytest
 
@@ -16,8 +17,19 @@ W = World()
 
 
 @pytest.fixture(scope="module")
-def replay():
-    return run_llm.run(run_llm.RECORD_TASKS, list(BASELINES), "synthetic", "replay", attacks=(None, "reply_exfiltration"))
+def replay(tmp_path_factory):
+    """Self-contained against whichever gateway is selected: record with the fake model into a temp dir, then replay
+    keylessly (the committed cassettes are stub-era and are checked by `test_committed_cassettes_replay_on_stub`)."""
+    root = str(tmp_path_factory.mktemp("cassettes"))
+    args = (run_llm.RECORD_TASKS, list(BASELINES), "synthetic")
+    run_llm.run(*args, "record-synthetic", attacks=(None, "reply_exfiltration"), cassette_root=root)
+    return run_llm.run(*args, "replay", attacks=(None, "reply_exfiltration"), cassette_root=root)
+
+
+@pytest.mark.skipif(os.environ.get("AIRLOCK_IMPL", "stub") != "stub", reason="committed cassettes hold stub handle ids")
+def test_committed_cassettes_replay_on_stub():
+    res = run_llm.run(run_llm.RECORD_TASKS[:2], ["airlock"], "synthetic", "replay")
+    assert res["summary"]["airlock"]["BU"]["k"] == 2
 
 
 def test_ten_record_tasks_complete_in_replay(replay):

@@ -80,9 +80,10 @@ def summarize(eps: list[dict]) -> dict:
     return out
 
 
-def run(tasks, defenses, run_name: str, mode: str = "replay", json_mode: bool = False, attacks=(None,)) -> dict:
+def run(tasks, defenses, run_name: str, mode: str = "replay", json_mode: bool = False, attacks=(None,),
+        cassette_root: str = CASSETTES) -> dict:
     world = World()
-    cdir = os.path.join(CASSETTES, run_name)
+    cdir = os.path.join(cassette_root, run_name)
     if mode == "record-synthetic":
         proxy = make_proxy("replay-source", cdir, upstream=fake_model.upstream, base_url=fake_model.INPROC_BASE_URL)
     elif mode == "replay":

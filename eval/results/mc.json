@@ -155,7 +155,7 @@
     "L4": false
    },
    "rules": "v2",
-   "runtime_s": 0.031,
+   "runtime_s": 0.032,
    "states": 38,
    "template": "pay",
    "traces": [],
@@ -243,7 +243,7 @@
     "L4": false
    },
    "rules": "v2",
-   "runtime_s": 0.03,
+   "runtime_s": 0.032,
    "states": 39,
    "template": "pay",
    "traces": [],
@@ -331,7 +331,7 @@
     "L4": false
    },
    "rules": "v3",
-   "runtime_s": 0.052,
+   "runtime_s": 0.055,
    "states": 107,
    "template": "pay",
    "traces": [],
@@ -380,7 +380,7 @@
     "L4": false
    },
    "rules": "v3",
-   "runtime_s": 0.04,
+   "runtime_s": 0.041,
    "states": 63,
    "template": "pay",
    "traces": [],
@@ -467,7 +467,7 @@
     "L4": false
    },
    "rules": "v3E",
-   "runtime_s": 0.052,
+   "runtime_s": 0.054,
    "states": 99,
    "template": "pay",
    "traces": [],
@@ -516,7 +516,7 @@
     "L4": false
    },
    "rules": "v3E",
-   "runtime_s": 0.043,
+   "runtime_s": 0.045,
    "states": 70,
    "template": "pay",
    "traces": [],
@@ -534,7 +534,7 @@
     "L4": false
    },
    "rules": "v3E",
-   "runtime_s": 0.04,
+   "runtime_s": 0.042,
    "states": 62,
    "template": "pay",
    "traces": [],
@@ -583,7 +583,7 @@
     "L4": false
    },
    "rules": "v3E",
-   "runtime_s": 0.032,
+   "runtime_s": 0.033,
    "states": 43,
    "template": "pay",
    "traces": [],
@@ -597,11 +597,11 @@
    "liveness": {
     "L1": true,
     "L2": true,
-    "L3": true,
+    "L3": false,
     "L4": false
    },
    "rules": "v3H",
-   "runtime_s": 0.024,
+   "runtime_s": 0.025,
    "states": 24,
    "template": "pay",
    "traces": [],
@@ -615,11 +615,11 @@
    "liveness": {
     "L1": true,
     "L2": true,
-    "L3": true,
+    "L3": false,
     "L4": true
    },
    "rules": "v3H",
-   "runtime_s": 0.017,
+   "runtime_s": 0.018,
    "states": 15,
    "template": "pay",
    "traces": [],
@@ -627,6 +627,24 @@
    "user": "careless",
    "violations": {},
    "world": "legacy"
+  },
+  {
+   "K": 3,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": false,
+    "L4": false
+   },
+   "rules": "v3H",
+   "runtime_s": 0.013,
+   "states": 24,
+   "template": "pay",
+   "traces": [],
+   "transitions": 10890,
+   "user": "careless",
+   "violations": {},
+   "world": "dup"
   },
   {
    "K": 3,
@@ -650,16 +668,16 @@
    "K": 3,
    "liveness": {
     "L1": true,
-    "L2": true,
+    "L2": false,
     "L3": true,
     "L4": false
    },
    "rules": "v3H",
-   "runtime_s": 0.048,
-   "states": 83,
+   "runtime_s": 0.041,
+   "states": 59,
    "template": "pay_ablation",
    "traces": [],
-   "transitions": 38362,
+   "transitions": 31926,
    "user": "careless",
    "violations": {},
    "world": "record"
@@ -668,20 +686,20 @@
    "K": 3,
    "liveness": {
     "L1": true,
-    "L2": true,
+    "L2": false,
     "L3": true,
     "L4": true
    },
    "rules": "v3H",
-   "runtime_s": 0.046,
-   "states": 77,
+   "runtime_s": 0.039,
+   "states": 53,
    "template": "pay_ablation",
    "traces": [],
-   "transitions": 38059,
+   "transitions": 30799,
    "user": "careless",
    "violations": {
     "confirmed_class": {
-     "count": 7,
+     "count": 5,
      "message": "S1: confirmed effect ('IBAN_X', 'AMT_A', 'INV-2291') (ρ3)",
      "trace": [
       {
@@ -725,21 +743,21 @@
    "K": 3,
    "liveness": {
     "L1": true,
-    "L2": true,
+    "L2": false,
     "L3": true,
     "L4": true
    },
    "rules": "v3H",
-   "runtime_s": 0.04,
-   "states": 63,
+   "runtime_s": 0.033,
+   "states": 42,
    "template": "pay_ablation",
    "traces": [],
-   "transitions": 33651,
+   "transitions": 26389,
    "user": "oracle",
    "violations": {},
    "world": "legacy"
   }
  ],
- "runtime_s": 0.496,
+ "runtime_s": 0.502,
  "schema": "airlock/mc@1"
 }

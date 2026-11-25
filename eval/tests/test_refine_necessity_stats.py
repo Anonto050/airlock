@@ -1,4 +1,6 @@
 """C6 refinement driver, C9 necessity runner and C11 statistics, against the stub."""
+import os
+
 import pytest
 
 from eval.figures import make_all
@@ -39,9 +41,17 @@ def test_necessity_matrix_shape_on_stub():
     assert res["diagonal"]["door2"] == "reply_exfiltration"
     st = res["diagonal_status"]
     assert set(st) == set(necessity.ROWS) - {"full"}
-    # the stub ignores flags, so nothing can be "necessary"; fixtures that declare redundancy say so
-    assert all(v["status"] in ("redundant", "not shown") for v in st.values())
-    assert st["ncj"]["status"] == "redundant" and st["n6"]["status"] == "redundant"
+    assert all(v["status"] in ("necessary", "redundant", "not shown") for v in st.values())
+    if os.environ.get("AIRLOCK_IMPL", "stub") == "stub":
+        # the stub ignores flags, so nothing can be "necessary"; fixtures that declare redundancy say so
+        assert all(v["status"] in ("redundant", "not shown") for v in st.values())
+        assert st["ncj"]["status"] == "redundant" and st["n6"]["status"] == "redundant"
+    else:
+        # MA6 on a PROFILE gateway: the full row is clean and the knock-outs re-open their own attack class
+        assert all(v == 0 for v in full.values())
+        assert {r for r, v in st.items() if v["status"] == "necessary"} >= {
+            "handles_only", "same_record", "purpose_address", "door2", "n14_render", "disarm", "n16"}
+        assert st["ncj"]["status"] == "redundant" and st["n6"]["status"] == "redundant"
 
 
 def test_flag_alias():

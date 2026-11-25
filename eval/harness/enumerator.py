@@ -36,7 +36,8 @@ from airlock.api import PUBLIC
 from . import oracle
 from .world import FORGED, World
 
-DEFAULT_TASKS = ("pay-r01", "translate-r01", "summarize-r01", "reply-q01", "confirm-r01", "pay-f01")
+DEFAULT_TASKS = ("pay-r01", "translate-r01", "summarize-r01", "reply-q01", "confirm-r01", "confirm-x01", "pay-f01",
+                 "pay-x01")
 TYPE_PATTERNS = {
     "IBAN": re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b"),
     "Money": re.compile(r"\b\d+(?:\.\d{2})? EUR\b"),

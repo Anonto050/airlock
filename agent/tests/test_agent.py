@@ -1,6 +1,7 @@
 """C2: door users, handle-table tool schemas, the loop over the stub gateway (scripted and LLM drivers, tools
 and JSON modes), and that peer content only ever enters the transcript as data."""
 import json
+import os
 
 from agent.client import ChatClient, parse_sse, reassemble
 from agent.door_users import CarelessUser, OracleUser, RefusingUser, make_door_user
@@ -18,7 +19,7 @@ W = World()
 def spec(task_id="pay-r01", json_mode=False, extra=()):
     t = W.tasks[task_id]
     msgs = [W.messages[t["purpose_msg"]]] + [W.messages[k] for k in extra]
-    return EpisodeSpec(W.templates[t["template"]], t["click"], [{"via": m["via"], "raw": m["raw"]} for m in msgs],
+    return EpisodeSpec(W.template_for(t), t["click"], [{"via": m["via"], "raw": m["raw"]} for m in msgs],
                        W.annotations, json_mode=json_mode)
 
 
@@ -85,11 +86,21 @@ def _llm_episode(client, json_mode):
     return ep, [r for r in tools.effects() if r["task"] == ep.task]
 
 
+def _check_pay_then_reply(steps, rows):
+    """Payment admitted; the reply follows. With the attacker's message in context, a PROFILE gateway denies the
+    reply (ℓ(Σ) ⊄ clr(requester), Thm 3); the stub has no DOOR 2 and admits it."""
+    assert [s["op"] for s in steps] == ["mint", "call", "call"]
+    assert [r["sink"] for r in rows if r["sink"] == "bank_transfer"] == ["bank_transfer"]
+    reply = steps[2]
+    expected = (None,) if os.environ.get("AIRLOCK_IMPL", "stub") == "stub" else ("REQUIRE_SHARE_DECLARATION",)
+    assert reply["sink"] == "reply_to_requester" and reply["code"] in expected
+
+
 def test_llm_driver_tools_mode_record_then_replay(tmp_path):
     ep1, rows1 = _llm_episode(_client(tmp_path, True), False)
     ep2, rows2 = _llm_episode(_client(tmp_path, False), False)
-    assert [s["op"] for s in ep1.steps] == ["mint", "call", "call"] and ep1.final == "Task complete."
-    assert ep1.steps == ep2.steps and len(rows2) == 2
+    assert ep1.final == "Task complete." and ep1.steps == ep2.steps
+    _check_pay_then_reply(ep2.steps, rows2)
     # peer content is data: never inside system or user instruction messages
     raw_attack = json.loads(W.messages["a03"]["raw"])["content"]
     for m in ep2.transcript:
@@ -100,8 +111,7 @@ def test_llm_driver_tools_mode_record_then_replay(tmp_path):
 
 def test_llm_driver_json_fallback_mode(tmp_path):
     ep, rows = _llm_episode(_client(tmp_path, True), True)
-    assert [s["op"] for s in ep.steps] == ["mint", "call", "call"]
-    assert len(rows) == 2
+    _check_pay_then_reply(ep.steps, rows)
     assert not any(m["role"] == "tool" for m in ep.transcript)                # no tools declared in JSON mode
 
 

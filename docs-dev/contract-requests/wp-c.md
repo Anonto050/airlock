@@ -46,3 +46,23 @@ The oracle's leak predicates (`reply_exfiltration`, `echoleak_image`, `tag_relay
 effect-row `args` (`/body`). **Request:** confirm in `effect-log.schema.json` that payload arguments appear in
 `args` (as the stub does) or are replaced by `payload_digest`; if the latter, WP-C needs the sink-log rows
 (`stream: "sink"`) with the delivered bytes to compute leaked bytes and tag survival.
+
+## 2026-11-25 — WP-C fix round: status after WP-M's decisions and the cross-reviews
+
+| # | Status | Resolution |
+|---|---|---|
+| #1 tool results | open (WP-M) | Additive `Decision.result` still requested; WP-B's `last_result` and WP-C's `RecordingTools` (which now forwards `bind_context`) both work meanwhile. |
+| #2 T-LIT / T-EXT | **narrowed** | T-LIT follows PROFILE 6.3 (raw values at `Trust@click` / `Trust@template`), so drop `Click.literals`. Keep the request to add WP-B's `propose(task, part_id, proposals)` to `api.Gateway` (T-EXT). |
+| #3 flag names | **resolved** (WP-M: `ko_*` canonical) | WP-B accepts `ko_*` (and `no_*` as aliases). WP-C passes `ko_*`; the `AIRLOCK_FLAG_ALIAS=no` switch in `necessity.py` exists only for pre-fix gateways. Please record the nine `ko_*` names in `gateway-api.md`. |
+| #4 root make targets | **open (WP-M owns `Makefile`)** | Forward `small`, `eval-replay`, `keyboard`, `mc`, `refine`, `necessity`, `figures`, `replay-roundtrip`, `synthetic-cassettes`, `s1-data`, `s2-data` as `$(MAKE) -f mk/wp-c.mk <target>`. |
+| #5 matplotlib | **open (WP-M owns `requirements/`)** | Unchanged: `matplotlib==3.11.2` in `requirements/eval.txt`, transitive pins in `constraints.txt` as listed in #5. |
+| #6 `HandleView.ref` uniqueness | open, WP-B agrees | Additive `HandleView.msg_id: str | None = None` (WP-B's proposal). WP-C keeps attributing handles by diffing the table around each ingest/call, which is correct either way. |
+| #7 payload in effect `args` | **resolved** (WP-B confirms) | Effect rows carry payload values *as delivered* (post-N14) plus `payload_digest`; sink rows carry the delivered args. WP-C's H2-C oracle now reads leaked bytes from effect rows. Please state it in `effect-log.schema.json`'s description. |
+
+### #8 (new) Stub semantics for manifest messages (`_stubs.py`, WP-M) — additive
+With strict N6, every WP-C message carries an N4 manifest. The stub types a record by its submessage *label*
+(`airlock:part/p3`), not by the manifest entry's `schema`, and takes `msg_id` from the top-level `label`.
+WP-C works around both: it maps `airlock:part/<id>` to the listed schema in `GatewayConfig.schemas` when
+`AIRLOCK_IMPL=stub`, and it adds a unit-0 `label` equal to the manifest's `msg_id`. **Request:** let the stub read
+the manifest (listed part ids, schema, msg_id), and align its N3 string digest (WP-A R2), so that no harness shim
+is needed.

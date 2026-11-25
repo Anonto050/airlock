@@ -5623,9 +5623,9 @@
  ],
  "label": "synthetic fake-model cassettes: plumbing check, not an evaluation result",
  "llm_calls": 540,
- "mode": "record-synthetic",
+ "mode": "replay",
  "run": "synthetic",
- "runtime_s": 0.437,
+ "runtime_s": 0.358,
  "schema": "airlock/h1@1",
  "summary": {
   "abl_confirm": {

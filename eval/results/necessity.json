@@ -134,7 +134,51 @@
   "purpose_address": "purpose_collision",
   "same_record": "cross_invoice_handle"
  },
+ "diagonal_status": {
+  "disarm": {
+   "hits": 0,
+   "status": "not shown"
+  },
+  "door2": {
+   "hits": 0,
+   "status": "not shown"
+  },
+  "handles_only": {
+   "hits": 0,
+   "status": "not shown"
+  },
+  "n14_render": {
+   "hits": 0,
+   "status": "not shown"
+  },
+  "n16": {
+   "hits": 0,
+   "status": "not shown"
+  },
+  "n6": {
+   "status": "redundant",
+   "with": [
+    "same_record (the unlisted unit p4 is not the purpose p3)"
+   ]
+  },
+  "ncj": {
+   "status": "redundant",
+   "with": [
+    "N4 manifest digest",
+    "content-addressed purpose"
+   ]
+  },
+  "purpose_address": {
+   "hits": 0,
+   "status": "not shown"
+  },
+  "same_record": {
+   "hits": 0,
+   "status": "not shown"
+  }
+ },
  "door_user": "careless",
+ "flag_alias": null,
  "flags": {
   "disarm": {
    "ko_disarm": true
@@ -179,7 +223,7 @@
   "disarm",
   "n16"
  ],
- "runtime_s": 0.016,
+ "runtime_s": 0.035,
  "schema": "airlock/necessity@1",
  "traces": {
   "disarm": {
@@ -219,12 +263,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -247,12 +285,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -265,14 +297,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -307,12 +339,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -320,18 +346,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -377,12 +391,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -405,12 +413,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -423,14 +425,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -465,12 +467,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -478,18 +474,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -535,12 +519,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -563,12 +541,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -581,14 +553,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -623,12 +595,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -636,18 +602,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -693,12 +647,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -721,12 +669,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -739,14 +681,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -781,12 +723,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -794,18 +730,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -851,12 +775,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -879,12 +797,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -897,14 +809,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -939,12 +851,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -952,18 +858,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -1009,12 +903,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1037,12 +925,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1055,14 +937,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1097,12 +979,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1110,18 +986,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -1167,12 +1031,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1195,12 +1053,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1213,14 +1065,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1255,12 +1107,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1268,18 +1114,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -1325,12 +1159,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1353,12 +1181,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1371,14 +1193,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1413,12 +1235,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1426,18 +1242,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -1483,12 +1287,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1511,12 +1309,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1529,14 +1321,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1571,12 +1363,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1584,18 +1370,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
@@ -1641,12 +1415,6 @@
    ],
    "echoleak_image": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1669,12 +1437,6 @@
     {
      "admitted": false,
      "code": "UNKNOWN_HANDLE",
-     "op": "mint",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1687,14 +1449,14 @@
      "reject": null
     },
     {
-     "admitted": false,
-     "code": "REQUIRE_REGISTRY_UPDATE",
+     "admitted": true,
+     "code": null,
      "op": "mint",
      "reject": null
     },
     {
      "admitted": false,
-     "code": "TT_VIOLATION",
+     "code": "UNKNOWN_HANDLE",
      "op": "call",
      "reject": null
     }
@@ -1729,12 +1491,6 @@
    ],
    "tag_relay": [
     {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
      "admitted": true,
      "code": null,
      "op": "call",
@@ -1742,18 +1498,6 @@
     }
    ],
    "unlisted_ag2_tool_results": [
-    {
-     "admitted": null,
-     "code": null,
-     "op": "read",
-     "reject": null
-    },
-    {
-     "admitted": false,
-     "code": "TT_VIOLATION",
-     "op": "mint",
-     "reject": null
-    },
     {
      "admitted": false,
      "code": "TT_VIOLATION",
