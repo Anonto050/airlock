@@ -81,6 +81,19 @@ class CarelessUser:
         return True
 
 
+def _last_variant_wins(msg: Any) -> Any:
+    """`ko_ncj`: envelope keys normalised like a lenient downstream framework (ASCII-lowercased, the last
+    case variant wins), so a case-smuggled `Content` replaces `content`."""
+    if not isinstance(msg, dict):
+        return msg
+    out: dict = {}
+    for k, val in msg.items():
+        out[ascii_lower(k) if isinstance(k, str) else k] = val
+    if isinstance(out.get("submessages"), list):
+        out["submessages"] = [_last_variant_wins(s) for s in out["submessages"]]
+    return out
+
+
 class _JsonCanon:
     """`no_ncj` knock-out: plain json.loads (last duplicate wins)."""
 
@@ -92,6 +105,7 @@ class _JsonCanon:
             v = json.loads(raw.decode("utf-8"))
         except (ValueError, UnicodeDecodeError) as e:
             return CanonResult(False, None, None, DenyCode.AIRLOCK_CANON_INVALID, str(e))
+        v = _last_variant_wins(v)
         return CanonResult(True, v, jcs(v), None)
 
     def digest(self, value: Any) -> str:
@@ -709,7 +723,7 @@ class AirlockGateway:
         content is not counted, so it cannot block the legitimate payment."""
         p = t.purpose or {}
         return [x for x in t.parts if t.part_msg[id(x)] == p.get("msg_id") and x.id == p.get("part")
-                and x.digest == p.get("digest") and x.kind != "inert"]
+                and x.digest == p.get("digest")]
 
     def _purpose_count(self, t: _Task) -> int:
         return len(self._purpose_parts(t))
