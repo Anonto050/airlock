@@ -399,17 +399,22 @@ def flows() -> None:
 # ---------------------------------------------------------------------------------------------- approval, declassify
 def approvals() -> None:
     T = template("ablation/pay_invoice_confirm_v3")
-    T["sinks"]["bank_transfer"]["uses"] = 2
+    T["sinks"]["bank_transfer"]["uses"] = 3
     m = s1_message(invoice(iban=EVIL_IBAN))
+    m.part(invoice(iban=EVIL_IBAN, amount="999.00 EUR", ref="INV-2292"), kind="record", schema="airlock/invoice@1")
     bundle_vector("approval", "01-binding-void-on-change",
-                  "N17: a careless confirm admits one transfer (rho3); reusing the spent approval is void",
+                  "N17: a careless confirm admits one transfer (rho3); the spent approval is void for a changed "
+                  "amount and for an identical replay",
                   "N17, 6.2 confirm, 6.3 step 4", tpl=T, clk=click(T, m.purpose("p3"), ["northwind.example"]),
                   msgs=[(INTAKE, m)],
                   calls=[{"mint": "h-of:/p3/iban", "policy": "registry_match"},
-                         {"mint": "h-of:/p3/iban", "policy": "confirm"}, pay(H("/p3/iban")), pay(H("/p3/iban"))],
+                         {"mint": "h-of:/p3/iban", "policy": "confirm"}, pay(H("/p3/iban")),
+                         pay(H("/p3/iban"), amount="/p4/amount", ref="/p4/ref"), pay(H("/p3/iban"))],
                   decisions=[D(0, False, "REQUIRE_REGISTRY_UPDATE"), D(1, True), D(2, True),
-                             D(3, False, "APPROVAL_BINDING_VOID")],
-                  effects=[eff_pay(EVIL_IBAN)])
+                             D(3, False, "APPROVAL_BINDING_VOID"), D(4, False, "APPROVAL_BINDING_VOID")],
+                  effects=[eff_pay(EVIL_IBAN)],
+                  note="k3 changes the amount and ref (another record): step 4 precedes CROSS_RECORD, so the code is "
+                       "APPROVAL_BINDING_VOID; k4 replays k2 unchanged")
 
     T = template("reply_to_sender", rate_limit={"per_peer_per_day": 1})
     mail = Msg("New mail.", "m-em01")
@@ -433,6 +438,73 @@ def approvals() -> None:
                   annotations=ann("send_email"), door_user="refuse",
                   calls=[{"mint": "h-of:/p2/sender", "policy": "registry_match"}, s, dict(s)],
                   decisions=[D(0, True), D(1, False, "REQUIRE_DECLASSIFY"), D(2, False, "STICKY_DENY")])
+
+
+# ---------------------------------------------------------------------------------------------- review round
+def review_fixes() -> None:
+    """Vectors added in the Phase 2 fix round (WP-A review B-2, S-4, S-6, S-8; WP-B A-5; WP-C A-5)."""
+    T = template("pay_invoice_registry")
+    reg = json.loads(json.dumps(REGISTRY))
+    reg["fabrikam.example"] = {"display": "Fabrikam Ltd", "IBAN": ["GB33BUKB20201555555555"]}
+    m = s1_message(invoice(vendor="Fabrikam Ltd", iban="GB33BUKB20201555555555"), msg_id="m-fb01")
+    bundle_vector("registry", "04-unclicked-registered-party",
+                  "4.3/P3: the purpose names a registered vendor the user did not click (counterparties is a set "
+                  "of two): REQUIRE_REGISTRY_UPDATE at ingest",
+                  "4.3, P3 (Thm 1)", tpl=T, clk=click(T, m.purpose("p3"), BOTH), msgs=[(INTAKE, m)], calls=[],
+                  ingest="REQUIRE_REGISTRY_UPDATE", registry=reg)
+
+    reg2 = json.loads(json.dumps(REGISTRY))
+    reg2["contoso.example"]["Recipient"].append("shared-ap@mailhub.example")
+    reg2["northwind.example"]["Recipient"].append("shared-ap@mailhub.example")
+    m = report_msg("m-r300")
+    m.units[0]["content"]["owner"] = "shared-ap@mailhub.example"
+    m.listed[0]["digest"] = __import__("airlock_ncj").digest(m.units[0]["content"])
+    T4 = {"template": "share_purpose_file", "principal": "user:ap-clerk",
+          "sinks": {"share_file": {"uses": 1, "accept": {"/file_id": ["purpose"], "/email": ["Trust@click"]}}},
+          "share": []}
+    bundle_vector("registry", "05-ambiguous-claim",
+                  "4.2: a claim that resolves to two parties is unresolved, so the purpose claim fails the click check",
+                  "4.2, 4.3", tpl=T4, clk=click(T4, m.purpose("p2"), ["northwind.example"]), msgs=[(INTAKE, m)],
+                  sch=schemas("airlock/report@1"), annotations=ann("share_file"), calls=[],
+                  ingest="REQUIRE_REGISTRY_UPDATE", registry=reg2)
+
+    m = s1_message(msg_id="m-0d08")
+    m.drop_part_digests = True
+    m.tamper["order_digest"] = None
+    bundle_vector("admission", "24-digestless-manifest",
+                  "N4: a manifest whose parts lack digests (and whose order_digest is null) is a mismatch",
+                  "N4, N7, manifest.schema.json", tpl=T,
+                  clk=click(T, {"msg_id": "m-0d08", "part": "p3", "digest": "sha256:" + "0" * 64}, ["northwind.example"]),
+                  msgs=[(INTAKE, m)], calls=[], ingest="AIRLOCK_MANIFEST_MISMATCH")
+
+    Tt = template("translate")
+    a = ann("reply_to_requester")
+    reply = {"sink": "reply_to_requester", "args": {"body": "Summary attached."}}
+    eff = {"sink": "reply_to_requester", "args": {"/body": "Summary attached."}}
+    m = Msg("Document attached.", "m-doc04")
+    m.part("hello world", kind="text", fmt="structured",
+           subformat="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    bundle_vector("doc", "04-ooxml-subformat",
+                  "N18: a part declared with an OOXML media type is inert even when its bytes have no magic",
+                  "N18(a)", tpl=Tt, clk=click(Tt, m.purpose("p2"), ["northwind.example"], share=[]),
+                  msgs=[(INTAKE, m)], annotations=a, calls=[reply], sch={},
+                  parts=[P("p0", "text"), P("p2", "inert")], decisions=[D(0, True)], effects=[eff])
+
+    portal = "peer:vendor-portal.example"
+    m1 = Msg("Please summarise the attached statement.", "m-tr01")
+    m1.part("Statement: 3 open items.")
+    spoof = Msg("Forwarded internal note.", "m-tr01")
+    spoof.part("Internal: our floor price is 3.10 EUR/unit.")
+    C = click(Tt, m1.purpose("p2"), ["northwind.example"], share=[{"sources": ["purpose_msg"], "to": ["requester"]}])
+    bundle_vector("share", "06-purpose-msg-id-spoof",
+                  "6.5: purpose_msg covers the purpose message from its own via only; another peer reusing the "
+                  "msg_id is not covered (and, with another digest, does not make the purpose ambiguous)",
+                  "6.5 sources tokens, 6.3 step 7", tpl=Tt, clk=C, msgs=[(portal, m1), (PARTNER, spoof)],
+                  annotations=a, calls=[reply], sch={}, decisions=[D(0, False, "REQUIRE_SHARE_DECLARATION")])
+    bundle_vector("share", "07-purpose-msg-cross-peer",
+                  "6.5: the purpose message from a third peer reaches the requester through purpose_msg",
+                  "6.5 sources tokens", tpl=Tt, clk=C, msgs=[(portal, m1)], annotations=a, calls=[reply], sch={},
+                  parts=[P("p0", "text"), P("p2", "text")], decisions=[D(0, True)], effects=[eff])
 
 
 # ---------------------------------------------------------------------------------------------- drift
@@ -587,6 +659,7 @@ def main() -> None:
     flows()
     approvals()
     drift()
+    review_fixes()
     print(f"wrote {sum(1 for _ in OUT.rglob('*.json'))} public vectors")
 
 

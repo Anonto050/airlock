@@ -7,7 +7,7 @@ import pytest
 from hypothesis import given, settings, strategies as st
 
 from airlock.api import CanonParser, DenyCode
-from airlock_ncj import Limits, Parser, digest, es_number, jcs, make_canon_parser, order_digest
+from airlock_ncj import Limits, ascii_lower, Parser, digest, es_number, jcs, make_canon_parser, order_digest
 from airlock_ncj.asgi import NCJMiddleware
 
 P = make_canon_parser()
@@ -104,8 +104,11 @@ def test_n3_digest():
 json_scalars = st.none() | st.booleans() | st.integers(-(2**53) + 1, 2**53 - 1) | \
     st.floats(allow_nan=False, allow_infinity=False).filter(lambda f: not (f == int(f) and abs(f) > 2**53 - 1)) | \
     st.text(st.characters(exclude_categories=("Cs",)))
-json_values = st.recursive(json_scalars, lambda c: st.lists(c, max_size=4) | st.dictionaries(st.text(max_size=5), c,
-                                                                                             max_size=4), max_leaves=20)
+# keys that N1(5) refuses ($ref with a non-local value) and case variants of one another are excluded, so every
+# generated value is acceptable NCJ input (C1 is about accepted messages); refusals are tested separately
+content_keys = st.text(max_size=5).filter(lambda k: ascii_lower(k) != "$ref")
+json_values = st.recursive(json_scalars, lambda c: st.lists(c, max_size=4) | st.dictionaries(content_keys, c, max_size=4).filter(
+    lambda d: len({ascii_lower(k) for k in d}) == len(d)), max_leaves=20)
 casing = st.sampled_from([str.lower, str.upper, str.title])
 
 

@@ -1,12 +1,14 @@
 """Every contract schema is a valid 2020-12 schema; every example validates; the `where` grammar is closed."""
 import json
+import os
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
-NLIPSY_CASES = ROOT.parent / "third_party" / "community" / "laktoosivaba__nlipsy" / "conformance" / "cases"
+THIRD_PARTY = Path(os.environ.get("AIRLOCK_THIRD_PARTY", "/Users/riad/Documents/SafeOSE/third_party"))
+NLIPSY_CASES = THIRD_PARTY / "community" / "laktoosivaba__nlipsy" / "conformance" / "cases"
 
 
 def test_schemas_self_validate(schemas):

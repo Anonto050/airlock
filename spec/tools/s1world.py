@@ -157,6 +157,7 @@ class Msg:
         self.units: list[dict] = []          # submessages after the manifest
         self.listed: list[dict] = []
         self.tamper: dict[str, Any] = {}
+        self.drop_part_digests = False     # vectors only: emit a manifest whose parts lack `digest`
 
     @property
     def next_idx(self) -> int:
@@ -198,6 +199,8 @@ class Msg:
             if self.dnf:
                 man["do_not_forward"] = True
             man.update(self.tamper)
+            if self.drop_part_digests:
+                man["parts"] = [{k: v for k, v in e.items() if k != "digest"} for e in man["parts"]]
             subs = [{"format": "structured", "subformat": "json", "label": "airlock:manifest", "content": man}] + subs
         else:
             msg["label"] = self.msg_id

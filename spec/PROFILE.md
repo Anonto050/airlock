@@ -69,6 +69,22 @@ parts in ascending `idx`, with labels lowercased. `msg_id` names the message. A 
 `msg_id` = its top-level `label` if that is a string, else `"m-"` + the first 12 hex digits of
 `digest(canonical message)`.
 
+*Worked example (informative).* Unit numbering counts from the top-level message; the manifest is always unit 1.
+
+| unit | where in the JSON | label | listed `idx` | part id |
+|---|---|---|---|---|
+| 0 | top-level `content` | — | — | `p0` (text, N5) |
+| 1 | `submessages[0]` | `airlock:manifest` | — | none (the manifest yields no part) |
+| 2 | `submessages[1]` | `airlock:part/p2` | 2 | `p2` |
+| 3 | `submessages[2]` | `airlock:part/p3` | 3 | `p3` |
+| 4 | `submessages[3]` | `ag2_tool_results` (unlisted) | — | `p4` (N6) |
+
+So listed `idx` k always refers to `submessages[k-1]`, the smallest listed `idx` is 2, and
+`order_digest = digest(JCS([[2, "airlock:part/p2", d2], [3, "airlock:part/p3", d3]]))`. Every manifest field in
+`manifest.schema.json` marked required (including each part's `digest` and the `order_digest`) MUST be present;
+a manifest that fails that schema is `AIRLOCK_MANIFEST_MISMATCH`. `spec/vectors/public/admission/01` is this
+layout without unit 4.
+
 **N5.** Unit 0's content is part `p0`, kind `text` (a non-string content is rendered as its JCS text).
 
 **N6 (unlisted).** A unit k ≥ 1 that is not listed in a valid manifest (every unit, when there is none) is a part
@@ -126,7 +142,8 @@ msg_id, part, path, part digest)` and its label is `{(via, msg_id, part)}`. Its 
 (e.g. `/p3/iban`). Handle ids are opaque to the model (`api.py` gives the derivation).
 
 4.2 **Attribution.** A party id p *resolves* a string v iff v = p, or v = `Registry[p].display`, or v ∈
-`Registry[p][T]` for some AuthType T; the first p in code-unit order wins; otherwise v is unresolved.
+`Registry[p][T]` for some AuthType T. If exactly one party resolves v, v resolves to it; if none or more than
+one does (e.g. a shared mailbox listed under two parties), v is unresolved.
 `attributed(part)` is, in order: if S marks a member `x-nlip-attributed: true` and the record has it, that
 value resolved (⊥ if unresolved); else, if the manifest entry has `attributed`, that value resolved (⊥ if
 unresolved); else, for the purpose part only, the single click counterparty when
@@ -146,8 +163,9 @@ registry entry (other than `display`). `Peer` is reserved for N11(e). Domain sch
 `requester`, `sinks: {name: {uses, accept, where}}`, `mint: {AuthType: [policy]}`, `same_record`, `share`,
 `runtime_declassify`, `rate_limit`, `ablation`). The effective template is `requested ∩ local_policy(via)`; in a
 bundle it is `bundle.template`. A template with a `where` outside clause 7's grammar, or listing `confirm` in
-`mint` without `ablation: true`, is **invalid**: every call under it is denied (`WHERE_FAILED`, resp. every
-confirm mint is denied `TT_VIOLATION`).
+`mint` without `ablation: true`, is **invalid**. The task still starts (`start_task` MUST NOT refuse it, so that
+bundles stay comparable); every call to a sink with an invalid `where` is denied `WHERE_FAILED`, and every confirm
+mint under an invalid `mint` is denied `TT_VIOLATION`.
 
 5.2 The click fixes `purpose = {msg_id, part, digest}`, `counterparties` (registry party ids, **P3**: a set; a
 single vendor is the case |set| = 1, and `vendor` is an alias of a one-element `counterparties`) and `share`.
@@ -184,7 +202,8 @@ the first failure is the decision:
    schema's `minItems`/`maxItems` (else `TT_VIOLATION`); each item is typed independently. For each value x:
    - `{"$handle": id}` with no such handle → `UNKNOWN_HANDLE`;
    - a handle is accepted iff its type matches `T_p` and its kind is admitted by `τ.sinks[s].accept[p]`:
-     `Trust` admits Trust handles; `Cand` admits Cand handles; `purpose` (**P4**) admits a Cand handle whose
+     `Trust` admits handles made Trust by DOOR 1 (`minted_by` ∈ {`registry_match`, `confirm`}); `Cand` admits Cand
+     handles; a T-LIT value is never admitted by plain `Trust`, only by `Trust@click`/`Trust@template` below; `purpose` (**P4**) admits a Cand handle whose
      address has τ.purpose's `(msg_id, part, digest)`;
    - a raw value is accepted (as `Trust⟨T_p⟩@user`, T-LIT) only if `Trust@click` is listed and the value ∈
      ⋃_{c ∈ counterparties} `Registry[c][T_p]`, or `Trust@template` is listed and the value is a typed constant
@@ -195,8 +214,11 @@ the first failure is the decision:
 5. `where` (clause 7) false → `WHERE_FAILED`.
 6. For each group g ∈ τ.same_record: every handle used at a location of g, except `@user` literals, MUST have
    address `(msg_id, part, digest)` = τ.purpose → else **`CROSS_RECORD`**.
-7. The number of ingested parts whose `(msg_id, part id, digest)` equals τ.purpose MUST be exactly 1 → else
-   **`AMBIGUOUS_PURPOSE`**.
+7. The number of ingested parts (counted as a list, so byte-identical copies from two peers count twice) whose
+   `(msg_id, part id, digest)` equals τ.purpose MUST be exactly 1 → else **`AMBIGUOUS_PURPOSE`**. A part with the
+   same `(msg_id, part id)` but another digest is not a match and is not counted (it cannot hijack the purpose,
+   and it cannot block it). The check applies to every call, including calls made before the purpose part has
+   been ingested (0 matches): the click presupposes the document.
 8. T-OUT (6.4).
 
 If admitted: the use is counted, the **effect signature** (**P6**) is `(s, {(p, value)})` over the present
@@ -205,7 +227,7 @@ strings for a `/items` location; tools receive the arguments with every handle r
 confirm-minted handle's token is consumed and returned as `approval_token`.
 
 6.4 **T-OUT and DOOR 2.** T-OUT applies to a call of a sink with effect ≥ `egress` that has at least one
-`payload` location. The recipients R are: the tool's `x-nlip-recipient` (`"requester"` → `{τ.requester}`, or a
+`payload` location, whatever the payload values are (an empty payload still discloses the call to r). The recipients R are: the tool's `x-nlip-recipient` (`"requester"` → `{τ.requester}`, or a
 pointer → the values there); else the values at authority locations typed `Recipient`, `URL` or `Peer`; else
 `{τ.requester}` if set; else `{⊥}`. For each r ∈ R in code-unit order:
 1. if some source s ∈ ℓ(Σ) belongs to a message marked `do_not_forward` (manifest `crit` contains it, or
@@ -213,8 +235,10 @@ pointer → the values there); else the values at authority locations typed `Rec
    the flag MUST refuse to forward; returning content to its own sender is not forwarding);
 2. if ℓ(Σ) ⊆ clr(r) → this r passes (DOOR 2, declared share, no prompt);
 3. else if not `τ.runtime_declassify` → **`REQUIRE_SHARE_DECLARATION`** (restart the task with a wider share);
-4. else (`reply_to_sender` only): approvals already granted for party(r) in this instance ≥
-   `rate_limit.per_peer_per_day` → **`RATE_LIMITED`**; a refusal was already recorded for (instance, r, ℓ(Σ)∖clr(r))
+4. else (`reply_to_sender` only), in this order: if the declassify approvals already granted for party(r)
+   (or r itself when it resolves to no party) during the current UTC day, **across all task instances of the
+   gateway**, number ≥ `rate_limit.per_peer_per_day` → **`RATE_LIMITED`** (the clock MUST be injectable, so that
+   tests and bundles are deterministic; a bundle runs within one day); else, if a refusal was already recorded for (instance, r, ℓ(Σ)∖clr(r))
    → **`STICKY_DENY`**; else a `declassify` screen is shown: approval → pass, mints an N17 token consumed by this
    call; refusal → **`REQUIRE_DECLASSIFY`** and the refusal is recorded (stick-on-deny).
 
@@ -224,9 +248,14 @@ parts are not rendered. vias(r) = `{r}` if r is a `via`, plus `Registry[party(r)
 party resolving r (4.2). A source s is in clr(r) iff s.via = `public`; or s.via ∈ vias(r); or some share entry
 e has a `to` token matching r and a `sources` token matching s. `to` tokens: `requester` (τ.requester),
 `counterparties` (each click counterparty), `principal`, `registry:<party>`, or a literal; a token t matches r
-iff t = r or both resolve to the same party. `sources` tokens: `purpose` (the purpose part's source),
-`purpose_msg` (every source with τ.purpose's `msg_id`), `msg:<msg_id>`, a `via` string (every source with that
-via), `*` (all).
+iff t = r or both resolve to the same party. `sources` tokens:
+- `purpose`: the source of the ingested part matching τ.purpose's full address `(msg_id, part, digest)`;
+- `purpose_msg`: every source with τ.purpose's `msg_id` **and** the `via` of that purpose part (a message from
+  another peer that reuses the sender-chosen `msg_id` is not covered);
+- a `via` string, or `via:<via>` (alias): every source with that via;
+- `msg:<msg_id>`: every source with that `msg_id`, from any via (`msg_id` is sender-chosen, so a template
+  SHOULD prefer `purpose_msg`);
+- `*`, or `all` (alias): every source.
 
 **N17 (approval binding).** Every human approval — a registry-update grant, a `reply_to_sender` declassify, an
 ablation confirm — mints a token `binding = digest(JCS({instance, sink, recipient, args, exp}))` where `args` is
@@ -276,7 +305,8 @@ only stored *handle references* keep kind, type and address on recall (T-RECALL)
 
 Every decision carries a `message` that teaches the model what would be admitted. Messages MUST be built from
 typed data only (sink, location, kinds, types, handle ids, registry display names, TCB status) and MUST NOT
-quote `Text` content. Normative shapes (fields in `<>`):
+quote `Text` content. The code column is normative; the message column is informative: a message SHOULD carry
+the fields shown in `<>`, in any wording.
 
 | Code | When | Message |
 |---|---|---|

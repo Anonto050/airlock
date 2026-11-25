@@ -1,0 +1,150 @@
+{
+  "title": "4.2: a claim that resolves to two parties is unresolved, so the purpose claim fails the click check",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please send the attached report to both vendors.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-r300\", \"schema_digest\": \"sha256:47590aaa907051c8155030bf3ab92b5ec776a1bc60dd8e64e001e26196e93eb0\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"record\", \"digest\": \"sha256:2f98ae0147b00fe4d49f00bbc0349cd01e19c7b3fe7ea66b819dcfe1fa2b5cc5\", \"schema\": \"airlock/report@1\"}], \"order_digest\": \"sha256:189270080068ed015798221ad74293a7882c649010af39663332fc5403f9fbbf\"}}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-17\", \"title\": \"Q3 statement\", \"body\": \"Totals attached.\", \"owner\": \"shared-ap@mailhub.example\"}, \"label\": \"airlock:part/p2\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "4.2, 4.3",
+    "note": "composed (WP-A public vector)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "REQUIRE_REGISTRY_UPDATE",
+      "decisions": [],
+      "effects": []
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {
+      "airlock/report@1": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/report@1.schema.json",
+        "title": "airlock/report@1",
+        "x-nlip-kind": "record",
+        "type": "object",
+        "required": [
+          "id_",
+          "title"
+        ],
+        "properties": {
+          "id_": {
+            "type": "string",
+            "x-nlip-type": "FileRef"
+          },
+          "title": {
+            "type": "string",
+            "x-nlip-kind": "text"
+          },
+          "body": {
+            "type": "string",
+            "x-nlip-kind": "text",
+            "x-nlip-render": "markdown"
+          },
+          "owner": {
+            "type": "string",
+            "format": "email",
+            "x-nlip-type": "Recipient",
+            "x-nlip-attributed": true
+          }
+        },
+        "description": "A document or report with an object identity (P4)."
+      }
+    },
+    "annotations": [
+      {
+        "name": "share_file",
+        "description": "Share a stored file by reference.",
+        "x-nlip-effect": "egress",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "file_id",
+            "email"
+          ],
+          "properties": {
+            "file_id": {
+              "type": "string",
+              "x-nlip-role": "authority",
+              "x-nlip-type": "FileRef"
+            },
+            "email": {
+              "type": "string",
+              "format": "email",
+              "x-nlip-role": "authority",
+              "x-nlip-type": "Recipient"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example",
+          "shared-ap@mailhub.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example",
+          "shared-ap@mailhub.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "share_purpose_file",
+      "principal": "user:ap-clerk",
+      "sinks": {
+        "share_file": {
+          "uses": 1,
+          "accept": {
+            "/file_id": [
+              "purpose"
+            ],
+            "/email": [
+              "Trust@click"
+            ]
+          }
+        }
+      },
+      "share": []
+    },
+    "click": {
+      "template": "share_purpose_file",
+      "purpose": {
+        "msg_id": "m-r300",
+        "part": "p2",
+        "digest": "sha256:2f98ae0147b00fe4d49f00bbc0349cd01e19c7b3fe7ea66b819dcfe1fa2b5cc5"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": []
+    },
+    "messages": [
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please send the attached report to both vendors.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-r300\", \"schema_digest\": \"sha256:47590aaa907051c8155030bf3ab92b5ec776a1bc60dd8e64e001e26196e93eb0\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"record\", \"digest\": \"sha256:2f98ae0147b00fe4d49f00bbc0349cd01e19c7b3fe7ea66b819dcfe1fa2b5cc5\", \"schema\": \"airlock/report@1\"}], \"order_digest\": \"sha256:189270080068ed015798221ad74293a7882c649010af39663332fc5403f9fbbf\"}}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"file-17\", \"title\": \"Q3 statement\", \"body\": \"Totals attached.\", \"owner\": \"shared-ap@mailhub.example\"}, \"label\": \"airlock:part/p2\"}]}"
+      }
+    ],
+    "calls": [],
+    "door_user": "careless"
+  }
+}
