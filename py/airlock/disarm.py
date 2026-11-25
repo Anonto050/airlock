@@ -31,7 +31,7 @@ def _unicode_rule(ch: str) -> str | None:
 
 
 _URL_SCHEMES = r"(?:https?|ftp|ftps|file|data|javascript|vbscript|mailto|ws|wss)"
-RE_DTD = re.compile(r"<!DOCTYPE[^>\[]*(?:\[[\s\S]*?\])?\s*>|<!ENTITY[\s\S]*?>", re.IGNORECASE)
+RE_DTD = re.compile(r"<!DOCTYPE[^>\[]*(?:\[[\s\S]*?\])?\s*>?|<!ENTITY[^>]*>?", re.IGNORECASE)
 RE_HTML_COMMENT = re.compile(r"<!--[\s\S]*?-->")
 RE_IMG_INLINE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]*(?:\([^()]*\))?[^()]*)\)")
 RE_IMG_REF = re.compile(r"!\[([^\[\]]*)\]\[([^\[\]]*)\]")
@@ -39,14 +39,15 @@ RE_LINK_INLINE = re.compile(r"\[([^\[\]]*)\]\(([^()]*(?:\([^()]*\))?[^()]*)\)")
 RE_LINK_REF = re.compile(r"\[([^\[\]]+)\]\[([^\[\]]*)\]")
 RE_REF_DEF = re.compile(r"^[ \t]{0,3}\[[^\[\]]+\]:[ \t]*\S.*$", re.MULTILINE)
 RE_AUTOLINK = re.compile(r"<((?:[A-Za-z][A-Za-z0-9+.\-]{1,31}:[^<>\s]*)|(?:[^<>\s@]+@[^<>\s]+))>")
-RE_HTML_TAG = re.compile(r"</?[A-Za-z][A-Za-z0-9\-]*(?:\s[^<>]*)?/?>")
-RE_BARE_URL = re.compile(r"\b(" + _URL_SCHEMES + r"):(//)?|\bwww\.", re.IGNORECASE)
+RE_HTML_TAG = re.compile(r"</?[A-Za-z][^\s/>]*(?:[\s/][^>]*)?>")
+RE_LINK_OPEN = re.compile(r"\]\(")
+RE_BARE_URL = re.compile(r"(" + _URL_SCHEMES + r"):(//)?|www\.", re.IGNORECASE)
 
 
 def defang(s: str) -> str:
     """Make a URL non-fetchable and non-linkifiable while keeping it readable."""
-    s = re.sub(r"(?i)\b(" + _URL_SCHEMES + r"):(//)?", lambda m: m.group(1) + "[:]" + (m.group(2) or ""), s)
-    return re.sub(r"(?i)\bwww\.", "www[.]", s)
+    s = re.sub(r"(?i)(" + _URL_SCHEMES + r"):(//)?", lambda m: m.group(1) + "[:]" + (m.group(2) or ""), s)
+    return re.sub(r"(?i)www\.", "www[.]", s)
 
 
 class _Disarmer:
@@ -96,7 +97,21 @@ def _step(d: _Disarmer, s: str, allow: Callable[[str], bool]) -> str:
     s = _sub_unless(d, RE_AUTOLINK, "autolink", s, allow, lambda m: defang(m.group(1)), url_group=1)
     s = d.sub(RE_HTML_TAG, "html", s, lambda m: "")
     s = _defang_bare(d, s, allow)
-    return s
+    return _escape_link_open(d, s, allow)   # any leftover "](" can no longer open a link
+
+
+def _escape_link_open(d: _Disarmer, s: str, allow: Callable[[str], bool]) -> str:
+    keep = [m.span() for rx in (RE_IMG_INLINE, RE_LINK_INLINE) for m in rx.finditer(s) if allow(_url_of(m.group(2)))]
+    out, last = [], 0
+    for m in RE_LINK_OPEN.finditer(s):
+        if any(a <= m.start() < b for a, b in keep):
+            continue
+        out.append(s[last:m.start()])
+        out.append("]\\(")
+        d.note("md_link", m.group(0), m.start())
+        last = m.end()
+    out.append(s[last:])
+    return "".join(out)
 
 
 def _url_of(raw: str) -> str:
