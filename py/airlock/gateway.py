@@ -519,8 +519,8 @@ class AirlockGateway:
         if effect_ge(spec.effect, "egress") and live_payload and not self.flags.get("no_door2"):
             recipients = self._recipients(t, spec, bound, resolved)
             r = self._door2(t, sink, recipients, resolved, presented, execute)
-            if isinstance(r, tuple):
-                code, msg, evs = r
+            if len(r) == 3:
+                code, msg, evs = r  # type: ignore[misc]
                 return no(code, msg, evs, sig)
             events, token = r
         elif presented is not None:
