@@ -1,0 +1,17 @@
+# Course-framework registration of the AIRLOCK SEs (format of NLIP-security-extensions config.toml).
+[security_extensions.airlock_ingress]
+entrypoint = "airlock.se:AirlockIngressSE"
+options = { config_path = "services/edge-course/airlock.example.json" }
+
+[security_extensions.airlock_egress]
+entrypoint = "airlock.se:AirlockEgressSE"
+options = { config_path = "services/edge-course/airlock.example.json" }
+
+[entities.edge]
+host = "127.0.0.1"
+port = 8010
+endpoint = "http://127.0.0.1:8010/nlip"
+
+[entities.edge.security]
+ingress = ["airlock_ingress"]
+egress = ["airlock_egress"]
