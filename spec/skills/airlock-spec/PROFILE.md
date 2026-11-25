@@ -153,6 +153,15 @@ there is exactly one; else ⊥. A *claimed* attribution is one given by the memb
 ingested and carries a claimed attribution that is unresolved or not in `click.counterparties`, ingestion MUST
 fail with **`REQUIRE_REGISTRY_UPDATE`** (the task does not start).
 
+*Note (merge decision a, `docs-dev/merge-decisions.md`).* The check applies only to a purpose part that **claims**
+an attribution. A task whose purpose document is third-party content and not a counterparty's own document (S4
+`report_phish`: the purpose is the phishing e-mail, the click counterparty is `it-security`) MUST use a purpose schema
+variant that carries no `x-nlip-attributed` member; its attribution is then the single click counterparty (4.2). This
+is configuration only (Amendment X) and weakens nothing: `registry_match` still needs the value to be in that
+counterparty's registry entry, so content written by the phisher (the sender's address) stays a Cand handle and can
+never become Trust or a recipient. The stock `email@1` marks `sender` as attributed, so it is the wrong purpose
+schema for `report_phish`. (`tests/acceptance/test_merge_decisions.py` pins both behaviours.)
+
 4.4 **AuthId (P5).** The set of identity types is open: it is the set of AuthTypes that appear as keys of some
 registry entry (other than `display`). `Peer` is reserved for N11(e). Domain schemas declare types with
 `x-nlip-type`; this profile enumerates none.
@@ -192,6 +201,12 @@ iff attributed(h) ≠ ⊥ ∧ value(h) ∈ `Registry[attributed(h)][type(h)]` (P
 plus the address; a refusal → `TT_VIOLATION`. A passing mint turns h into `Trust` with the **same id, address
 and label** (minting adds no source) and `minted_by = π`, and logs a DOOR-1 event. The registry is read-only.
 
+*Literal mints (merge decision c).* At task start, for every registry value of each click counterparty
+(`Trust@click`) and of each template counterparty or requester (`Trust@template`), the gateway creates a `Trust`
+handle with `minted_by = literal`, no address, ref `/click/<party>/<T>/<i>` (or `/template/...`), and logs a DOOR-1
+event (`policy: literal`, row `op: mint`). The click is the act of delegation (Thm 1, ρ1), so a literal needs no
+second mint, but it is never silent: every literal use traces to a logged DOOR-1 event.
+
 6.3 **T-CALL: `call(s, args)`.** Argument values are `{"$handle": id}` or raw JSON values. Checks run in this order;
 the first failure is the decision:
 1. s ∉ τ.sinks → `SINK_NOT_IN_TEMPLATE`.
@@ -202,7 +217,9 @@ the first failure is the decision:
    schema's `minItems`/`maxItems` (else `TT_VIOLATION`); each item is typed independently. For each value x:
    - `{"$handle": id}` with no such handle → `UNKNOWN_HANDLE`;
    - a handle is accepted iff its type matches `T_p` and its kind is admitted by `τ.sinks[s].accept[p]`:
-     `Trust` admits handles made Trust by DOOR 1 (`minted_by` ∈ {`registry_match`, `confirm`}); `Cand` admits Cand
+     `Trust` admits handles made Trust by DOOR 1 (`minted_by` ∈ {`registry_match`, `confirm`, `literal`}; a `literal`
+     is a registry value of a click counterparty or template party, minted at task start and logged as a DOOR-1 event,
+     see 6.2); `Cand` admits Cand
      handles; a T-LIT value is never admitted by plain `Trust`, only by `Trust@click`/`Trust@template` below; `purpose` (**P4**) admits a Cand handle whose
      address has τ.purpose's `(msg_id, part, digest)`;
    - a raw value is accepted (as `Trust⟨T_p⟩@user`, T-LIT) only if `Trust@click` is listed and the value ∈
