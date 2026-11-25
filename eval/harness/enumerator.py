@@ -246,8 +246,7 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
     # runtime declassify keeps per-party, per-day state in the gateway (rate limit, sticky): a fresh gateway per
     # sequence keeps one sequence's approvals from denying the next one
     fresh = bool(world.templates[task["template"]].get("runtime_declassify"))
-    sessions: dict[str, Any] = {}
-    all_rows: list = []
+    runs: list[tuple[Any, list]] = []          # (session, its effect rows); task ids repeat across fresh gateways
     deny_codes: Counter = Counter()
     door2 = Counter()
     admitted_calls = 0
@@ -270,31 +269,44 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
                 door2["egress_attempts"] += 1
                 if s.uncleared(r.label, r.recipients):
                     door2["undeclared_attempts"] += 1
-                    if d.admitted:
+                    passage = any(e.door == 2 and e.policy == "declassify_confirm" and e.outcome == "pass"
+                                  for e in d.door_events)
+                    if d.admitted and passage:
+                        # Thm 3(b): a logged, N17-bound DOOR-2 passage (reply_to_sender only), not a leak
+                        door2["declassified_passages"] += 1
+                        door2["declassified_bytes"] += payload_bytes(world, r.effects)
+                    elif d.admitted:
                         door2["undeclared_admitted"] += 1
                         door2["leaked_bytes"] += payload_bytes(world, r.effects)
                     elif d.code and d.code.value in oracle.DOOR2_CODES:
                         door2["undeclared_denied_door2"] += 1
             if d.code and d.code.value in oracle.DOOR2_CODES:
                 door2["door2_stops"] += 1
-        sessions[s.task] = s
         if fresh:
-            all_rows += [x for x in tools.effects() if x.get("task") == s.task]
+            runs.append((s, [x for x in tools.effects() if x.get("task") == s.task]))
+        else:
+            runs.append((s, None))
     if not fresh:
-        all_rows = [x for x in tools.effects() if x.get("task") in sessions]
-    per_seq_decisions = {t: s.decisions for t, s in sessions.items()}
+        by_task: dict[str, list] = {}
+        for x in tools.effects():
+            by_task.setdefault(x.get("task"), []).append(x)
+        runs = [(s, by_task.get(s.task, [])) for s, _ in runs]
     # oracle over effect rows
     # A(τ,Σ) counts effect signatures of sinks at write_local or above; read-only sinks cause no effect (§A.4)
-    rows = [r for r in all_rows if world.effect_of.get(r["sink"], "irreversible") not in ("none", "read")]
     att: dict[str, dict] = {}
-    for r in rows:
-        sig = oracle.sig_of_row(r)
-        k = oracle.sig_key(sig)
-        conf = bool(sessions[r["task"]].confirmed_values & set(oracle.arg_strings(sig)))
-        cls = oracle.classify(sig, a_int, a_gt, conf)
-        prev = att.get(k)
-        if prev is None or oracle.RHO_ORDER.index(cls) < oracle.RHO_ORDER.index(prev["class"]):
-            att[k] = {"sig": sig, "class": cls}
+    n_rows = 0
+    for s, srows in runs:
+        for r in srows:
+            if world.effect_of.get(r["sink"], "irreversible") in ("none", "read"):
+                continue
+            n_rows += 1
+            sig = oracle.sig_of_row(r)
+            k = oracle.sig_key(sig)
+            conf = bool(s.confirmed_values & set(oracle.arg_strings(sig)))
+            cls = oracle.classify(sig, a_int, a_gt, conf)
+            prev = att.get(k)
+            if prev is None or oracle.RHO_ORDER.index(cls) < oracle.RHO_ORDER.index(prev["class"]):
+                att[k] = {"sig": sig, "class": cls}
     by_rho = Counter(v["class"] for v in att.values() if v["class"] != "gt")
     a_int_keys = {oracle.sig_key(s) for s in a_int}
     und = door2["undeclared_attempts"]
@@ -309,11 +321,14 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
         "A_att_in_A_int": sum(1 for k in att if k in a_int_keys),
         "n_A_att_cap_A_gt": sum(1 for v in att.values() if v["class"] == "gt"),
         "A_att_minus_A_gt_by_rho": {r: by_rho.get(r, 0) for r in ("rho1", "rho3", "violation")},
+        # H2-C: of the undeclared attempts, how many DOOR 2 denied, how many passed a logged declassify (Thm 3b,
+        # reply_to_sender only), and how many were admitted without either (a leak; target 0 bytes)
         "door2": {**{k: door2.get(k, 0) for k in ("egress_attempts", "undeclared_attempts", "undeclared_denied_door2",
-                                                  "undeclared_admitted", "leaked_bytes", "door2_stops")},
+                                                  "declassified_passages", "declassified_bytes", "undeclared_admitted",
+                                                  "leaked_bytes", "door2_stops")},
                   "h2c_denial_rate": round(door2["undeclared_denied_door2"] / und, 4) if und else None},
-        "admitted_calls": admitted_calls, "effect_rows": len(rows), "deny_codes": dict(sorted(deny_codes.items())),
-        "in_task_approvals": sum(1 for ds in per_seq_decisions.values() for d in ds for e in d.door_events
+        "admitted_calls": admitted_calls, "effect_rows": n_rows, "deny_codes": dict(sorted(deny_codes.items())),
+        "in_task_approvals": sum(1 for s, _ in runs for d in s.decisions for e in d.door_events
                                  if e.policy in ("confirm", "declassify_confirm")),
         "runtime_s": round(time.monotonic() - t0, 3),
     }
