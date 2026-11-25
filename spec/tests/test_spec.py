@@ -93,6 +93,15 @@ def test_heldout_seed_committed_but_set_not_generated():
     assert not list((SPEC / "vectors" / "heldout").rglob("*.json")) if (SPEC / "vectors" / "heldout").exists() else True
 
 
+def test_skill_bundle_fresh_and_clean(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["build_skill.py", "--check"])
+    assert _mod("build_skill").main() == 0
+    skill = SPEC / "skills" / "airlock-spec"
+    names = {p.name for p in skill.rglob("*")}
+    assert "SKILL.md" in names and "PROFILE.md" in names
+    assert not any(n.startswith("heldout") or n.endswith(".py") for n in names)
+
+
 @pytest.mark.parametrize("name", ["pay_invoice_registry", "translate", "summarize", "reply_to_sender",
                                   "ablation/pay_invoice_confirm_v3"])
 def test_templates_exist(name):

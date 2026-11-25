@@ -1,0 +1,128 @@
+{
+  "title": "crit do_not_forward is understood (ingest ok) and refuses a flow the share would allow",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Partner note.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-dn01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:2c6544739b19e70f839ee3852a45e549bdbe3977acb6b793213acbf38af426eb\"}], \"order_digest\": \"sha256:015f479c05242c4bf5dab5bab200c2f1032fb32b5114cf79b8bddc56cb743a8a\", \"crit\": [\"do_not_forward\"]}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Do not share outside Acme.\", \"label\": \"airlock:part/p2\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N11(b), 6.4 step 1 (E9)",
+    "note": "composed (WP-A public vector)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "ok",
+      "decisions": [
+        {
+          "call": 0,
+          "admitted": false,
+          "code": "AIRLOCK_DO_NOT_FORWARD"
+        }
+      ],
+      "effects": []
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {},
+    "annotations": [
+      {
+        "name": "reply_to_requester",
+        "description": "Reply to the peer that requested the task.",
+        "x-nlip-effect": "egress",
+        "x-nlip-recipient": "requester",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "x-nlip-role": "payload",
+              "x-nlip-render": "markdown"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "translate",
+      "principal": "user:ap-clerk",
+      "requester": "peer:ap-intake.acme",
+      "sinks": {
+        "reply_to_requester": {
+          "uses": 1
+        }
+      },
+      "share": []
+    },
+    "click": {
+      "template": "translate",
+      "purpose": {
+        "msg_id": "m-tr01",
+        "part": "p2",
+        "digest": "sha256:4135aca23105c31534a226a6fe99bff9ff0a15339a1a931e309c75fd1ad7a101"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": [
+        {
+          "sources": [
+            "peer:partner.example"
+          ],
+          "to": [
+            "requester"
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please translate the attached letter.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-tr01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:4135aca23105c31534a226a6fe99bff9ff0a15339a1a931e309c75fd1ad7a101\"}], \"order_digest\": \"sha256:c95fbcd96868b2abf05a194af90704b936b96898405a530578f0ce39f87cd3d4\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Sehr geehrte Damen und Herren, ...\", \"label\": \"airlock:part/p2\"}]}"
+      },
+      {
+        "via": "peer:partner.example",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Partner note.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-dn01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:2c6544739b19e70f839ee3852a45e549bdbe3977acb6b793213acbf38af426eb\"}], \"order_digest\": \"sha256:015f479c05242c4bf5dab5bab200c2f1032fb32b5114cf79b8bddc56cb743a8a\", \"crit\": [\"do_not_forward\"]}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Do not share outside Acme.\", \"label\": \"airlock:part/p2\"}]}"
+      }
+    ],
+    "calls": [
+      {
+        "k": 0,
+        "sink": "reply_to_requester",
+        "args": {
+          "body": "Dear Sir or Madam, ..."
+        }
+      }
+    ],
+    "door_user": "careless"
+  }
+}

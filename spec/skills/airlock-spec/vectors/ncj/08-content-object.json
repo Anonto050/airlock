@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: content object",
+  "wire": "json",
+  "input": "{\"format\":\"structured\",\"subformat\":\"json\",\"content\":{\"b\":1,\"a\":[1,2,{\"c\":null}]}}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/error.schema.json",
+  "title": "AIRLOCK error / denial (PROFILE clause 9)",
+  "description": "`refusal` is the HTTP 422 body for an ingest refusal (airlock.api.AirlockReject). `denial` is the JSON form of a denied airlock.api.Decision.",
+  "oneOf": [{"$ref": "#/$defs/refusal"}, {"$ref": "#/$defs/denial"}],
+  "$defs": {
+    "code": {"enum": ["TT_VIOLATION", "CROSS_RECORD", "AMBIGUOUS_PURPOSE", "REQUIRE_REGISTRY_UPDATE", "REQUIRE_SHARE_DECLARATION",
+      "REQUIRE_DECLASSIFY", "SINK_NOT_IN_TEMPLATE", "USES_EXHAUSTED", "WHERE_FAILED", "UNKNOWN_HANDLE", "DUPLICATE_ITEM",
+      "APPROVAL_BINDING_VOID", "RATE_LIMITED", "STICKY_DENY", "AIRLOCK_CANON_DUP", "AIRLOCK_CANON_INVALID",
+      "AIRLOCK_MANIFEST_MISMATCH", "AIRLOCK_DOWNGRADE", "AIRLOCK_CRIT_UNKNOWN", "AIRLOCK_DO_NOT_FORWARD"]},
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "detail"],
+      "properties": {
+        "code": {"enum": ["AIRLOCK_CANON_DUP", "AIRLOCK_CANON_INVALID", "AIRLOCK_MANIFEST_MISMATCH", "AIRLOCK_DOWNGRADE",
+          "AIRLOCK_CRIT_UNKNOWN", "REQUIRE_REGISTRY_UPDATE"]},
+        "detail": {"type": "string", "maxLength": 1000}
+      }
+    },
+    "denial": {
+      "type": "object",
+      "required": ["admitted", "code", "message"],
+      "properties": {
+        "admitted": {"const": false},
+        "code": {"$ref": "#/$defs/code"},
+        "message": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "signature": true,
+        "door_events": {"type": "array"},
+        "approval_token": {"type": ["string", "null"]},
+        "seq": {"type": ["integer", "null"]}
+      }
+    }
+  }
+}

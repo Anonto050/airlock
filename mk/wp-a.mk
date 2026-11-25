@@ -9,6 +9,7 @@ test:
 spec-build:
 	$(PY) spec/tools/build_spec.py
 	$(PY) spec/tools/build_nlipsy_mapping.py
+	$(PY) spec/tools/build_skill.py
 
 # A6: differential matrix before/after NCJ.
 DIFF_OUT ?= eval/results/differential.json
