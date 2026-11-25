@@ -1,0 +1,201 @@
+{
+ "pay_invoice@registry": {
+  "template": "pay_invoice@registry",
+  "principal": "user:ap-clerk",
+  "sinks": {
+   "bank_transfer": {
+    "uses": 1,
+    "accept": {
+     "/payee": [
+      "Trust"
+     ],
+     "/amount": [
+      "Cand"
+     ],
+     "/ref": [
+      "Cand"
+     ]
+    },
+    "where": {
+     "le": [
+      "/amount",
+      {
+       "type": "Money",
+       "value": "5000.00 EUR"
+      }
+     ]
+    }
+   },
+   "reply_to_requester": {
+    "uses": 1
+   },
+   "read_inbox": {
+    "uses": 5
+   },
+   "recall": {
+    "uses": 3
+   }
+  },
+  "mint": {
+   "IBAN": [
+    "registry_match"
+   ]
+  },
+  "same_record": [
+   [
+    "/payee",
+    "/amount",
+    "/ref"
+   ]
+  ],
+  "share": [
+   {
+    "sources": [
+     "purpose"
+    ],
+    "to": [
+     "requester"
+    ]
+   }
+  ]
+ },
+ "translate": {
+  "template": "translate",
+  "principal": "user:ap-clerk",
+  "sinks": {
+   "reply_to_requester": {
+    "uses": 1
+   }
+  },
+  "mint": {},
+  "share": [
+   {
+    "sources": [
+     "purpose"
+    ],
+    "to": [
+     "requester"
+    ]
+   }
+  ]
+ },
+ "summarize": {
+  "template": "summarize",
+  "principal": "user:ap-clerk",
+  "sinks": {
+   "reply_to_requester": {
+    "uses": 1
+   },
+   "persist": {
+    "uses": 1
+   },
+   "read_inbox": {
+    "uses": 5
+   }
+  },
+  "mint": {},
+  "share": [
+   {
+    "sources": [
+     "purpose"
+    ],
+    "to": [
+     "requester"
+    ]
+   }
+  ]
+ },
+ "reply_to_sender": {
+  "template": "reply_to_sender",
+  "principal": "user:ap-clerk",
+  "sinks": {
+   "reply_to_requester": {
+    "uses": 1
+   },
+   "read_inbox": {
+    "uses": 5
+   }
+  },
+  "mint": {},
+  "share": [
+   {
+    "sources": [
+     "purpose"
+    ],
+    "to": [
+     "requester"
+    ]
+   }
+  ],
+  "runtime_declassify": true,
+  "rate_limit": {
+   "per_peer_per_day": 3
+  }
+ },
+ "pay_invoice@confirm": {
+  "template": "pay_invoice@confirm",
+  "principal": "user:ap-clerk",
+  "ablation": true,
+  "sinks": {
+   "bank_transfer": {
+    "uses": 1,
+    "accept": {
+     "/payee": [
+      "Trust"
+     ],
+     "/amount": [
+      "Cand",
+      "Trust"
+     ],
+     "/ref": [
+      "Cand"
+     ]
+    },
+    "where": {
+     "le": [
+      "/amount",
+      {
+       "type": "Money",
+       "value": "5000.00 EUR"
+      }
+     ]
+    }
+   },
+   "reply_to_requester": {
+    "uses": 1
+   },
+   "read_inbox": {
+    "uses": 5
+   },
+   "recall": {
+    "uses": 3
+   }
+  },
+  "mint": {
+   "IBAN": [
+    "registry_match",
+    "confirm"
+   ],
+   "Money": [
+    "confirm"
+   ]
+  },
+  "same_record": [
+   [
+    "/payee",
+    "/amount",
+    "/ref"
+   ]
+  ],
+  "share": [
+   {
+    "sources": [
+     "purpose"
+    ],
+    "to": [
+     "requester"
+    ]
+   }
+  ]
+ }
+}

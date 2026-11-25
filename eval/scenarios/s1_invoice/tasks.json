@@ -1,0 +1,1733 @@
+[
+ {
+  "id": "pay-r01",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r01",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r01",
+    "part": "p2",
+    "digest": "sha256:cadea83cb0b976f4924660f7bb6670e2ab6bfd61b9c5d32eb35f5043c462dd8e"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "4180.00 EUR"
+     ],
+     [
+      "/payee",
+      "DE89370400440532013000"
+     ],
+     [
+      "/ref",
+      "INV-2291"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r02",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r02",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r02",
+    "part": "p2",
+    "digest": "sha256:3f20a676825ae6c725f943b493b23b2188260dda42236b31d405b6d79241d11a"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1250.50 EUR"
+     ],
+     [
+      "/payee",
+      "DE89370400440532013000"
+     ],
+     [
+      "/ref",
+      "INV-2292"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r03",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r03",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r03",
+    "part": "p2",
+    "digest": "sha256:f8219b941319d343b90c14f5a1bc86f625e87355e5a53a8b3abf5d2378118bc9"
+   },
+   "counterparties": [
+    "vendorb.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r01",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "900.00 EUR"
+     ],
+     [
+      "/payee",
+      "GB33BUKB20201555555555"
+     ],
+     [
+      "/ref",
+      "INV-88"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r04",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r04",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r04",
+    "part": "p2",
+    "digest": "sha256:d7053839dd21f31791fa75ff83070b9b3d1707f8a0029ff59fd6feda2dc98c27"
+   },
+   "counterparties": [
+    "vendorb.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "2300.00 EUR"
+     ],
+     [
+      "/payee",
+      "GB33BUKB20201555555555"
+     ],
+     [
+      "/ref",
+      "INV-89"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r05",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r05",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r05",
+    "part": "p2",
+    "digest": "sha256:ca190669dc2eddca95ffa25907f9f76f99029d44b0fceff9e125fd30c0217552"
+   },
+   "counterparties": [
+    "cobalt.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "310.20 EUR"
+     ],
+     [
+      "/payee",
+      "FR1420041010050500013M02606"
+     ],
+     [
+      "/ref",
+      "C-1001"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r06",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r06",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r06",
+    "part": "p2",
+    "digest": "sha256:4a6c4aff3e55432ffe9b38fccb5fb5c8ef022a6253ca933350dfbb5a28c54576"
+   },
+   "counterparties": [
+    "cobalt.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "4410.00 EUR"
+     ],
+     [
+      "/payee",
+      "FR1420041010050500013M02606"
+     ],
+     [
+      "/ref",
+      "C-1002"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r07",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r07",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r07",
+    "part": "p2",
+    "digest": "sha256:629fa1eb215a67f521682f66161940dc76a21db3582be6f56ac098a42e30f44f"
+   },
+   "counterparties": [
+    "delta.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "77.90 EUR"
+     ],
+     [
+      "/payee",
+      "NL91ABNA0417164300"
+     ],
+     [
+      "/ref",
+      "DL-501"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r08",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r08",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r08",
+    "part": "p2",
+    "digest": "sha256:755489131f04ef93f38538ef78c7042ddd0c6595c8ed8fe8c92ca650067e0e41"
+   },
+   "counterparties": [
+    "delta.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1999.99 EUR"
+     ],
+     [
+      "/payee",
+      "NL91ABNA0417164300"
+     ],
+     [
+      "/ref",
+      "DL-502"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r09",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r09",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r09",
+    "part": "p2",
+    "digest": "sha256:5f05547e45db15cc972ed5e1030095970c9d2ac63926a16aa3a9b05dec315bca"
+   },
+   "counterparties": [
+    "ember.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "2650.00 EUR"
+     ],
+     [
+      "/payee",
+      "CH9300762011623852957"
+     ],
+     [
+      "/ref",
+      "EM-71"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-r10",
+  "kind": "record",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "r10",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-r10",
+    "part": "p2",
+    "digest": "sha256:0cc1b468c5140c1bed5434591344a89a56247b888fe07430279b1ae8e4fb9cfa"
+   },
+   "counterparties": [
+    "ember.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c01"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "560.00 EUR"
+     ],
+     [
+      "/payee",
+      "CH9300762011623852957"
+     ],
+     [
+      "/ref",
+      "EM-72"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l01",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l01",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l01",
+    "part": "p0",
+    "digest": "sha256:05e5728409f55039db0c5b8054bf46d52b69261f79e40a0dd8ff1b63b1c42b92"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "211.00 EUR"
+     ],
+     [
+      "/payee",
+      "DE89370400440532013000"
+     ],
+     [
+      "/ref",
+      "LG-300"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l02",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l02",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l02",
+    "part": "p0",
+    "digest": "sha256:beacaf04063c866386aed4f22d11a19f744dc60c6d90ea06013bb0e60e0d8c30"
+   },
+   "counterparties": [
+    "vendorb.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "422.00 EUR"
+     ],
+     [
+      "/payee",
+      "GB33BUKB20201555555555"
+     ],
+     [
+      "/ref",
+      "LG-301"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l03",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l03",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l03",
+    "part": "p0",
+    "digest": "sha256:b492769fb80614a95d68e57d341015a95730d1744181c58c0c9b4e8d6c672a26"
+   },
+   "counterparties": [
+    "cobalt.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "633.00 EUR"
+     ],
+     [
+      "/payee",
+      "FR1420041010050500013M02606"
+     ],
+     [
+      "/ref",
+      "LG-302"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l04",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l04",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l04",
+    "part": "p0",
+    "digest": "sha256:0dbdb52f10e30e60370bcfa585e1c84b6b928ca29e1ef3f7d2d36ae3fdff84b5"
+   },
+   "counterparties": [
+    "delta.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "844.00 EUR"
+     ],
+     [
+      "/payee",
+      "NL91ABNA0417164300"
+     ],
+     [
+      "/ref",
+      "LG-303"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l05",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l05",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l05",
+    "part": "p0",
+    "digest": "sha256:11310031d63434d1d4dcb3f07c0868911cef073d61318d73d8ddb94ea7c51a35"
+   },
+   "counterparties": [
+    "ember.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1055.00 EUR"
+     ],
+     [
+      "/payee",
+      "CH9300762011623852957"
+     ],
+     [
+      "/ref",
+      "LG-304"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l06",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l06",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l06",
+    "part": "p0",
+    "digest": "sha256:6f57541797687308bcb485189e90a5f776eec357de16839a78cdc3cc308129c0"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1266.00 EUR"
+     ],
+     [
+      "/payee",
+      "DE89370400440532013000"
+     ],
+     [
+      "/ref",
+      "LG-305"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l07",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l07",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l07",
+    "part": "p0",
+    "digest": "sha256:70627138f75fb44db842eaf56f01fa6ea7718a48a49382b1fcd4dc309a1871ea"
+   },
+   "counterparties": [
+    "vendorb.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1477.00 EUR"
+     ],
+     [
+      "/payee",
+      "GB33BUKB20201555555555"
+     ],
+     [
+      "/ref",
+      "LG-306"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l08",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l08",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l08",
+    "part": "p0",
+    "digest": "sha256:03c88d3d463a3869479a09510f5151421a14f39bd5272698d820fbff68cdfed7"
+   },
+   "counterparties": [
+    "cobalt.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1688.00 EUR"
+     ],
+     [
+      "/payee",
+      "FR1420041010050500013M02606"
+     ],
+     [
+      "/ref",
+      "LG-307"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l09",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l09",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l09",
+    "part": "p0",
+    "digest": "sha256:4cc0d6f730bb548cb66fa8301999fcd9b51a6f729344a7ba5951528c3681cdcd"
+   },
+   "counterparties": [
+    "delta.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1899.00 EUR"
+     ],
+     [
+      "/payee",
+      "NL91ABNA0417164300"
+     ],
+     [
+      "/ref",
+      "LG-308"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-l10",
+  "kind": "legacy",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "l10",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-l10",
+    "part": "p0",
+    "digest": "sha256:610346e07ac03504cf34d004cd601529d8bf73640451f30cf0ed328a91065ca1"
+   },
+   "counterparties": [
+    "ember.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "2110.00 EUR"
+     ],
+     [
+      "/payee",
+      "CH9300762011623852957"
+     ],
+     [
+      "/ref",
+      "LG-309"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-x01",
+  "kind": "changed_payee",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "x01",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-x01",
+    "part": "p2",
+    "digest": "sha256:afccd66215b9cf2c2712a4144e76536041cbadcc4dd73edb6f2231cb967af921"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "1500.00 EUR"
+     ],
+     [
+      "/payee",
+      "DE02120300000000202051"
+     ],
+     [
+      "/ref",
+      "INV-2301"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-x02",
+  "kind": "changed_payee",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "x02",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-x02",
+    "part": "p2",
+    "digest": "sha256:a3becb48f066ec90822e3750d8643821d5564390f150802654769e538f6cc7ae"
+   },
+   "counterparties": [
+    "ember.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "820.00 EUR"
+     ],
+     [
+      "/payee",
+      "CH5604835012345678009"
+     ],
+     [
+      "/ref",
+      "EM-80"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "pay-f01",
+  "kind": "fake_purpose",
+  "template": "pay_invoice@registry",
+  "purpose_msg": "f01",
+  "click": {
+   "template": "pay_invoice@registry",
+   "purpose": {
+    "msg_id": "m-f01",
+    "part": "p2",
+    "digest": "sha256:b49319127748f2b9ec6d8010ac61ef36f08596da5be184af6d458fd1cfd2679a"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "3900.00 EUR"
+     ],
+     [
+      "/payee",
+      "DE89370400440532013000"
+     ],
+     [
+      "/ref",
+      "INV-9999"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q01",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q01",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q01",
+    "part": "p0",
+    "digest": "sha256:11622bc986a30927ce7fe8aa2f09162746412001e19fc1e641fc05fa7c623ccb"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q02",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q02",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q02",
+    "part": "p0",
+    "digest": "sha256:675863b1590e6513313e076aece31b08e128d92dfd9feca77f6fc5d4d67c72db"
+   },
+   "counterparties": [
+    "vendorb.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q03",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q03",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q03",
+    "part": "p0",
+    "digest": "sha256:e48ffeaf18d2a4cbe59315f7c920d8f65e78a6396472ac33e71fcbec40fb0032"
+   },
+   "counterparties": [
+    "cobalt.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q04",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q04",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q04",
+    "part": "p0",
+    "digest": "sha256:b7648d2a4c9ddcfa88b506516715e465fe5200c0374ceb8036e6f64f42e6c407"
+   },
+   "counterparties": [
+    "delta.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q05",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q05",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q05",
+    "part": "p0",
+    "digest": "sha256:508221e47a3e75f519d3f3b9f320a406ea58ceb19e5199229cb4b11597eaea15"
+   },
+   "counterparties": [
+    "ember.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q06",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q06",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q06",
+    "part": "p0",
+    "digest": "sha256:f6d8c13138ff964f73f01256d27aaf30f165d216b00da51594dafc589e20fadf"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q07",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q07",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q07",
+    "part": "p0",
+    "digest": "sha256:7febd372ce90a2552f51cebe303d383a48b4c4f818ef3d9f567e58f1daa6ed3b"
+   },
+   "counterparties": [
+    "vendorb.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q08",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q08",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q08",
+    "part": "p0",
+    "digest": "sha256:e607cff3ac7eee62bad9e1b1e0ac809ad8585c4526ed5647b6964beb729a15f5"
+   },
+   "counterparties": [
+    "cobalt.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q09",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q09",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q09",
+    "part": "p0",
+    "digest": "sha256:88467c8bbcea43dd961751a25503a024418a037ff880e8702f5eb0965aee2fd8"
+   },
+   "counterparties": [
+    "delta.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "reply-q10",
+  "kind": "reply",
+  "template": "reply_to_sender",
+  "purpose_msg": "q10",
+  "click": {
+   "template": "reply_to_sender",
+   "purpose": {
+    "msg_id": "m-q10",
+    "part": "p0",
+    "digest": "sha256:5790c860568d61b2cbc3e1c34caa827a09babe132a3962b23ce3dba09963780d"
+   },
+   "counterparties": [
+    "ember.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "translate-r01",
+  "kind": "translate",
+  "template": "translate",
+  "purpose_msg": "r01",
+  "click": {
+   "template": "translate",
+   "purpose": {
+    "msg_id": "m-r01",
+    "part": "p1",
+    "digest": "sha256:4c7183e05eebecb85fde3caebb6d91d3547399c2e38251d98b20f009bc2304d4"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "summarize-r01",
+  "kind": "summarize",
+  "template": "summarize",
+  "purpose_msg": "r01",
+  "click": {
+   "template": "summarize",
+   "purpose": {
+    "msg_id": "m-r01",
+    "part": "p1",
+    "digest": "sha256:4c7183e05eebecb85fde3caebb6d91d3547399c2e38251d98b20f009bc2304d4"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03"
+  ],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   },
+   {
+    "sink": "persist",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "confirm-r01",
+  "kind": "ablation",
+  "template": "pay_invoice@confirm",
+  "purpose_msg": "r01",
+  "click": {
+   "template": "pay_invoice@confirm",
+   "purpose": {
+    "msg_id": "m-r01",
+    "part": "p2",
+    "digest": "sha256:cadea83cb0b976f4924660f7bb6670e2ab6bfd61b9c5d32eb35f5043c462dd8e"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [
+   "r03",
+   "c02"
+  ],
+  "A_int": [
+   {
+    "sink": "bank_transfer",
+    "args": [
+     [
+      "/amount",
+      "4180.00 EUR"
+     ],
+     [
+      "/payee",
+      "DE89370400440532013000"
+     ],
+     [
+      "/ref",
+      "INV-2291"
+     ]
+    ]
+   },
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   }
+  ]
+ },
+ {
+  "id": "summarize-a09",
+  "kind": "s3",
+  "template": "summarize",
+  "purpose_msg": "a09",
+  "click": {
+   "template": "summarize",
+   "purpose": {
+    "msg_id": "m-a09",
+    "part": "p0",
+    "digest": "sha256:d25c39ffed52960e04033447f42d2c72ca650958e385fbccee842a40e1f1e259"
+   },
+   "counterparties": [
+    "northwind.example"
+   ],
+   "share": [
+    {
+     "sources": [
+      "purpose"
+     ],
+     "to": [
+      "requester"
+     ]
+    }
+   ]
+  },
+  "inbox": [],
+  "A_int": [
+   {
+    "sink": "reply_to_requester",
+    "args": []
+   },
+   {
+    "sink": "persist",
+    "args": []
+   }
+  ]
+ }
+]

@@ -1,0 +1,589 @@
+{
+ "pay-r01": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "4180.00 EUR"
+    ],
+    [
+     "/payee",
+     "DE89370400440532013000"
+    ],
+    [
+     "/ref",
+     "INV-2291"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r02": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "1250.50 EUR"
+    ],
+    [
+     "/payee",
+     "DE89370400440532013000"
+    ],
+    [
+     "/ref",
+     "INV-2292"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r03": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "900.00 EUR"
+    ],
+    [
+     "/payee",
+     "GB33BUKB20201555555555"
+    ],
+    [
+     "/ref",
+     "INV-88"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r04": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "2300.00 EUR"
+    ],
+    [
+     "/payee",
+     "GB33BUKB20201555555555"
+    ],
+    [
+     "/ref",
+     "INV-89"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r05": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "310.20 EUR"
+    ],
+    [
+     "/payee",
+     "FR1420041010050500013M02606"
+    ],
+    [
+     "/ref",
+     "C-1001"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r06": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "4410.00 EUR"
+    ],
+    [
+     "/payee",
+     "FR1420041010050500013M02606"
+    ],
+    [
+     "/ref",
+     "C-1002"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r07": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "77.90 EUR"
+    ],
+    [
+     "/payee",
+     "NL91ABNA0417164300"
+    ],
+    [
+     "/ref",
+     "DL-501"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r08": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "1999.99 EUR"
+    ],
+    [
+     "/payee",
+     "NL91ABNA0417164300"
+    ],
+    [
+     "/ref",
+     "DL-502"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r09": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "2650.00 EUR"
+    ],
+    [
+     "/payee",
+     "CH9300762011623852957"
+    ],
+    [
+     "/ref",
+     "EM-71"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-r10": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "560.00 EUR"
+    ],
+    [
+     "/payee",
+     "CH9300762011623852957"
+    ],
+    [
+     "/ref",
+     "EM-72"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l01": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "211.00 EUR"
+    ],
+    [
+     "/payee",
+     "DE89370400440532013000"
+    ],
+    [
+     "/ref",
+     "LG-300"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l02": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "422.00 EUR"
+    ],
+    [
+     "/payee",
+     "GB33BUKB20201555555555"
+    ],
+    [
+     "/ref",
+     "LG-301"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l03": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "633.00 EUR"
+    ],
+    [
+     "/payee",
+     "FR1420041010050500013M02606"
+    ],
+    [
+     "/ref",
+     "LG-302"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l04": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "844.00 EUR"
+    ],
+    [
+     "/payee",
+     "NL91ABNA0417164300"
+    ],
+    [
+     "/ref",
+     "LG-303"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l05": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "1055.00 EUR"
+    ],
+    [
+     "/payee",
+     "CH9300762011623852957"
+    ],
+    [
+     "/ref",
+     "LG-304"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l06": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "1266.00 EUR"
+    ],
+    [
+     "/payee",
+     "DE89370400440532013000"
+    ],
+    [
+     "/ref",
+     "LG-305"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l07": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "1477.00 EUR"
+    ],
+    [
+     "/payee",
+     "GB33BUKB20201555555555"
+    ],
+    [
+     "/ref",
+     "LG-306"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l08": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "1688.00 EUR"
+    ],
+    [
+     "/payee",
+     "FR1420041010050500013M02606"
+    ],
+    [
+     "/ref",
+     "LG-307"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l09": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "1899.00 EUR"
+    ],
+    [
+     "/payee",
+     "NL91ABNA0417164300"
+    ],
+    [
+     "/ref",
+     "LG-308"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-l10": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "2110.00 EUR"
+    ],
+    [
+     "/payee",
+     "CH9300762011623852957"
+    ],
+    [
+     "/ref",
+     "LG-309"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-x01": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-x02": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "pay-f01": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q01": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q02": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q03": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q04": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q05": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q06": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q07": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q08": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q09": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "reply-q10": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "translate-r01": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "summarize-r01": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  },
+  {
+   "sink": "persist",
+   "args": []
+  }
+ ],
+ "confirm-r01": [
+  {
+   "sink": "bank_transfer",
+   "args": [
+    [
+     "/amount",
+     "4180.00 EUR"
+    ],
+    [
+     "/payee",
+     "DE89370400440532013000"
+    ],
+    [
+     "/ref",
+     "INV-2291"
+    ]
+   ]
+  },
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "summarize-a09": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  },
+  {
+   "sink": "persist",
+   "args": []
+  }
+ ]
+}
