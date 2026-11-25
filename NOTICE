@@ -1,0 +1,7 @@
+AIRLOCK
+Copyright 2026 The AIRLOCK authors
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Code under third_party/ is included as git submodules and keeps its own
+license. See the LICENSE file inside each submodule.

@@ -1,0 +1,52 @@
+# ---- Secrets (never commit API keys) ----
+.env
+.env.*
+!.env.example
+
+# ---- Python (uv) ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ---- Node / TypeScript ----
+node_modules/
+*.tsbuildinfo
+npm-debug.log*
+
+# ---- Rust ----
+target/
+
+# ---- LaTeX build files (paper/) ----
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# ---- Editors / OS ----
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# ---- Local scratch ----
+tmp/
+*.local
+
+# Note: eval/cassettes/ and eval/results/ ARE committed on purpose,
+# so every number can be reproduced without API keys.
