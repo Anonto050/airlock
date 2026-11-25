@@ -229,7 +229,8 @@ class Proxy:
         if self.cfg.backend == "anthropic":
             return ProxyResult(501, {"Content-Type": "application/json"},
                                json.dumps({"error": {"message": "anthropic backend is a disabled stub"}}).encode())
-        if self.cfg.backend == "replay-source":
+        if self.cfg.backend == "replay-source" and self.upstream is urllib_upstream:
+            # "replay-source" labels synthetic cassettes recorded from an injected in-process upstream
             raise RuntimeError("replay-source is a cassette label, not a live backend; inject an upstream")
         cached = self.store.get(key) if self.cfg.mode == "record" else None
         if cached is not None:   # re-recording is idempotent: never call twice for one key

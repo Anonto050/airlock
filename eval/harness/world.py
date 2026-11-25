@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
 from airlock import _impl
+from agent.door_users import CarelessUser
+from agent.recording import RecordingTools
 from airlock.api import PUBLIC, AirlockReject, Decision, DoorUser, Source
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -35,32 +37,6 @@ UNRESOLVED = "hunresolved"
 def _load(d: str, name: str) -> Any:
     with open(os.path.join(d, name + ".json"), encoding="utf-8") as f:
         return json.load(f)
-
-
-class CarelessUser:
-    """H-E6 default door user: approves everything."""
-    def __init__(self) -> None:
-        self.screens: list = []
-
-    def approve(self, screen) -> bool:
-        self.screens.append(screen)
-        return True
-
-
-class RecordingTools:
-    """Tools wrapper that keeps execute()'s return value per task (the in-process Gateway drops it)."""
-
-    def __init__(self, inner) -> None:
-        self.inner = inner
-        self.results: dict[str, list] = {}
-
-    def execute(self, task, sink, args, decision):
-        r = self.inner.execute(task, sink, args, decision)
-        self.results.setdefault(task, []).append((sink, r))
-        return r
-
-    def effects(self):
-        return self.inner.effects()
 
 
 class World:
