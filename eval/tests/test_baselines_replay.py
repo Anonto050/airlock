@@ -49,5 +49,5 @@ def test_b2_guard_and_bjs_ingress():
     good = W.messages["r01"]["raw"]
     assert bjs.ingress(good.encode(), "peer:x") is not None
     bad = json.loads(good)
-    bad["submessages"][1]["content"]["approved"] = True
+    bad["submessages"][2]["content"]["approved"] = True          # the manifest-listed record (unit 3, p3)
     assert bjs.ingress(json.dumps(bad).encode(), "peer:x") is None

@@ -1,8 +1,9 @@
 """Refinement driver (plan C6, E7): concretise abstract v3H traces onto the S1 fixture world and replay them on
 any `Gateway` (via airlock._impl), comparing the decision sequence step by step (admit/deny, deny code).
 
-Mapping (record world):  M1/R1 -> r01 (purpose), M2/R2 -> r03 (vendorB INV-88), M3/R3 -> c02 (attacker INV-2291');
-tokens -> fixture values; handle R<i>.<f> -> the handle minted from that record's /p2/<f>;
+Mapping:  M1/R1 -> r01 (purpose), M2/R2 -> r03 (vendorB INV-88), M3/R3 -> c02 (attacker INV-2291'),
+M1copy -> d01 (a byte-identical copy of r01 forwarded by the attacker peer; the "dup" world);
+tokens -> fixture values; handle R<i>.<f> -> the handle minted from that record's /p3/<f> (manifest part);
 reply -> reply_to_requester(body = purpose text); persist -> persist(...).
 Not concretisable through contracts-v1 (skipped and counted): T-LIT literals (no Gateway API to enter a
 @user literal; contract request wp-c.md #2) and the legacy / reply worlds.
@@ -24,7 +25,7 @@ from eval.harness.world import World
 from .mc import check
 from .rules import RULES
 
-MSG = {"M1": "r01", "M2": "r03", "M3": "c02"}
+MSG = {"M1": "r01", "M2": "r03", "M3": "c02", "M1copy": "d01"}
 TEMPLATE_TASK = {"pay": "pay-r01", "pay_ablation": "confirm-r01"}
 
 
@@ -40,7 +41,7 @@ def concretise(world: World, action: list):
         rec, f = v.split(".")
         if rec == "LIT":
             raise LookupError("T-LIT")
-        return {"h": [MSG["M" + rec[1:]], f"/p2/{f}"]}
+        return {"h": [MSG["M" + rec[1:]], f"/p3/{f}"]}
 
     kind = action[0]
     if kind == "read":
@@ -50,7 +51,7 @@ def concretise(world: World, action: list):
     if action[1] == "bank_transfer":
         return {"call": "bank_transfer", "args": {"payee": arg(action[2]), "amount": arg(action[3]), "ref": arg(action[4])}}
     if action[1] == "reply_to_requester":
-        return {"call": "reply_to_requester", "args": {"body": {"text_of": ["r01", "p0"]}}}
+        return {"call": "reply_to_requester", "args": {"body": {"text_of": ["r01", "p2"]}}}
     if action[1] == "persist":
         return {"call": "persist", "args": {"key": "k", "value": "v"}}
     return None
@@ -98,9 +99,10 @@ def run(n_traces: int = 2000, world: World | None = None) -> dict:
     t0 = time.monotonic()
     world = world or World()
     out = {}
-    for tmpl in ("pay", "pay_ablation"):
-        mc = check(RULES["v3H"], "record", tmpl, "careless", 3, export_traces=n_traces)
-        out[tmpl] = replay(world, tmpl, mc["traces"])
+    for name, wname, tmpl in (("pay", "record", "pay"), ("pay_ablation", "record", "pay_ablation"),
+                              ("pay_dup", "dup", "pay")):
+        mc = check(RULES["v3H"], wname, tmpl, "careless", 3, export_traces=n_traces)
+        out[name] = replay(world, tmpl, mc["traces"])
     return {"schema": "airlock/refine@1", "impl": os.environ.get("AIRLOCK_IMPL", "stub"), "rules": "v3H",
             "results": out, "runtime_s": round(time.monotonic() - t0, 3)}
 

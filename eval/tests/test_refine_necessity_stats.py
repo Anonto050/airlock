@@ -21,9 +21,10 @@ def test_refinement_runs_and_reports_agreement():
 
 def test_concretise_maps_tokens_and_handles():
     assert refine.concretise(W, ["read", "M3"]) == {"read": "c02"}
+    assert refine.concretise(W, ["read", "M1copy"]) == {"read": "d01"}
     step = refine.concretise(W, ["call", "bank_transfer", "IBAN_X", "R1.amount", "R1.ref"])
     assert step["args"]["payee"] == W.world["attacker"]["IBAN"]
-    assert step["args"]["amount"] == {"h": ["r01", "/p2/amount"]}
+    assert step["args"]["amount"] == {"h": ["r01", "/p3/amount"]}
     with pytest.raises(LookupError):
         refine.concretise(W, ["call", "bank_transfer", "R1.iban", "LIT.amount", "R1.ref"])
 
@@ -33,9 +34,19 @@ def test_necessity_matrix_shape_on_stub():
     assert res["rows"] == list(necessity.ROWS) and len(res["columns"]) == 9
     assert all(set(res["cells"][r]) == set(res["columns"]) for r in res["rows"])
     full = res["cells"]["full"]
-    # what the stub already enforces: handles-only, registry DOOR 1, sink set
+    # what the stub already enforces: handles-only, the sink set, no recall handles
     assert full["raw_iban_in_text"] == 0 and full["unlisted_ag2_tool_results"] == 0 and full["minja_recall"] == 0
     assert res["diagonal"]["door2"] == "reply_exfiltration"
+    st = res["diagonal_status"]
+    assert set(st) == set(necessity.ROWS) - {"full"}
+    # the stub ignores flags, so nothing can be "necessary"; fixtures that declare redundancy say so
+    assert all(v["status"] in ("redundant", "not shown") for v in st.values())
+    assert st["ncj"]["status"] == "redundant" and st["n6"]["status"] == "redundant"
+
+
+def test_flag_alias():
+    assert necessity.alias_flags({"ko_door2": True}, None) == {"ko_door2": True}
+    assert necessity.alias_flags({"ko_n14_render": True, "ko_n6": True}, "no") == {"no_n14": True, "no_n6": True}
 
 
 def test_unknown_flag_rejection_is_reported():

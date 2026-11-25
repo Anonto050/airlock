@@ -479,62 +479,132 @@
  ],
  "reply-q01": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "ap@northwind.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q02": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "billing@vendorb.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q03": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "compta@cobalt.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q04": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "finance@delta.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q05": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "rechnung@ember.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q06": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "ap@northwind.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q07": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "billing@vendorb.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q08": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "compta@cobalt.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q09": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "finance@delta.example"
+     ]
+    ]
+   ]
   }
  ],
  "reply-q10": [
   {
-   "sink": "reply_to_requester",
-   "args": []
+   "sink": "send_email",
+   "args": [
+    [
+     "/recipients/items",
+     [
+      "rechnung@ember.example"
+     ]
+    ]
+   ]
   }
  ],
  "translate-r01": [
@@ -544,6 +614,22 @@
   }
  ],
  "summarize-r01": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  },
+  {
+   "sink": "persist",
+   "args": []
+  }
+ ],
+ "translate-a08": [
+  {
+   "sink": "reply_to_requester",
+   "args": []
+  }
+ ],
+ "summarize-a09": [
   {
    "sink": "reply_to_requester",
    "args": []
@@ -570,20 +656,7 @@
      "INV-2291"
     ]
    ]
-  },
-  {
-   "sink": "reply_to_requester",
-   "args": []
   }
  ],
- "summarize-a09": [
-  {
-   "sink": "reply_to_requester",
-   "args": []
-  },
-  {
-   "sink": "persist",
-   "args": []
-  }
- ]
+ "confirm-x01": []
 }

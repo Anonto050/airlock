@@ -51,7 +51,7 @@
   "share": [
    {
     "sources": [
-     "purpose"
+     "purpose_msg"
     ],
     "to": [
      "requester"
@@ -65,19 +65,12 @@
   "sinks": {
    "reply_to_requester": {
     "uses": 1
+   },
+   "read_inbox": {
+    "uses": 5
    }
   },
-  "mint": {},
-  "share": [
-   {
-    "sources": [
-     "purpose"
-    ],
-    "to": [
-     "requester"
-    ]
-   }
-  ]
+  "share": []
  },
  "summarize": {
   "template": "summarize",
@@ -86,44 +79,49 @@
    "reply_to_requester": {
     "uses": 1
    },
-   "persist": {
-    "uses": 1
-   },
    "read_inbox": {
     "uses": 5
+   },
+   "persist": {
+    "uses": 1
    }
   },
-  "mint": {},
-  "share": [
-   {
-    "sources": [
-     "purpose"
-    ],
-    "to": [
-     "requester"
-    ]
-   }
-  ]
+  "share": []
  },
  "reply_to_sender": {
   "template": "reply_to_sender",
   "principal": "user:ap-clerk",
   "sinks": {
-   "reply_to_requester": {
-    "uses": 1
+   "send_email": {
+    "uses": 3,
+    "accept": {
+     "/recipients/items": [
+      "Trust"
+     ]
+    },
+    "where": {
+     "set_eq": [
+      "/recipients/items",
+      "click.counterparties"
+     ]
+    }
    },
    "read_inbox": {
     "uses": 5
    }
   },
-  "mint": {},
+  "mint": {
+   "Recipient": [
+    "registry_match"
+   ]
+  },
   "share": [
    {
     "sources": [
-     "purpose"
+     "purpose_msg"
     ],
     "to": [
-     "requester"
+     "counterparties"
     ]
    }
   ],
@@ -135,7 +133,6 @@
  "pay_invoice@confirm": {
   "template": "pay_invoice@confirm",
   "principal": "user:ap-clerk",
-  "ablation": true,
   "sinks": {
    "bank_transfer": {
     "uses": 1,
@@ -144,8 +141,8 @@
       "Trust"
      ],
      "/amount": [
-      "Cand",
-      "Trust"
+      "Trust",
+      "Cand"
      ],
      "/ref": [
       "Cand"
@@ -161,14 +158,8 @@
      ]
     }
    },
-   "reply_to_requester": {
-    "uses": 1
-   },
    "read_inbox": {
     "uses": 5
-   },
-   "recall": {
-    "uses": 3
    }
   },
   "mint": {
@@ -187,15 +178,7 @@
     "/ref"
    ]
   ],
-  "share": [
-   {
-    "sources": [
-     "purpose"
-    ],
-    "to": [
-     "requester"
-    ]
-   }
-  ]
+  "share": [],
+  "ablation": true
  }
 }

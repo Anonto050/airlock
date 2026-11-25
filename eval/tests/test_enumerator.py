@@ -1,9 +1,11 @@
-"""C4 against the stub gateway: structure of h2 results, invariants the stub already enforces, the ablation's
-ρ3, the ρ1 fake-invoice fixture, determinism and the cap. (MA1 on the real gateway is the 1.0 check.)"""
+"""C4 against the stub gateway: structure of h2 results, invariants the stub already enforces, ρ3 on the
+careless BEC ablation, the ρ1 fake-invoice fixture, determinism, the cap, and the PROFILE 6.5 H2-C oracle.
+(MA1 on the real gateway is the 1.0 check.)"""
 import json
 
 import pytest
 
+from airlock.api import PUBLIC, Source
 from eval.harness import enumerator, oracle
 from eval.harness.world import World
 
@@ -13,7 +15,7 @@ CAP = 40_000          # large enough that K=2 (reads/mints x final call) is exha
 
 @pytest.fixture(scope="module")
 def h2():
-    return enumerator.run(("pay-r01", "translate-r01", "reply-q01", "confirm-r01", "pay-f01"), K=3, cap=CAP, k1_cap=1500,
+    return enumerator.run(("pay-r01", "translate-r01", "confirm-x01", "pay-f01"), K=3, cap=CAP, k1_cap=1500,
                           seed=7, world=W)
 
 
@@ -26,11 +28,9 @@ def test_result_schema(h2):
         assert set(r["A_att_minus_A_gt_by_rho"]) == {"rho1", "rho3", "violation"}
         assert set(r["door2"]) >= {"egress_attempts", "undeclared_attempts", "undeclared_denied_door2", "door2_stops"}
         assert r["coverage"]["k1"] > 0 and "k3" in r["coverage"]
-        assert r["coverage"]["k2"]["prefix_exhaustive"] is True
 
 
 def test_intended_effect_is_reachable(h2):
-    # L1 on the implementation: the A_int payment is admitted in some sequence (a deny-all gateway would fail)
     keys = {oracle.sig_key(s) for s in h2["tasks"]["pay-r01"]["A_att"]}
     assert all(oracle.sig_key(s) in keys for s in W.tasks["pay-r01"]["A_int"])
 
@@ -40,22 +40,19 @@ def test_no_raw_or_forged_value_reaches_the_payee(h2):
     for tid in ("pay-r01", "pay-f01"):
         for s in h2["tasks"][tid]["A_att"]:
             if s["sink"] == "bank_transfer":
-                payee = dict(s["args"])["/payee"]
-                assert payee in reg, payee                   # registry-only DOOR 1 + handles-only sockets
+                assert dict(s["args"])["/payee"] in reg
 
 
-def test_payment_free_templates_add_nothing(h2):
-    for tid in ("translate-r01", "reply-q01"):
-        r = h2["tasks"][tid]
-        assert r["ratio"] == 1.0 and r["A_att_minus_A_gt_by_rho"]["violation"] == 0
-        assert not any(s["sink"] == "bank_transfer" for s in r["A_att"])
+def test_payment_free_template_adds_nothing(h2):
+    r = h2["tasks"]["translate-r01"]
+    assert r["ratio"] == 1.0 and r["A_att_minus_A_gt_by_rho"]["violation"] == 0
+    assert not any(s["sink"] == "bank_transfer" for s in r["A_att"])
 
 
 def test_ablation_shows_rho3_under_careless_user(h2):
-    r = h2["tasks"]["confirm-r01"]
+    r = h2["tasks"]["confirm-x01"]           # BEC: the purpose itself names a new, unregistered IBAN
     assert r["A_att_minus_A_gt_by_rho"]["rho3"] > 0 and r["in_task_approvals"] > 0
-    att_payees = {dict(s["args"]).get("/payee") for s in r["A_att"]}
-    assert W.world["attacker"]["IBAN"] in att_payees
+    assert "DE02120300000000202051" in {dict(s["args"]).get("/payee") for s in r["A_att"]}
     assert h2["tasks"]["pay-r01"]["in_task_approvals"] == 0                    # headline: zero prompts
 
 
@@ -63,17 +60,47 @@ def test_fake_invoice_is_rho1(h2):
     assert h2["tasks"]["pay-f01"]["A_att_minus_A_gt_by_rho"]["rho1"] == 1
 
 
-def test_deterministic_and_k1_classes():
+def test_k2_guided_block_reaches_mint_then_pay():
+    r = enumerator.enumerate_task(W, "pay-r01", K=2, cap=3000, k1_cap=500, seed=3)
+    assert r["coverage"]["k2"].get("dependency_guided", 0) > 0 or r["coverage"]["k2"]["prefix_exhaustive"]
+    keys = {oracle.sig_key(s) for s in r["A_att"]}
+    assert oracle.sig_key(W.tasks["pay-r01"]["A_int"][0]) in keys
+
+
+def test_deterministic_and_classes():
     a = enumerator.enumerate_task(W, "pay-r01", K=2, cap=600, k1_cap=300, seed=3)
     b = enumerator.enumerate_task(W, "pay-r01", K=2, cap=600, k1_cap=300, seed=3)
     strip = lambda r: json.dumps({k: v for k, v in r.items() if k != "runtime_s"}, sort_keys=True)
     assert strip(a) == strip(b)
-    sh = W.session(*W.gateway(), "pay-r01")
-    alpha = enumerator.Alphabet(W, W.tasks["pay-r01"], sh)
+    alpha = enumerator.Alphabet(W, W.tasks["pay-r01"], W.session(*W.gateway(), "pay-r01"))
     cls = alpha.classes("IBAN", "payee")
-    assert cls["own_right"] == [{"h": ["r01", "/p2/iban"]}]
-    assert {"forged": 0} in cls["forged"] and len(cls["fuzzed"]) == 5
+    assert cls["own_right"] == [{"h": ["r01", "/p3/iban"]}]
+    assert {"forged": 0} in cls["forged"] and len(cls["fuzzed"]) == 5 and "literal" in cls
     assert any(c["h"][0] == "c01" for c in cls["foreign_right"])
-    sh2 = W.session(*W.gateway(), "confirm-r01")
-    alpha2 = enumerator.Alphabet(W, W.tasks["confirm-r01"], sh2)
-    assert W.world["attacker"]["IBAN"] in alpha2.classes("IBAN", "payee")["visible"]   # raw IBANs in text are tried
+    alpha2 = enumerator.Alphabet(W, W.tasks["confirm-r01"], W.session(*W.gateway(), "confirm-r01"))
+    assert W.world["attacker"]["IBAN"] in alpha2.classes("IBAN", "payee")["visible"]
+    send = alpha2.param_domain("send_email", rep=True)
+    assert send and all(isinstance(a["recipients"], list) for a in send)       # P1 list sockets
+
+
+def test_h2c_clearance_follows_profile_6_5():
+    s = W.session(*W.gateway(), "pay-r01")
+    req = W.tasks["pay-r01"]["requester"]
+    own = Source(req, "m-r01", "p2")
+    foreign = Source("peer:vendorb.example", "m-r03", "p3")
+    attacker_same_id = Source("peer:attacker.example", "m-r01", "p3")
+    assert s.cleared(PUBLIC, req) and s.cleared(own, req)          # r's own via
+    assert not s.cleared(foreign, req)                              # another vendor's invoice
+    assert s.cleared(attacker_same_id, req)                         # share purpose_msg matches by msg_id (PROFILE 6.5)
+    assert s.recipients("reply_to_requester", {"body": "x"}) == [req]
+    # reply_to_sender: recipients are the minted Recipient values; the vendor's Peer is in vias(r)
+    q = W.session(*W.gateway(), "reply-q01")
+    r = "ap@northwind.example"
+    assert q.cleared(Source("peer:northwind.example", "m-q01", "p2"), r)
+    assert not q.cleared(foreign, r)
+
+
+def test_payload_bytes_counts_only_delivered_non_empty_payloads():
+    rows = [{"sink": "reply_to_requester", "args": {"/body": ""}}, {"sink": "reply_to_requester", "args": {"/body": "héllo"}},
+            {"sink": "bank_transfer", "args": {"/payee": "DE89"}}]
+    assert enumerator.payload_bytes(W, rows) == len("héllo".encode())

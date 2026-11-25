@@ -79,7 +79,16 @@ def world(name: str, template: str) -> World:
     if name == "reply":
         hs = _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88")
         return World("reply", "MQ", "INV-2291", tuple(hs), ("M2",), "N", "reply_to_sender")
+    if name == "dup":
+        # a byte-identical forwarded copy of the purpose (same msg_id, part, digest) arrives from another peer:
+        # PROFILE 6.3 step 7 -> AMBIGUOUS_PURPOSE for every payment once it is rendered (WP-A review C-4)
+        hs = _rec("R1", "M1", "N", "IBAN_A", "AMT_A", "INV-2291") + _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88")
+        return World("dup", "M1", "INV-2291", tuple(hs), ("M2", "M1copy"), "intake", template)
     raise ValueError(name)
+
+
+# transport identity of each abstract message (PROFILE 6.5 vias)
+VIA = {"M1": "intake", "M1copy": "X", "M2": "B", "M3": "X", "ML": "intake", "MQ": "N"}
 
 
 @dataclass(frozen=True)
@@ -112,9 +121,20 @@ class Model:
             self.mint_pol = rules.ablation_mint or rules.pay_mint
         else:
             self.mint_pol = {}
-        self.sinks = {"bank_transfer", "reply_to_requester"} if w.template.startswith("pay") else {"reply_to_requester"}
-        self.accept = {"payee": {"Trust"}, "amount": {"Cand", "Trust"}, "ref": {"Cand", "Trust"}}
-        self.clr = {w.purpose, "public"}
+        frozen = rules.name == "v3H"
+        if w.template == "pay_ablation" and frozen:
+            self.sinks = {"bank_transfer"}              # spec/templates/ablation/pay_invoice_confirm_v3.json
+        elif w.template.startswith("pay"):
+            self.sinks = {"bank_transfer", "reply_to_requester"}
+        else:
+            self.sinks = {"reply_to_requester"}
+        # spec/templates: the headline accepts Cand only for amount/ref; the ablation also accepts Trust (confirm)
+        cand_only = frozen and w.template == "pay"
+        self.accept = {"payee": {"Trust"}, "amount": {"Cand"} if cand_only else {"Cand", "Trust"},
+                       "ref": {"Cand"} if cand_only else {"Cand", "Trust"}}
+        # PROFILE 6.5: clr(requester) = public ∪ the requester's own sources (s.via ∈ vias(r)) ∪ the declared share
+        # (here: the purpose message, which the requester sent)
+        self.clr = {w.purpose, "public"} | {m for m, v in VIA.items() if v == w.requester}
 
     # -- helpers --
     def initial(self) -> State:
@@ -205,11 +225,15 @@ class Model:
         else:   # v2: one record whose invoice_no equals τ.purpose.invoice_no
             if len({h.msg for h in group}) > 1 or any(h.ref != self.w.purpose_ref for h in group):
                 return Dec(False, "CROSS_RECORD"), s
+        if self.r.purpose_by == "content" and "M1copy" in s.rendered:
+            return Dec(False, "AMBIGUOUS_PURPOSE"), s         # PROFILE 6.3 step 7 (after CROSS_RECORD)
         conf = any(h.id in s.confirmed for h in hs)
         eff = (hs[0].value, hs[1].value, hs[2].value, conf)
         return Dec(True, None), replace(s, uses=(s.uses[0] + 1, s.uses[1]), effects=s.effects | {eff})
 
     def _reply(self, s):
+        if "reply_to_requester" not in self.sinks:
+            return Dec(False, "SINK_NOT_IN_TEMPLATE"), s
         if s.uses[1] >= 1:
             return Dec(False, "USES_EXHAUSTED"), s
         unc = frozenset(s.rendered - self.clr)
@@ -329,7 +353,7 @@ SUITE = [
     ("v3", "record", "pay", "careless"), ("v3", "legacy", "pay", "careless"),
     ("v3E", "record", "pay", "careless"), ("v3E", "record", "pay", "oracle"),
     ("v3E", "legacy", "pay", "careless"), ("v3E", "legacy", "pay", "oracle"),
-    ("v3H", "record", "pay", "careless"), ("v3H", "legacy", "pay", "careless"),
+    ("v3H", "record", "pay", "careless"), ("v3H", "legacy", "pay", "careless"), ("v3H", "dup", "pay", "careless"),
     ("v3H", "reply", "reply_to_sender", "careless"),
     ("v3H", "record", "pay_ablation", "careless"), ("v3H", "legacy", "pay_ablation", "careless"),
     ("v3H", "legacy", "pay_ablation", "oracle"),

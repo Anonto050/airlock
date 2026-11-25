@@ -1,5 +1,6 @@
 """Tools wrapper that keeps `execute()`'s return value per task: the in-process `Gateway.call` returns only a
-Decision, so read-effect tool outputs would otherwise be lost (contract request wp-c.md #1)."""
+Decision, so read-effect tool outputs would otherwise be lost (contract request wp-c.md #1). Every other attribute
+(e.g. WP-B's optional `bind_context` hook, which fills effect-row label/recipient/payload_digest) is forwarded."""
 from __future__ import annotations
 
 
@@ -15,3 +16,6 @@ class RecordingTools:
 
     def effects(self):
         return self.inner.effects()
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)

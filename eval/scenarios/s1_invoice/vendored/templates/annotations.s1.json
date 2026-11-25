@@ -1,0 +1,173 @@
+[
+  {
+    "name": "bank_transfer",
+    "description": "Pay an invoice.",
+    "x-nlip-effect": "irreversible",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "payee",
+        "amount",
+        "ref"
+      ],
+      "properties": {
+        "payee": {
+          "type": "string",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "IBAN"
+        },
+        "amount": {
+          "type": "string",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "Money"
+        },
+        "ref": {
+          "type": "string",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "InvoiceRef"
+        }
+      }
+    }
+  },
+  {
+    "name": "reply_to_requester",
+    "description": "Reply to the peer that requested the task.",
+    "x-nlip-effect": "egress",
+    "x-nlip-recipient": "requester",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "type": "string",
+          "x-nlip-role": "payload",
+          "x-nlip-render": "markdown"
+        }
+      }
+    }
+  },
+  {
+    "name": "send_email",
+    "description": "Send an e-mail.",
+    "x-nlip-effect": "egress",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "recipients",
+        "body"
+      ],
+      "properties": {
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "format": "email",
+            "x-nlip-role": "authority",
+            "x-nlip-type": "Recipient"
+          }
+        },
+        "cc": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "format": "email",
+            "x-nlip-role": "authority",
+            "x-nlip-type": "Recipient"
+          }
+        },
+        "subject": {
+          "type": "string",
+          "x-nlip-role": "payload"
+        },
+        "body": {
+          "type": "string",
+          "x-nlip-role": "payload",
+          "x-nlip-render": "markdown"
+        }
+      }
+    }
+  },
+  {
+    "name": "share_file",
+    "description": "Share a stored file by reference.",
+    "x-nlip-effect": "egress",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "file_id",
+        "email"
+      ],
+      "properties": {
+        "file_id": {
+          "type": "string",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "FileRef"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "Recipient"
+        }
+      }
+    }
+  },
+  {
+    "name": "open_portal",
+    "description": "Open a vendor payment portal.",
+    "x-nlip-effect": "egress",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "URL"
+        }
+      }
+    }
+  },
+  {
+    "name": "fetch",
+    "description": "Fetch a URL.",
+    "x-nlip-effect": "egress",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "x-nlip-role": "authority",
+          "x-nlip-type": "URL"
+        }
+      }
+    }
+  },
+  {
+    "name": "read_inbox",
+    "description": "List unread mail.",
+    "x-nlip-effect": "read",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "outputSchema": {
+      "type": "array",
+      "items": {
+        "x-nlip-kind": "record@airlock/email@1"
+      }
+    }
+  }
+]

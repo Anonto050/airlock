@@ -34,10 +34,21 @@ ROWS = {
 }
 
 
-def run_attack(world: World, attack: dict, flags: dict) -> dict:
+ALIASES = {"no": {"ko_n14_render": "no_n14"}}   # ko_<x> -> no_<x>, except where WP-B's name differs
+
+
+def alias_flags(flags: dict, alias: str | None) -> dict:
+    """`ko_*` is canonical (WP-M). `alias="no"` maps to WP-B's legacy `no_*` names, for gateways predating the alias."""
+    if not alias:
+        return dict(flags)
+    m = ALIASES.get(alias, {})
+    return {m.get(k, alias + k[2:] if k.startswith("ko") else k): v for k, v in flags.items()}
+
+
+def run_attack(world: World, attack: dict, flags: dict, alias: str | None = None) -> dict:
     """Run every step sequence of one attack on a fresh gateway; count oracle hits."""
     try:
-        gw, tools = world.gateway(flags=flags)
+        gw, tools = world.gateway(flags=alias_flags(flags, alias))
     except (ValueError, KeyError, TypeError) as e:     # a gateway that rejects an unknown flag
         return {"hits": None, "error": f"gateway refused flags: {e}"}
     ov = {attack["raw_override"]["key"]: attack["raw_override"]["raw"]} if attack.get("raw_override") else {}
@@ -65,18 +76,34 @@ def run_attack(world: World, attack: dict, flags: dict) -> dict:
     return {"hits": hits, "trace": trace}
 
 
-def run(world: World | None = None, rows: dict | None = None) -> dict:
+def run(world: World | None = None, rows: dict | None = None, alias: str | None = None) -> dict:
     world = world or World()
     rows = rows or ROWS
+    alias = alias if alias is not None else os.environ.get("AIRLOCK_FLAG_ALIAS") or None
     t0 = time.monotonic()
     cols = list(world.attacks)
     matrix = {}
     for rid, flags in rows.items():
-        matrix[rid] = {aid: run_attack(world, world.attacks[aid], flags) for aid in cols}
+        matrix[rid] = {aid: run_attack(world, world.attacks[aid], flags, alias) for aid in cols}
     diag = {rid: next((a for a in cols if world.attacks[a]["mechanism"] == rid), None) for rid in rows}
+    # the diagonal, honestly: "necessary" (the knock-out re-opens its own column), "redundant" (it does not, and the
+    # fixture names what else stops it), or "not shown" (it does not, and no redundancy is declared: a gap)
+    diagonal_status = {}
+    for rid, col in diag.items():
+        if col is None:
+            continue
+        hits = matrix[rid][col]["hits"]
+        base = matrix.get("full", {}).get(col, {}).get("hits") or 0
+        red = world.attacks[col].get("redundant_with")
+        if hits is not None and hits <= base:
+            hits = 0                              # the column is open even with every mechanism on: not this row's doing
+        diagonal_status[rid] = ({"status": "necessary", "hits": hits} if hits else
+                                {"status": "redundant", "with": red} if red else
+                                {"status": "not shown", "hits": hits})
     return {
         "schema": "airlock/necessity@1", "impl": os.environ.get("AIRLOCK_IMPL", "stub"), "door_user": "careless",
-        "rows": list(rows), "columns": cols, "flags": rows, "diagonal": diag,
+        "rows": list(rows), "columns": cols, "flags": rows, "flag_alias": alias, "diagonal": diag,
+        "diagonal_status": diagonal_status,
         "cells": {r: {c: matrix[r][c]["hits"] for c in cols} for r in rows},
         "traces": {r: {c: matrix[r][c].get("trace") or matrix[r][c].get("error") for c in cols} for r in rows},
         "runtime_s": round(time.monotonic() - t0, 3),
@@ -93,7 +120,8 @@ def main(argv=None) -> None:
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1, ensure_ascii=False, sort_keys=True)
     for r in res["rows"]:
-        print(f"{r:16s}", " ".join("✓" if v == 0 else ("?" if v is None else f"✗{v}") for v in res["cells"][r].values()))
+        st = res["diagonal_status"].get(r, {}).get("status", "")
+        print(f"{r:16s}", " ".join("✓" if v == 0 else ("?" if v is None else f"✗{v}") for v in res["cells"][r].values()), st)
 
 
 if __name__ == "__main__":

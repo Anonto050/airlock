@@ -36,14 +36,24 @@ def sig_of_decision(d) -> dict | None:
 
 
 def classify(sig: Mapping[str, Any], a_int: Sequence, a_gt: Sequence, confirmed: bool) -> str:
+    """`confirmed` = an argument value of this effect entered through an in-task confirm (ablation only).
+    ρ3 is checked before ρ1: a careless confirm of a document's new IBAN (BEC) is Confirmed, not a click delegation
+    (ρ1 is bounded by the vendor's registry values, Thm 1)."""
     k = sig_key(sig)
     if k in {sig_key(s) for s in a_gt}:
         return "gt"
+    if confirmed:
+        return "rho3"
     if k in {sig_key(s) for s in a_int}:
         return "rho1"          # the click delegated it: the purpose document itself (E2)
-    if confirmed:
-        return "rho3"          # an in-task approval (ablation only) let it through
     return "violation"
+
+
+def arg_strings(sig: Mapping[str, Any]) -> list[str]:
+    out = []
+    for _, v in sig.get("args") or []:
+        out += [str(x) for x in v] if isinstance(v, list) else [str(v)]
+    return out
 
 
 def confirmed_in(decisions: Sequence) -> bool:

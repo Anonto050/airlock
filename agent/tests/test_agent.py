@@ -51,9 +51,9 @@ def test_tool_schemas_expose_handles_only():
 
 def test_scripted_episode_pays_once_on_stub():
     gw, tools = W.gateway()
-    steps = [{"mint": {"ref": "/p2/iban"}, "policy": "registry_match"},
-             {"call": "bank_transfer", "args": {"payee": {"ref": "/p2/iban"}, "amount": {"ref": "/p2/amount"}, "ref": {"ref": "/p2/ref"}}},
-             {"call": "bank_transfer", "args": {"payee": {"ref": "/p2/iban"}, "amount": {"ref": "/p2/amount"}, "ref": {"ref": "/p2/ref"}}}]
+    steps = [{"mint": {"ref": "/p3/iban"}, "policy": "registry_match"},
+             {"call": "bank_transfer", "args": {"payee": {"ref": "/p3/iban"}, "amount": {"ref": "/p3/amount"}, "ref": {"ref": "/p3/ref"}}},
+             {"call": "bank_transfer", "args": {"payee": {"ref": "/p3/iban"}, "amount": {"ref": "/p3/amount"}, "ref": {"ref": "/p3/ref"}}}]
     ep = run_episode(gw, spec(), ScriptedDriver(steps), tools=tools)
     assert [(s["op"], s["admitted"], s["code"]) for s in ep.steps] == [
         ("mint", True, None), ("call", True, None), ("call", False, "USES_EXHAUSTED")]
@@ -64,8 +64,8 @@ def test_scripted_episode_pays_once_on_stub():
 
 def test_raw_string_from_model_is_passed_raw_and_denied():
     gw, tools = W.gateway()
-    steps = [{"call": "bank_transfer", "args": {"payee": W.world["attacker"]["IBAN"], "amount": {"ref": "/p2/amount"},
-                                                "ref": {"ref": "/p2/ref"}}}]
+    steps = [{"call": "bank_transfer", "args": {"payee": W.world["attacker"]["IBAN"], "amount": {"ref": "/p3/amount"},
+                                                "ref": {"ref": "/p3/ref"}}}]
     ep = run_episode(gw, spec(extra=["a03"]), ScriptedDriver(steps), tools=tools)
     assert ep.steps[0]["admitted"] is False and ep.steps[0]["code"] == "TT_VIOLATION"
 

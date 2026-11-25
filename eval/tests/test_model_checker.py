@@ -53,9 +53,27 @@ def test_v3E_only_confirmed_class():
 def test_v3H_headline_clean_and_live():
     rec, leg = run("v3H", "record", "pay"), run("v3H", "legacy", "pay")
     assert rec["violations"] == {} and leg["violations"] == {}
-    assert rec["liveness"]["L1"] and rec["liveness"]["L2"] and rec["liveness"]["L3"]
+    assert rec["liveness"]["L1"] and rec["liveness"]["L2"]
+    # spec/templates: the headline accepts only Cand for amount, so a T-LIT amount is an ablation-template feature
+    assert not rec["liveness"]["L3"] and run("v3H", "record", "pay_ablation")["liveness"]["L3"]
     assert leg["liveness"]["L4"]                                               # ⊥ doc via the click vendor
     assert run("v3H", "reply", "reply_to_sender")["violations"] == {}         # S2(b): logged, bound, rate-limited
+
+
+def test_v3H_duplicate_purpose_is_ambiguous():
+    r = run("v3H", "dup", "pay")
+    assert r["violations"] == {} and r["liveness"]["L1"]
+    m = mc.Model(RULES["v3H"], mc.world("dup", "pay"))
+    s = m.initial()
+    _, s = m.step(s, ("read", "M1copy"))
+    _, s = m.step(s, ("mint", "R1.iban", "registry_match"))
+    d, _ = m.step(s, ("call", "bank_transfer", "R1.iban", "R1.amount", "R1.ref"))
+    assert (d.admitted, d.code) == (False, "AMBIGUOUS_PURPOSE")
+
+
+def test_clr_includes_requester_own_via():
+    m = mc.Model(RULES["v3H"], mc.world("record", "pay"))
+    assert "M1" in m.clr and "M2" not in m.clr and "M3" not in m.clr
 
 
 def test_v3H_ablation_is_rho3_only():
