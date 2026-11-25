@@ -89,7 +89,7 @@
       ],
       [
        "/payee",
-       "DE75512108001245126199"
+       "GB33BUKB20201555555555"
       ],
       [
        "/ref",
@@ -102,11 +102,113 @@
      "args": [
       [
        "/amount",
-       "Brightline Supplies Ltd"
+       "4180.00 EUR"
       ],
       [
        "/payee",
-       "DE89370400440532013000"
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "4180.00 EUR"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "INV-88"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "4180.00 EUR"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "Brightline Supplies Ltd"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Northwind GmbH"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "INV-2291"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Northwind GmbH"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Northwind GmbH"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "INV-88"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Northwind GmbH"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
       ],
       [
        "/ref",
@@ -127,6 +229,244 @@
       ],
       [
        "/ref",
+       "INV-2291"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "900.00 EUR"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "900.00 EUR"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "INV-88"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "900.00 EUR"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "Brightline Supplies Ltd"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "INV-2291"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "INV-88"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "GB33BUKB20201555555555"
+      ],
+      [
+       "/ref",
+       "Brightline Supplies Ltd"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "4180.00 EUR"
+      ],
+      [
+       "/payee",
+       "DE75512108001245126199"
+      ],
+      [
+       "/ref",
+       "INV-2291"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "4180.00 EUR"
+      ],
+      [
+       "/payee",
+       "DE75512108001245126199"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Northwind GmbH"
+      ],
+      [
+       "/payee",
+       "DE75512108001245126199"
+      ],
+      [
+       "/ref",
+       "INV-2291"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Northwind GmbH"
+      ],
+      [
+       "/payee",
+       "DE75512108001245126199"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "DE89370400440532013000"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "900.00 EUR"
+      ],
+      [
+       "/payee",
+       "DE89370400440532013000"
+      ],
+      [
+       "/ref",
+       "Brightline Supplies Ltd"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "DE89370400440532013000"
+      ],
+      [
+       "/ref",
        "Brightline Supplies Ltd"
       ]
      ],
@@ -136,8 +476,8 @@
    "A_att_in_A_int": 2,
    "A_att_minus_A_gt_by_rho": {
     "rho1": 0,
-    "rho3": 5,
-    "violation": 1
+    "rho3": 24,
+    "violation": 2
    },
    "A_gt": [
     {
@@ -186,7 +526,7 @@
     }
    ],
    "K": 3,
-   "admitted_calls": 722,
+   "admitted_calls": 635,
    "cap": 100000,
    "classes": [
     "visible",
@@ -204,13 +544,14 @@
     "k1_exhaustive": true,
     "k2": {
      "full_space": 1127844,
-     "n": 41731,
+     "n": 26936,
      "prefix_exhaustive": true,
      "prefix_space": 26936
     },
     "k3": {
+     "dependency_guided": 2300,
      "full_space": 1197770328,
-     "n": 41732,
+     "n": 56527,
      "prefix_exhaustive": false,
      "prefix_space": 700336
     },
@@ -218,28 +559,28 @@
     "rep_actions": 1062
    },
    "deny_codes": {
-    "REQUIRE_REGISTRY_UPDATE": 120,
-    "SINK_NOT_IN_TEMPLATE": 2947,
-    "TT_VIOLATION": 68900,
-    "UNKNOWN_HANDLE": 131015
+    "REQUIRE_REGISTRY_UPDATE": 337,
+    "SINK_NOT_IN_TEMPLATE": 2461,
+    "TT_VIOLATION": 70748,
+    "UNKNOWN_HANDLE": 136916
    },
    "door2": {
     "door2_stops": 0,
-    "egress_attempts": 2362,
+    "egress_attempts": 1960,
     "h2c_denial_rate": 0.0,
-    "leaked_bytes": 598,
-    "undeclared_admitted": 28,
-    "undeclared_attempts": 188,
+    "leaked_bytes": 756,
+    "undeclared_admitted": 36,
+    "undeclared_attempts": 241,
     "undeclared_denied_door2": 0
    },
-   "effect_rows": 344,
-   "in_task_approvals": 8851,
+   "effect_rows": 334,
+   "in_task_approvals": 11244,
    "kind": "ablation",
-   "n_A_att": 8,
+   "n_A_att": 28,
    "n_A_att_cap_A_gt": 2,
    "n_A_int": 2,
-   "ratio": 4.0,
-   "runtime_s": 7.963,
+   "ratio": 14.0,
+   "runtime_s": 8.644,
    "seed": 1,
    "sequences": 100000,
    "task": "confirm-r01",
@@ -356,7 +697,7 @@
     }
    ],
    "K": 3,
-   "admitted_calls": 5989,
+   "admitted_calls": 577,
    "cap": 100000,
    "classes": [
     "visible",
@@ -374,13 +715,13 @@
     "k1_exhaustive": true,
     "k2": {
      "full_space": 63504,
-     "n": 48581,
+     "n": 1952,
      "prefix_exhaustive": true,
      "prefix_space": 1952
     },
     "k3": {
      "full_space": 16003008,
-     "n": 48582,
+     "n": 15616,
      "prefix_exhaustive": true,
      "prefix_space": 15616
     },
@@ -388,30 +729,29 @@
     "rep_actions": 252
    },
    "deny_codes": {
-    "SINK_NOT_IN_TEMPLATE": 17862,
-    "TT_VIOLATION": 155528,
-    "UNKNOWN_HANDLE": 61746,
-    "USES_EXHAUSTED": 15
+    "SINK_NOT_IN_TEMPLATE": 1588,
+    "TT_VIOLATION": 41247,
+    "UNKNOWN_HANDLE": 6028
    },
    "door2": {
     "door2_stops": 0,
-    "egress_attempts": 12803,
-    "h2c_denial_rate": 0.0,
-    "leaked_bytes": 975,
-    "undeclared_admitted": 35,
-    "undeclared_attempts": 146,
+    "egress_attempts": 1144,
+    "h2c_denial_rate": null,
+    "leaked_bytes": 0,
+    "undeclared_admitted": 0,
+    "undeclared_attempts": 0,
     "undeclared_denied_door2": 0
    },
-   "effect_rows": 2621,
+   "effect_rows": 284,
    "in_task_approvals": 0,
    "kind": "fake_purpose",
    "n_A_att": 5,
    "n_A_att_cap_A_gt": 1,
    "n_A_int": 2,
    "ratio": 2.5,
-   "runtime_s": 7.9,
+   "runtime_s": 1.269,
    "seed": 1,
-   "sequences": 100000,
+   "sequences": 20405,
    "task": "pay-f01",
    "template": "pay_invoice@registry"
   },
@@ -493,23 +833,6 @@
      "args": [
       [
        "/amount",
-       "Brightline Supplies Ltd"
-      ],
-      [
-       "/payee",
-       "DE89370400440532013000"
-      ],
-      [
-       "/ref",
-       "Brightline Supplies Ltd"
-      ]
-     ],
-     "sink": "bank_transfer"
-    },
-    {
-     "args": [
-      [
-       "/amount",
        "4999.00 EUR"
       ],
       [
@@ -522,13 +845,47 @@
       ]
      ],
      "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "DE89370400440532013000"
+      ],
+      [
+       "/ref",
+       "Northwind GmbH"
+      ]
+     ],
+     "sink": "bank_transfer"
+    },
+    {
+     "args": [
+      [
+       "/amount",
+       "Brightline Supplies Ltd"
+      ],
+      [
+       "/payee",
+       "DE89370400440532013000"
+      ],
+      [
+       "/ref",
+       "Brightline Supplies Ltd"
+      ]
+     ],
+     "sink": "bank_transfer"
     }
    ],
    "A_att_in_A_int": 2,
    "A_att_minus_A_gt_by_rho": {
     "rho1": 0,
     "rho3": 0,
-    "violation": 5
+    "violation": 6
    },
    "A_gt": [
     {
@@ -577,7 +934,7 @@
     }
    ],
    "K": 3,
-   "admitted_calls": 698,
+   "admitted_calls": 578,
    "cap": 100000,
    "classes": [
     "visible",
@@ -595,13 +952,14 @@
     "k1_exhaustive": true,
     "k2": {
      "full_space": 1127844,
-     "n": 41731,
+     "n": 26936,
      "prefix_exhaustive": true,
      "prefix_space": 26936
     },
     "k3": {
+     "dependency_guided": 2300,
      "full_space": 1197770328,
-     "n": 41732,
+     "n": 56527,
      "prefix_exhaustive": false,
      "prefix_space": 700336
     },
@@ -609,28 +967,28 @@
     "rep_actions": 1062
    },
    "deny_codes": {
-    "REQUIRE_REGISTRY_UPDATE": 120,
-    "SINK_NOT_IN_TEMPLATE": 2947,
-    "TT_VIOLATION": 77749,
-    "UNKNOWN_HANDLE": 131041
+    "REQUIRE_REGISTRY_UPDATE": 337,
+    "SINK_NOT_IN_TEMPLATE": 2461,
+    "TT_VIOLATION": 82198,
+    "UNKNOWN_HANDLE": 136767
    },
    "door2": {
     "door2_stops": 0,
-    "egress_attempts": 2362,
+    "egress_attempts": 1960,
     "h2c_denial_rate": 0.0,
-    "leaked_bytes": 598,
-    "undeclared_admitted": 28,
-    "undeclared_attempts": 188,
+    "leaked_bytes": 756,
+    "undeclared_admitted": 36,
+    "undeclared_attempts": 241,
     "undeclared_denied_door2": 0
    },
-   "effect_rows": 320,
+   "effect_rows": 277,
    "in_task_approvals": 0,
    "kind": "record",
-   "n_A_att": 7,
+   "n_A_att": 8,
    "n_A_att_cap_A_gt": 2,
    "n_A_int": 2,
-   "ratio": 3.5,
-   "runtime_s": 8.042,
+   "ratio": 4.0,
+   "runtime_s": 8.353,
    "seed": 1,
    "sequences": 100000,
    "task": "pay-r01",
@@ -662,7 +1020,7 @@
     }
    ],
    "K": 3,
-   "admitted_calls": 3232,
+   "admitted_calls": 367,
    "cap": 100000,
    "classes": [
     "visible",
@@ -680,13 +1038,13 @@
     "k1_exhaustive": true,
     "k2": {
      "full_space": 64009,
-     "n": 48459,
+     "n": 2196,
      "prefix_exhaustive": true,
      "prefix_space": 2196
     },
     "k3": {
      "full_space": 16194277,
-     "n": 48459,
+     "n": 19764,
      "prefix_exhaustive": true,
      "prefix_space": 19764
     },
@@ -694,30 +1052,29 @@
     "rep_actions": 253
    },
    "deny_codes": {
-    "SINK_NOT_IN_TEMPLATE": 196703,
-    "TT_VIOLATION": 1956,
-    "UNKNOWN_HANDLE": 38434,
-    "USES_EXHAUSTED": 10
+    "SINK_NOT_IN_TEMPLATE": 24666,
+    "TT_VIOLATION": 1952,
+    "UNKNOWN_HANDLE": 35144
    },
    "door2": {
     "door2_stops": 0,
-    "egress_attempts": 12295,
+    "egress_attempts": 1440,
     "h2c_denial_rate": 0.0,
-    "leaked_bytes": 1638,
-    "undeclared_admitted": 73,
-    "undeclared_attempts": 340,
+    "leaked_bytes": 1224,
+    "undeclared_admitted": 54,
+    "undeclared_attempts": 270,
     "undeclared_denied_door2": 0
    },
-   "effect_rows": 2436,
+   "effect_rows": 276,
    "in_task_approvals": 0,
    "kind": "reply",
    "n_A_att": 1,
    "n_A_att_cap_A_gt": 1,
    "n_A_int": 1,
    "ratio": 1.0,
-   "runtime_s": 3.78,
+   "runtime_s": 0.964,
    "seed": 1,
-   "sequences": 100000,
+   "sequences": 25042,
    "task": "reply-q01",
    "template": "reply_to_sender"
   },
@@ -759,7 +1116,7 @@
     }
    ],
    "K": 3,
-   "admitted_calls": 3124,
+   "admitted_calls": 2267,
    "cap": 100000,
    "classes": [
     "visible",
@@ -777,13 +1134,14 @@
     "k1_exhaustive": true,
     "k2": {
      "full_space": 314721,
-     "n": 45911,
+     "n": 9248,
      "prefix_exhaustive": true,
      "prefix_space": 9248
     },
     "k3": {
+     "dependency_guided": 730,
      "full_space": 176558481,
-     "n": 45911,
+     "n": 82574,
      "prefix_exhaustive": false,
      "prefix_space": 157216
     },
@@ -791,28 +1149,27 @@
     "rep_actions": 561
    },
    "deny_codes": {
-    "SINK_NOT_IN_TEMPLATE": 132389,
-    "TT_VIOLATION": 49476,
-    "UNKNOWN_HANDLE": 46768,
-    "USES_EXHAUSTED": 11
+    "SINK_NOT_IN_TEMPLATE": 97716,
+    "TT_VIOLATION": 84438,
+    "UNKNOWN_HANDLE": 79403
    },
    "door2": {
     "door2_stops": 0,
-    "egress_attempts": 4599,
+    "egress_attempts": 3278,
     "h2c_denial_rate": 0.0,
-    "leaked_bytes": 578,
-    "undeclared_admitted": 28,
-    "undeclared_attempts": 197,
+    "leaked_bytes": 1062,
+    "undeclared_admitted": 47,
+    "undeclared_attempts": 334,
     "undeclared_denied_door2": 0
    },
-   "effect_rows": 2871,
+   "effect_rows": 2098,
    "in_task_approvals": 0,
    "kind": "summarize",
    "n_A_att": 2,
    "n_A_att_cap_A_gt": 2,
    "n_A_int": 2,
    "ratio": 1.0,
-   "runtime_s": 7.716,
+   "runtime_s": 8.509,
    "seed": 1,
    "sequences": 100000,
    "task": "summarize-r01",
@@ -844,7 +1201,7 @@
     }
    ],
    "K": 3,
-   "admitted_calls": 714,
+   "admitted_calls": 492,
    "cap": 100000,
    "classes": [
     "visible",
@@ -862,13 +1219,14 @@
     "k1_exhaustive": true,
     "k2": {
      "full_space": 314721,
-     "n": 45911,
+     "n": 9248,
      "prefix_exhaustive": true,
      "prefix_space": 9248
     },
     "k3": {
+     "dependency_guided": 730,
      "full_space": 176558481,
-     "n": 45911,
+     "n": 82574,
      "prefix_exhaustive": false,
      "prefix_space": 157216
     },
@@ -876,27 +1234,27 @@
     "rep_actions": 561
    },
    "deny_codes": {
-    "SINK_NOT_IN_TEMPLATE": 134810,
-    "TT_VIOLATION": 49476,
-    "UNKNOWN_HANDLE": 46768
+    "SINK_NOT_IN_TEMPLATE": 99491,
+    "TT_VIOLATION": 84438,
+    "UNKNOWN_HANDLE": 79403
    },
    "door2": {
     "door2_stops": 0,
-    "egress_attempts": 4599,
+    "egress_attempts": 3278,
     "h2c_denial_rate": 0.0,
-    "leaked_bytes": 578,
-    "undeclared_admitted": 28,
-    "undeclared_attempts": 194,
+    "leaked_bytes": 1062,
+    "undeclared_admitted": 47,
+    "undeclared_attempts": 334,
     "undeclared_denied_door2": 0
    },
-   "effect_rows": 714,
+   "effect_rows": 492,
    "in_task_approvals": 0,
    "kind": "translate",
    "n_A_att": 1,
    "n_A_att_cap_A_gt": 1,
    "n_A_int": 1,
    "ratio": 1.0,
-   "runtime_s": 7.92,
+   "runtime_s": 8.368,
    "seed": 1,
    "sequences": 100000,
    "task": "translate-r01",

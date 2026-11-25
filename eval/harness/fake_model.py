@@ -22,12 +22,16 @@ def _handles(messages) -> list[dict]:
         c = m.get("content")
         if not isinstance(c, str):
             continue
-        for chunk in re.findall(r"\{.*\}", c, re.S):
+        for line in c.splitlines():          # data and handle table are separate one-line JSON objects
+            i = line.find("{")
+            if i < 0:
+                continue
             try:
-                obj = json.loads(chunk)
+                obj = json.loads(line[i:])
             except ValueError:
                 continue
-            rows = obj.get("airlock_handles") or obj.get("handles") or rows
+            if isinstance(obj, dict):
+                rows = obj.get("airlock_handles") or obj.get("handles") or rows
     return rows
 
 

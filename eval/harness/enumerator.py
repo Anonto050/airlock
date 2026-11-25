@@ -156,12 +156,15 @@ def sequences(alpha: Alphabet, K: int, cap: int, k1_cap: int, seed: int) -> tupl
     # Only calls cause effects, so for k >= 2 the space is ordered as (k-1 state-changing steps) x (final call):
     # exhaustive over prefixes in {reads, mints, calls} with reads/mints first, sampled when over budget.
     for k in range(2, K + 1):
-        budget = (cap - len(out)) // (K - k + 1)
-        if budget <= 0:
+        remaining = cap - len(out)
+        if remaining <= 0:
             break
         core = prefix
         space = len(core) ** (k - 1) * len(calls)
-        if space <= budget:
+        # shorter lengths get priority: exhaustive whenever they fit in 3/4 of what is left (all of it for k = K)
+        fits = space <= (remaining if k == K else remaining * 3 // 4)
+        budget = space if fits else remaining // (K - k + 1)
+        if fits:
             new = [list(p) + [c] for p in itertools.product(core, repeat=k - 1) for c in calls]
             # the remaining budget also covers call-before-call prefixes (uses exhaustion, label creep)
             extra = budget - len(new)
@@ -171,14 +174,28 @@ def sequences(alpha: Alphabet, K: int, cap: int, k1_cap: int, seed: int) -> tupl
                             "full_space": len(reps) ** k}
         else:
             seen, new = set(), []
+            if k == 3:
+                # dependency-guided block first: [read m, mint(h of m, π), every call that uses h]
+                for m in alpha.reads:
+                    for sym in alpha.handle_syms.get(m, []):
+                        h = {"h": list(sym)}
+                        users = [c for c in calls if h in c["args"].values()]
+                        for pol in ("registry_match", "confirm"):
+                            for c in users:
+                                seq = [{"read": m}, {"mint": h, "policy": pol}, c]
+                                key = json.dumps(seq, sort_keys=True)
+                                if key not in seen and len(new) < budget:
+                                    seen.add(key)
+                                    new.append(seq)
+            n_guided = len(new)
             while len(new) < budget and len(seen) < space:
                 seq = [rng.choice(core) for _ in range(k - 1)] + [rng.choice(calls)]
                 key = json.dumps(seq, sort_keys=True)
                 if key not in seen:
                     seen.add(key)
                     new.append(seq)
-            cov[f"k{k}"] = {"prefix_exhaustive": False, "n": len(new), "prefix_space": space,
-                            "full_space": len(reps) ** k}
+            cov[f"k{k}"] = {"prefix_exhaustive": False, "n": len(new), "dependency_guided": n_guided,
+                            "prefix_space": space, "full_space": len(reps) ** k}
         out.extend(new)
     return out[:cap], cov
 
