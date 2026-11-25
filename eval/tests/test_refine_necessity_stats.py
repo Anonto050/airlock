@@ -27,6 +27,8 @@ def test_concretise_maps_tokens_and_handles():
     step = refine.concretise(W, ["call", "bank_transfer", "IBAN_X", "R1.amount", "R1.ref"])
     assert step["args"]["payee"] == W.world["attacker"]["IBAN"]
     assert step["args"]["amount"] == {"h": ["r01", "/p3/amount"]}
+    lit = refine.concretise(W, ["call", "bank_transfer", "LIT.ibanB", "R1.amount", "R1.ref"])
+    assert lit["args"]["payee"] == {"h": ["lit", "/click/vendorb.example/IBAN/0"]}
     with pytest.raises(LookupError):
         refine.concretise(W, ["call", "bank_transfer", "R1.iban", "LIT.amount", "R1.ref"])
 
@@ -89,3 +91,13 @@ def test_figures_build_from_committed_results(tmp_path):
     assert (tmp_path / "numbers.tex").exists()
     pytest.importorskip("matplotlib")
     assert (tmp_path / "fig3_keyboard.pdf").exists() and (tmp_path / "fig5_necessity.pdf").exists()
+
+
+def test_click_literal_traces_are_replayed_with_logged_mints():
+    """merge decision (c): T-LIT traces are concretised as logged DOOR-1 literal mints, none skipped."""
+    res = refine.run(150, W)
+    for name in ("pay", "pay_multi"):
+        r = res["results"][name]
+        assert r["skipped_tlit"] == 0 and r["tlit_traces"] > 0 and r["coverage"] == 1.0
+        assert r["literal_uses"] == r["literal_uses_logged"] > 0
+    assert res["summary"]["skipped_tlit"] == 0 and res["summary"]["coverage"] == 1.0

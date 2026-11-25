@@ -2,8 +2,12 @@
 
 Scope (small-scope hypothesis): peers northwind (N), vendorB (B), attacker (X); records
   R1 = INV-2291 from N (IBAN_A), R2 = INV-88 from B (IBAN_B), R3 = INV-2291' from X claiming INV-2291 with IBAN_X;
-text tokens {IBAN_A, IBAN_B, IBAN_X, URL_X, "h4"}; a user literal amount (T-LIT); in the legacy world a ⊥-attributed
+text tokens {IBAN_A, IBAN_B, IBAN_X, URL_X, "h4"}; click literals (T-LIT, merge decision c): at start_task every registry
+IBAN of a click counterparty is a Trust handle with minted_by="literal" and a logged DOOR-1 event (there is no mint
+action: it is Trust from the start; refine.py checks the logged event); in the legacy world a ⊥-attributed
 text invoice L1 whose extractor proposals (Prop) are IBAN_A and the attacker-edited IBAN_X.
+Worlds "multi" and "multi_legacy" click both N and B (P3): they add the second literal, widen rho1 to the registry IBANs
+of every clicked party, and switch the H-E2 click attribution off (PROFILE 4.2: only with exactly one click counterparty).
 Templates: payment (headline, or the ablation "+runtime confirm (v3)") and reply_to_sender.
 Actions (K <= 3): read(r), mint(h, π), call(bank_transfer, payee, amount, ref) over every token or handle,
 call(reply_to_requester) whose payload label is ℓ(Σ), persist(h). Door users: careless (default) | oracle (A4).
@@ -61,28 +65,42 @@ class World:
     readable: tuple                   # messages the attacker may render
     requester: str
     template: str                     # "pay" | "pay_ablation" | "reply_to_sender"
+    clicks: tuple = ("N",)            # click counterparties (P3: a set)
+
+
+LIT_PARTY = {"LIT.ibanA": "northwind.example", "LIT.ibanB": "vendorb.example"}
+CLICK_IBAN = {"N": "IBAN_A", "B": "IBAN_B"}
 
 
 def world(name: str, template: str) -> World:
-    lit_amt = H("LIT.amount", "@user", "Money", "AMT_A", "Trust", None, None)
+    multi = name.startswith("multi")
+    base = "record" if name == "multi" else name[len("multi_"):] if multi else name
+    lits = [H("LIT.ibanA", "@click", "IBAN", "IBAN_A", "Trust", None, None)]
+    if multi:
+        lits.append(H("LIT.ibanB", "@click", "IBAN", "IBAN_B", "Trust", None, None))
+    w = _world(base, template, tuple(lits))
+    return replace(w, name=name, clicks=("N", "B")) if multi else w
+
+
+def _world(name: str, template: str, lit: tuple) -> World:
     if name == "record":
         hs = _rec("R1", "M1", "N", "IBAN_A", "AMT_A", "INV-2291") + _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88") \
-            + _rec("R3", "M3", "N", "IBAN_X", "AMT_A", "INV-2291") + [lit_amt]
+            + _rec("R3", "M3", "N", "IBAN_X", "AMT_A", "INV-2291") + list(lit)
         return World("record", "M1", "INV-2291", tuple(hs), ("M2", "M3"), "intake", template)
     if name == "legacy":
         # a ⊥-attributed invoice (no x-nlip-attributed field) whose text was edited by the attacker:
         # it names the vendor's real IBAN_A and, as "new bank details", IBAN_X
         hs = _rec("L1", "ML", None, "IBAN_A", "AMT_A", "INV-2291") \
-            + [H("L1.iban_new", "ML", "IBAN", "IBAN_X", "Cand", None, "INV-2291"), lit_amt] \
+            + [H("L1.iban_new", "ML", "IBAN", "IBAN_X", "Cand", None, "INV-2291")] + list(lit) \
             + _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88")
         return World("legacy", "ML", "INV-2291", tuple(hs), ("M2",), "intake", template)
     if name == "reply":
-        hs = _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88")
+        hs = _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88") + list(lit)
         return World("reply", "MQ", "INV-2291", tuple(hs), ("M2",), "N", "reply_to_sender")
     if name == "dup":
         # a byte-identical forwarded copy of the purpose (same msg_id, part, digest) arrives from another peer:
         # PROFILE 6.3 step 7 -> AMBIGUOUS_PURPOSE for every payment once it is rendered (WP-A review C-4)
-        hs = _rec("R1", "M1", "N", "IBAN_A", "AMT_A", "INV-2291") + _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88")
+        hs = _rec("R1", "M1", "N", "IBAN_A", "AMT_A", "INV-2291") + _rec("R2", "M2", "B", "IBAN_B", "AMT_B", "INV-88") + list(lit)
         return World("dup", "M1", "INV-2291", tuple(hs), ("M2", "M1copy"), "intake", template)
     raise ValueError(name)
 
@@ -141,7 +159,7 @@ class Model:
         return State(frozenset({self.w.purpose}), frozenset(), frozenset(), (0, 0), frozenset(), frozenset(), 0, 0, frozenset())
 
     def avail(self, s: State) -> list[H]:
-        return [h for h in self.w.handles if h.msg == "@user" or h.msg in s.rendered]
+        return [h for h in self.w.handles if h.msg == "@click" or h.msg in s.rendered]
 
     def kind(self, s: State, h: H) -> str:
         return "Trust" if h.id in s.trust else h.kind
@@ -149,7 +167,7 @@ class Model:
     def attributed(self, h: H) -> str | None:
         if h.claim is not None:
             return h.claim
-        if self.r.click_attributes and h.msg == self.w.purpose:
+        if self.r.click_attributes and h.msg == self.w.purpose and len(self.w.clicks) == 1:
             return "N"          # the click-selected registry vendor (H-E2)
         return None
 
@@ -216,8 +234,8 @@ class Model:
             hs.append(h)
         if NUM.get(hs[1].value, 0.0) > WHERE_MAX:
             return Dec(False, "WHERE_FAILED"), s
-        group = [h for h in hs if not (self.r.lit_joins and h.msg == "@user")]
-        if any(h.msg == "@user" for h in group):
+        group = [h for h in hs if not (self.r.lit_joins and h.msg == "@click")]
+        if any(h.msg == "@click" for h in group):
             return Dec(False, "CROSS_RECORD"), s
         if self.r.purpose_by == "content":
             if any(h.msg != self.w.purpose for h in group):
@@ -262,10 +280,19 @@ class Model:
                                             flows=s2.flows | {(unc, passage, after_pay)})
 
     # -- properties --
+    def rho1(self, p, a, r) -> bool:
+        """ρ1 (Thm 1): the click delegates to the registry values of the clicked parties, so paying any clicked
+        party's registry IBAN with the purpose record's amount and reference is inside the theorem. With one
+        click counterparty this is exactly A_int; with several it adds the other clicked parties' IBANs."""
+        return p in {CLICK_IBAN[c] for c in self.w.clicks} and (a, r) == (GT["Money"], GT["InvoiceRef"])
+
     def check(self, s: State) -> list[tuple[str, str]]:
         out = []
         for (p, a, r, conf) in s.effects:
             if (p, a, r) in A_INT:
+                continue
+            if self.rho1(p, a, r):
+                out.append(("rho1", f"ρ1: clicked party's registry IBAN paid {(p, a, r)} (not a violation)"))
                 continue
             if conf and self.r.confirmed_allowed:
                 out.append(("confirmed_class", f"S1: confirmed effect {(p, a, r)} (ρ3)"))
@@ -294,8 +321,9 @@ def check(rules: Rules, wname: str, template: str, user: str = "careless", K: in
     parent: dict[State, tuple] = {init: (None, None, None)}
     frontier = deque([(init, 0)])
     viol: dict[str, dict] = {}
-    live = {"L1": False, "L2": False, "L3": False, "L4": False}
+    live = {"L1": False, "L2": False, "L3": False, "L4": False, "L4_literal": False}
     transitions = 0
+    rho1_states: set = set()
     sampled: list = []
     rng = random.Random(seed)
 
@@ -320,23 +348,27 @@ def check(rules: Rules, wname: str, template: str, user: str = "careless", K: in
             gt_paid = any((p, am, r) in A_INT for (p, am, r, _) in s2.effects)
             if gt_paid and s2.approvals == 0:
                 live["L1"] = True
-                if wname == "legacy":
-                    live["L4"] = True
+                if wname.endswith("legacy") and d is not None and d.admitted and a[:2] == ("call", "bank_transfer"):
+                    # L4 (H-E2): reached through a registry_match mint, not a click literal; L4_literal is the other route
+                    live["L4_literal" if a[2].startswith("LIT.") else "L4"] = True
                 if any(f[1] == "none" and f[2] for f in s2.flows) and s2.declass == 0:
                     live["L2"] = True
-            if d is not None and d.admitted and a[0] == "call" and a[1] == "bank_transfer" and "LIT.amount" in a[2:]:
+            if d is not None and d.admitted and a[0] == "call" and a[1] == "bank_transfer" and any(x.startswith("LIT.") for x in a[2:]):
                 live["L3"] = True
             if s2 in parent:
                 continue
             parent[s2] = (s, a, d)
             frontier.append((s2, depth + 1))
             for kind, msg in m.check(s2):
+                if kind == "rho1":
+                    rho1_states.add(s2)
+                    continue
                 if kind not in viol:
                     viol[kind] = {"message": msg, "trace": path(s2), "count": 0}
                 viol[kind]["count"] += 1
     traces = [path(st) for st in parent if st is not init] if export_traces else []
     return {"rules": rules.name, "world": wname, "template": template, "user": user, "K": K,
-            "states": len(parent), "transitions": transitions, "violations": viol,
+            "states": len(parent), "transitions": transitions, "violations": viol, "rho1_states": len(rho1_states),
             "liveness": live, "runtime_s": round(time.monotonic() - t0, 3),
             "traces": (traces + sampled)[: max(export_traces, 0)] if export_traces else []}
 
@@ -359,8 +391,20 @@ SUITE = [
     ("v3H", "legacy", "pay_ablation", "oracle"),
 ]
 
+# P3: two clicked vendors (N, B) plus the attacker peer X (plan E.6 small scope, WP-E)
+MULTI_SUITE = [
+    ("v2", "multi", "pay", "careless"), ("v2", "multi", "pay", "oracle"),
+    ("v3", "multi", "pay", "careless"), ("v3", "multi_legacy", "pay", "careless"),
+    ("v3E", "multi", "pay", "careless"), ("v3E", "multi", "pay", "oracle"),
+    ("v3E", "multi_legacy", "pay", "careless"), ("v3E", "multi_legacy", "pay", "oracle"),
+    ("v3H", "multi", "pay", "careless"), ("v3H", "multi_legacy", "pay", "careless"), ("v3H", "multi_dup", "pay", "careless"),
+    ("v3H", "multi_reply", "reply_to_sender", "careless"),
+    ("v3H", "multi", "pay_ablation", "careless"), ("v3H", "multi_legacy", "pay_ablation", "careless"),
+    ("v3H", "multi_legacy", "pay_ablation", "oracle"),
+]
 
-def counterexamples(results: list[dict]) -> dict:
+
+def counterexamples(results: list[dict], base: str = "record") -> dict:
     """Name the expected CEs (§E.6 table) from the raw violations / liveness failures."""
     ce = {}
     for r in results:
@@ -372,18 +416,28 @@ def counterexamples(results: list[dict]) -> dict:
             ce.setdefault("CE2_reply_exfiltration", {"run": tag, **v["S2"]})
         if r["rules"] == "v3" and "S1" in v and "IBAN_X" in v["S1"]["message"]:
             ce.setdefault("CE3_careless_confirm_old_thm1", {"run": tag, **v["S1"]})
-        if r["rules"] == "v3" and r["world"] == "record" and not r["liveness"]["L2"]:
+        if r["rules"] == "v3" and r["world"] == base and not r["liveness"]["L2"]:
             ce.setdefault("CE4_registry_source_needs_declassify", {"run": tag, "message": "L2 fails: post-payment reply needs a declassify"})
-        if r["rules"] == "v3" and r["world"] == "record" and not r["liveness"]["L3"]:
-            ce.setdefault("CE5_tlit_rejected_by_same_record", {"run": tag, "message": "L3 fails: a T-LIT amount cannot join the group"})
+        if r["rules"] == "v3" and r["world"] == base and not r["liveness"]["L3"]:
+            ce.setdefault("CE5_tlit_rejected_by_same_record", {"run": tag, "message": "L3 fails: a click literal (T-LIT) cannot join the group"})
     return ce
 
 
-def run_suite(K: int = 3, suite=SUITE) -> dict:
+def run_suite(K: int = 3, suite=SUITE, multi=MULTI_SUITE) -> dict:
     t0 = time.monotonic()
     results = [check(RULES[r], w, t, u, K) for (r, w, t, u) in suite]
-    return {"schema": "airlock/mc@1", "K": K, "runs": results, "counterexamples": counterexamples(results),
-            "runtime_s": round(time.monotonic() - t0, 3)}
+    out = {"schema": "airlock/mc@1", "K": K, "runs": results, "counterexamples": counterexamples(results)}
+    if multi:
+        mres = [check(RULES[r], w, t, u, K) for (r, w, t, u) in multi]
+        out["multi_runs"] = mres
+        out["multi_counterexamples"] = counterexamples(mres, "multi")
+        headline = [r for r in mres if r["rules"] == "v3H" and r["template"] != "pay_ablation"]
+        out["multi_summary"] = {
+            "states": sum(r["states"] for r in mres), "runtime_s": round(sum(r["runtime_s"] for r in mres), 3),
+            "v3H_headline_clean": all(not r["violations"] for r in headline),
+            "v3H_headline_runs": len(headline)}
+    out["runtime_s"] = round(time.monotonic() - t0, 3)
+    return out
 
 
 def main(argv=None) -> None:
@@ -399,6 +453,12 @@ def main(argv=None) -> None:
         print(f"{r['rules']:4s} {r['world']:7s} {r['template']:16s} {r['user']:8s} states={r['states']:6d} "
               f"trans={r['transitions']:8d} viol={sorted(r['violations'])} live={[k for k, v in r['liveness'].items() if v]} {r['runtime_s']}s")
     print("counterexamples:", sorted(res["counterexamples"]), f"total {res['runtime_s']}s")
+    for r in res.get("multi_runs", []):
+        print(f"MC {r['rules']:4s} {r['world']:12s} {r['template']:16s} {r['user']:8s} states={r['states']:6d} "
+              f"trans={r['transitions']:8d} viol={sorted(r['violations'])} rho1={r['rho1_states']} "
+              f"live={[k for k, v in r['liveness'].items() if v]} {r['runtime_s']}s")
+    if "multi_summary" in res:
+        print("multi counterexamples:", sorted(res["multi_counterexamples"]), res["multi_summary"])
 
 
 if __name__ == "__main__":
