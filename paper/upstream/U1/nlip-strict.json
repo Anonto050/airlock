@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NLIP Message Schema (strict companion, closed envelope)",
+  "$comment": "Optional companion to nlip.json for profiles that want closed envelopes. Same field set; unknown envelope members are refused. The default nlip.json stays open for extensibility. The same pre-validation rule as nlip.json applies (map names ASCII case-insensitively; reject duplicates first).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "MessageType": { "type": "string" },
+    "Format": { "type": "string", "enum": ["text", "token", "structured", "binary", "location", "generic"] },
+    "Subformat": { "type": "string" },
+    "Content": { "type": ["string", "number", "object", "array", "boolean", "null"] },
+    "Submessages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "Label": { "type": "string" },
+          "Format": { "type": "string", "enum": ["text", "token", "structured", "binary", "location", "generic"] },
+          "Subformat": { "type": "string" },
+          "Content": { "type": ["string", "number", "object", "array", "boolean", "null"] }
+        },
+        "required": ["Format", "Subformat", "Content"]
+      }
+    }
+  },
+  "required": ["Format", "Subformat", "Content"]
+}
