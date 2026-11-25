@@ -1,5 +1,4 @@
 """HTTP mirror of the Gateway (spec/contracts/gateway-api.md §2). FastAPI is imported lazily."""
-from __future__ import annotations
 
 import dataclasses
 from enum import Enum

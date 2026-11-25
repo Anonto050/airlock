@@ -26,7 +26,8 @@ def build(config: dict[str, Any]) -> Any:
     from nlip_sdk.nlip_server.server import NLIPServer  # type: ignore
 
     from airlock import se
-    from airlock._impl import make_gateway, make_tools
+    from airlock.gateway import make_gateway
+    from services.tools import make_tools
     from airlock.http import make_app
     from airlock.sdk import serve
 

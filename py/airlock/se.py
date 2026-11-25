@@ -69,7 +69,8 @@ def bind(gateway: Any, template: Mapping[str, Any] | None = None, click: Mapping
 
 def _gateway(config_path: str | None) -> Any:
     if _STATE["gateway"] is None:
-        from airlock._impl import make_gateway, make_tools
+        from airlock.gateway import make_gateway
+        from services.tools import make_tools
         cfg = json.load(open(config_path, encoding="utf-8")) if config_path else {}
         tools = make_tools(cfg.get("annotations", ()), cfg.get("log_dir"))
         gw = make_gateway({k: cfg[k] for k in ("registry", "annotations", "schemas", "log_dir") if k in cfg}
