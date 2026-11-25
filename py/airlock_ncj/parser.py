@@ -107,6 +107,10 @@ def _check(value: Any, depth: int, limits: Limits) -> None:
 def _normalise_envelope(obj: dict, where: str) -> dict:
     out: dict[str, Any] = {}
     for k, v in obj.items():
+        if not k.isascii():
+            # Unicode case folding maps e.g. "ſubmessages" (U+017F) to an envelope field in some SDKs (casefold)
+            # but not in others: a part-boundary smuggling differential. Envelope names are ASCII only.
+            raise _invalid(f"{where}: non-ASCII envelope member name {k!r}")
         nk = ascii_lower(k)
         nk = ENVELOPE_ALIASES.get(nk, nk)
         if nk in out:

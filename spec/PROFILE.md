@@ -38,7 +38,9 @@ counterparties and `share`. *Source*: a triple `(via, msg_id, part)`. *Label* â„
    objects; more than **256** submessages; nesting depth above **32** (the message object is depth 1);
    input above the byte cap (default **1 MiB**; a receiver MAY configure a smaller cap);
 5. any member named `$ref` (ASCII-case-insensitively) whose value is not a string beginning with `#`
-   (no remote references).
+   (no remote references);
+6. any envelope-object member name containing a non-ASCII character (Unicode case folding maps e.g.
+   `Å¿ubmessages`, U+017F, onto an envelope field in some parsers and not in others).
 
 In **every** object, two members whose names are equal, or equal after ASCII-lowercasing, MUST cause rejection
 with **`AIRLOCK_CANON_DUP`**. In *envelope objects* (the message object and each element of `submessages`),
