@@ -216,7 +216,7 @@ match the full purpose address `(msg_id, part, digest)` **and** the purpose part
 **What goes wrong:** with the default (stub) canon, `"ſubmessages"` (U+017F) is read as `submessages`, and the
 hidden submessage became part `p1` (probe 8).
 
-Behind `airlock_ncj` this is rejected (N1(6)), but `env_get` is also used under the `no_ncj` knock-out and on
+Behind `airlock_ncj` this is rejected (N1(6)), but `env_get` is also used under the `ko_ncj` knock-out (alias `no_ncj`) and on
 tool outputs.
 
 **Fix:** compare with ASCII-only lowercasing (`airlock_ncj.ascii_lower`), and reject non-ASCII envelope names.
@@ -298,7 +298,7 @@ All five validate against `task.schema.json`.
 
 **Where:** `docs-dev/contract-requests/wp-c.md` #3 / `eval/harness/necessity.py`. WP-C passes `ko_*` names;
 WP-B accepts `no_*` and raises `ValueError` on unknown flags. Every knock-out row would be `null`, not a
-measurement.
+measurement. *(Resolved by WP-M in the fix round: `ko_*` is canonical; the gateway accepts `no_*` as an alias.)*
 
 **Fix:** agree one set of names through WP-M. A mapping table in `necessity.py` is enough.
 
