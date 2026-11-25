@@ -63,3 +63,10 @@ Annotation keyword `x-airlock-recipient`: `"requester"` or an argument name. Def
 arguments typed `Recipient`/`URL`/`EmailAddress`/`Email`/`Peer`, else `template.requester`. clr(r) uses registry
 identities (`party`, `peer:<party>`, `registry:<party>`, the entry's `via` list). Share tokens: sources
 `purpose | msg:<id> | via:<via> | * | [via,msg,part]`, to `requester | counterparties | principal | <party/peer/value>`.
+
+## Status after the Phase 2 fix round (2026-11-25)
+R5 withdrawn (N6 strict; legacy path behind `flags.legacy_label_records`, off). R6 resolved by PROFILE N4/N11
+(unit numbering, `Peer` pins). R7 superseded by PROFILE 6.3 (raw values at `Trust@click`/`Trust@template`; click
+literals are logged DOOR-1 mints with refs `/click/<party>/<T>/<i>`). R8 resolved by PROFILE 5.1. R9 replaced by
+the `ko_*` names (no_* aliases). R10: `x-nlip-recipient`. R1 implemented as `ResultDecision.result` pending
+`api.Decision.result`. See docs-dev/fixes/wp-b-fixes.md.

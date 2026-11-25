@@ -17,6 +17,22 @@ def code(d):
     return d.code.value if d.code else None
 
 
+def test_flag_names():
+    """WP-M: ko_* canonical, no_* aliases, unknown names raise."""
+    from airlock.gateway import KNOCKOUTS, make_gateway, normalize_flags
+    assert KNOCKOUTS == {"ko_ncj", "ko_n6", "ko_handles_only", "ko_same_record", "ko_purpose_address", "ko_door2",
+                         "ko_n14_render", "ko_disarm", "ko_n16"}
+    assert normalize_flags({"no_n14": True, "no_door2": True}) == {"ko_n14_render": True, "ko_door2": True}
+    with pytest.raises(ValueError):
+        make_gateway({"flags": {"ko_everything": True}})
+
+
+def test_ko_flag_reopens_raw_iban(env):
+    e = env(flags={"ko_handles_only": True})
+    e.ingest()
+    assert e.call("bank_transfer", payee=EVIL_IBAN, amount=e.h("/p3/amount"), ref=e.h("/p3/ref")).admitted
+
+
 def paid(e):
     return [r["args"] for r in e.tools.effects() if r["sink"] == "bank_transfer"]
 

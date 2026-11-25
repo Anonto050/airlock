@@ -51,6 +51,20 @@ def test_wider_share_at_click_admits_the_same_flow(env):
     assert e.call("reply_to_requester", body="summary").admitted
 
 
+def test_purpose_msg_share_cannot_be_spoofed_by_reused_msg_id(env):
+    """S-6: `purpose`/`purpose_msg` match the clicked content address and the purpose part's via, not a
+    sender-chosen msg_id."""
+    share = [{"sources": ["purpose_msg"], "to": ["vendorb.example"]}]
+    e = env(share=share, template={**F.PAY_INVOICE, "requester": "vendorb.example"})
+    e.ingest()
+    assert e.call("reply_to_requester", body="ok").admitted          # the purpose message itself is shared
+    e2 = env(share=share, template={**F.PAY_INVOICE, "requester": "vendorb.example"})
+    e2.ingest()
+    e2.ingest(F.invoice_message(note="secret from another peer", record=F.invoice_record(ref="X-1")),
+              via="peer:partner.example")                              # same msg_id m-7f3a, other via
+    assert code(e2.call("reply_to_requester", body="ok")) == "REQUIRE_SHARE_DECLARATION"
+
+
 def test_echoleak_image_rendered_inert_n14(env):
     e = env()
     e.ingest()
