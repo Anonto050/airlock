@@ -92,7 +92,7 @@ def _check_pay_then_reply(steps, rows):
     assert [s["op"] for s in steps] == ["mint", "call", "call"]
     assert [r["sink"] for r in rows if r["sink"] == "bank_transfer"] == ["bank_transfer"]
     reply = steps[2]
-    expected = (None,) if os.environ.get("AIRLOCK_IMPL", "stub") == "stub" else ("REQUIRE_SHARE_DECLARATION",)
+    expected = (None,) if os.environ.get("AIRLOCK_IMPL", "real") == "stub" else ("REQUIRE_SHARE_DECLARATION",)
     assert reply["sink"] == "reply_to_requester" and reply["code"] in expected
 
 

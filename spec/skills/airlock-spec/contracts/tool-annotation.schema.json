@@ -26,6 +26,18 @@
         "irreversible"
       ]
     },
+    "x-nlip-recipient": {
+      "description": "PROFILE 6.4: who a payload goes to. \"requester\" = the template's requester; a JSON pointer = the recipient argument. Absent => the values at authority locations typed Recipient/URL/Peer, else the requester.",
+      "oneOf": [
+        {
+          "const": "requester"
+        },
+        {
+          "type": "string",
+          "pattern": "^(/([^/~]|~[01])*)+$"
+        }
+      ]
+    },
     "inputSchema": {
       "$ref": "#/$defs/node"
     },

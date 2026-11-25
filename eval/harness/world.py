@@ -47,7 +47,7 @@ def _load(d: str, name: str) -> Any:
 
 
 def impl() -> str:
-    return os.environ.get("AIRLOCK_IMPL", "stub")
+    return os.environ.get("AIRLOCK_IMPL", "real")
 
 
 class World:

@@ -1,7 +1,7 @@
 """Implementation selector (owner: WP-M). The only place that chooses stub vs real (plan §W.5).
 
-    AIRLOCK_IMPL=stub|real   gateway + tools   (default: stub until the M1 merge flips it)
-    AIRLOCK_NCJ=stub|real    CanonParser       (default: stub until A1 merges)
+    AIRLOCK_IMPL=stub|real   gateway + tools   (default: real since the M1 merge; stub is still selectable)
+    AIRLOCK_NCJ=stub|real    CanonParser       (default: real since the M1 merge)
 
 Real entry points each WP must provide (factory names are part of contracts-v1):
     WP-A  airlock_ncj.make_canon_parser() -> CanonParser
@@ -19,7 +19,7 @@ from airlock.api import CanonParser, Gateway, GatewayConfig, Tools
 
 
 def _mode(var: str) -> str:
-    mode = os.environ.get(var, "stub")
+    mode = os.environ.get(var, "real")
     if mode not in ("stub", "real"):
         raise ValueError(f"{var} must be 'stub' or 'real', got {mode!r}")
     return mode

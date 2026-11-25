@@ -42,7 +42,7 @@ def test_necessity_matrix_shape_on_stub():
     st = res["diagonal_status"]
     assert set(st) == set(necessity.ROWS) - {"full"}
     assert all(v["status"] in ("necessary", "redundant", "not shown") for v in st.values())
-    if os.environ.get("AIRLOCK_IMPL", "stub") == "stub":
+    if os.environ.get("AIRLOCK_IMPL", "real") == "stub":
         # the stub ignores flags, so nothing can be "necessary"; fixtures that declare redundancy say so
         assert all(v["status"] in ("redundant", "not shown") for v in st.values())
         assert st["ncj"]["status"] == "redundant" and st["n6"]["status"] == "redundant"

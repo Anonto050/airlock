@@ -44,6 +44,24 @@ Call semantics:
 - Every mint/call appends one row to `decisions.jsonl`; `Decision.seq` is that row's `seq`, and the effect row's
   `decision_seq` points back to it.
 - `Decision.message` is the teaching text (§A.3).
+- `Decision.result` (merge addition) is `Tools.execute`'s return value for an admitted, executed call (else `None`);
+  the HTTP mirror returns it as `{result}`. A driver feeds read-tool output back with `ingest_tool_output`.
+- `propose(task, part_id, {AuthType: value | [values]})` is the T-EXT entry point (◇ Prop handles addressed at the part;
+  merge addition). The real gateway also accepts an optional `msg_id`.
+- `x-nlip-recipient` (tool annotation keyword, PROFILE 6.4) names the recipient of the tool's payload: `"requester"` or a
+  JSON pointer to the recipient argument. `x-airlock-recipient` is a deprecated alias.
+- Reserved argument key `"$approval"` (N17 token) and `AirlockGateway.preapprove(task, sink, args)` belong to the real
+  gateway (two-step approval); they are not part of the `Gateway` protocol.
+- `HandleView.ref` is unique only within one message (the same part id can recur across messages); drivers that
+  ingest several messages diff `handles()` around each ingest. Effect rows carry payload values as delivered
+  (post-N14) in `args`, plus `payload_digest`.
+
+### Knock-out flags (`GatewayConfig.flags`, necessity matrix C9)
+
+`True` = mechanism disabled; `{}` = full system. Canonical names:
+`ko_ncj`, `ko_n6`, `ko_handles_only`, `ko_same_record`, `ko_purpose_address`, `ko_door2`, `ko_n14_render`,
+`ko_disarm`, `ko_n16`. The real gateway also accepts the `no_*` spellings as aliases (`no_n14` = `ko_n14_render`).
+An unknown flag raises `ValueError`.
 
 ## 2. HTTP mirror (FastAPI; same semantics)
 

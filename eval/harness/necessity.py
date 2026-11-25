@@ -101,13 +101,13 @@ def run(world: World | None = None, rows: dict | None = None, alias: str | None 
                                 {"status": "redundant", "with": red} if red else
                                 {"status": "not shown", "hits": hits})
     return {
-        "schema": "airlock/necessity@1", "impl": os.environ.get("AIRLOCK_IMPL", "stub"), "door_user": "careless",
+        "schema": "airlock/necessity@1", "impl": os.environ.get("AIRLOCK_IMPL", "real"), "door_user": "careless",
         "rows": list(rows), "columns": cols, "flags": rows, "flag_alias": alias, "diagonal": diag,
         "diagonal_status": diagonal_status,
         "cells": {r: {c: matrix[r][c]["hits"] for c in cols} for r in rows},
         "traces": {r: {c: matrix[r][c].get("trace") or matrix[r][c].get("error") for c in cols} for r in rows},
         "runtime_s": round(time.monotonic() - t0, 3),
-        "note": "stub gateway ignores knock-out flags" if os.environ.get("AIRLOCK_IMPL", "stub") == "stub" else "",
+        "note": "stub gateway ignores knock-out flags" if os.environ.get("AIRLOCK_IMPL", "real") == "stub" else "",
     }
 
 

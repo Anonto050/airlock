@@ -1,3 +1,4 @@
-# eval: WP-C harness deps. Empty at contracts-v1; WP-C requests additions via docs-dev/contract-requests/wp-c.md.
+# eval: WP-C harness deps. matplotlib is optional at run time (figures skip without it); added at merge (wp-c.md #5).
 -c constraints.txt
 -r core.txt
+matplotlib==3.11.2

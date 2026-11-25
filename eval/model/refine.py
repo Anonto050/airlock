@@ -103,7 +103,7 @@ def run(n_traces: int = 2000, world: World | None = None) -> dict:
                               ("pay_dup", "dup", "pay")):
         mc = check(RULES["v3H"], wname, tmpl, "careless", 3, export_traces=n_traces)
         out[name] = replay(world, tmpl, mc["traces"])
-    return {"schema": "airlock/refine@1", "impl": os.environ.get("AIRLOCK_IMPL", "stub"), "rules": "v3H",
+    return {"schema": "airlock/refine@1", "impl": os.environ.get("AIRLOCK_IMPL", "real"), "rules": "v3H",
             "results": out, "runtime_s": round(time.monotonic() - t0, 3)}
 
 

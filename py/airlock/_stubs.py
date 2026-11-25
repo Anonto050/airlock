@@ -5,6 +5,9 @@ Canned semantics of StubGateway (enough to drive harness code end to end):
 - NLIP message -> parts: p0 = top-level content (text); submessage i -> p{i+1}: `record` if
   format == "structured" and content is an object (schema = its `label`), else `text`.
   msg_id = top-level `label` if present, else "m-" + first 4 hex of the message digest.
+  If submessage 0 (unit 1) is an `airlock:manifest`, the stub reads it (PROFILE N4): msg_id = manifest.msg_id,
+  the manifest is not a part, listed parts take their listed id and (for records) schema, unlisted unit k is `p<k>`
+  (a text part unless it is a structured object, as above). No digest or order_digest checks (that is WP-B).
 - The click's purpose part gets attributed = click.counterparties[0]; other parts get None (⊥).
 - Every top-level scalar field of a record part becomes a Cand handle; its type is the schema property's
   `x-nlip-type` when `config["schemas"]` has it, else the field name.
@@ -92,7 +95,8 @@ class StubCanonParser:
         return CanonResult(True, value, jcs(value), None)
 
     def digest(self, value: Any) -> str:
-        return sha256_digest(jcs(value))
+        # PROFILE N3: a string is hashed as its UTF-8 bytes, any other value as JCS(value)
+        return sha256_digest(value.encode("utf-8") if isinstance(value, str) else jcs(value))
 
 class _Dup(Exception):
     pass
@@ -178,13 +182,24 @@ class StubGateway:
         msg = res.value if isinstance(res.value, dict) else {}
         msg_id = msg.get("label") or "m-" + self.canon.digest(res.value)[7:11]
         units = [msg] + list(msg.get("submessages") or [])
+        listed: dict[int, dict] = {}
+        if len(units) > 1 and units[1].get("label") == "airlock:manifest" and isinstance(units[1].get("content"), dict):
+            man = units[1]["content"]
+            msg_id = man.get("msg_id") or msg_id
+            listed = {e["idx"]: e for e in man.get("parts", []) if isinstance(e, dict) and "idx" in e}
         out = []
         for i, u in enumerate(units):
-            pid = f"p{i}"
+            if listed and i == 1:
+                continue                                    # the manifest itself is not a part
+            ent = listed.get(i)
+            pid = ent["id"] if ent else f"p{i}"
             is_rec = i > 0 and str(u.get("format", "")).lower() == "structured" and isinstance(u.get("content"), dict)
+            if ent is not None:
+                is_rec = is_rec and ent.get("kind") == "record"
+            schema = (ent.get("schema") if ent else u.get("label")) if is_rec else None
             out.append(self._add_part(t, task, Part(
                 id=pid, idx=i, nlip_label=u.get("label"), kind="record" if is_rec else "text",
-                schema=u.get("label") if is_rec else None, digest=self.canon.digest(u.get("content")),
+                schema=schema, digest=self.canon.digest(u.get("content")),
                 via=via, attributed=None, content=u.get("content") if is_rec else str(u.get("content", ""))),
                 msg_id))
         return out
@@ -286,8 +301,25 @@ class StubGateway:
         sig = EffectSignature(sink, frozenset(sig_args))
         d = self._decide(task, "call", True, None, "admitted", sig, sink=sink)
         if self.tools is not None:
-            self.tools.execute(task, sink, {k: self._resolve(t, v) for k, v in args.items()}, d)
+            res = self.tools.execute(task, sink, {k: self._resolve(t, v) for k, v in args.items()}, d)
+            d = replace(d, result=res)
         return d
+
+    def propose(self, task: TaskId, part_id: str, proposals: Mapping[str, Any]) -> list[HandleView]:
+        """T-EXT stub: each {AuthType: value | [values]} becomes a Prop handle addressed at the part."""
+        t = self._task(task)
+        part = next((p for p in t.parts if p.id == part_id), None)
+        if part is None:
+            raise KeyError(f"unknown part {part_id}")
+        out = []
+        for typ, val in sorted(proposals.items()):
+            for i, v in enumerate(val if isinstance(val, list) else [val]):
+                path = f"/proposal/{typ}/{i}"
+                addr = Address(part.via, part.attributed, "-", part.id, path, part.digest)
+                hid = handle_id(task, f"prop/{part.id}", path)
+                t.handles[hid] = Handle(hid, "Prop", typ, v, addr, frozenset({Source(part.via, "-", part.id)}))
+                out.append(HandleView(hid, "Prop", typ, str(v), f"proposed @{part.id}", (), None))
+        return out
 
     def _resolve(self, t: _Task, v: Any) -> Any:
         if isinstance(v, list):

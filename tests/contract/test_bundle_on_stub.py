@@ -44,7 +44,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def bundle_for_mode(example):
-    if os.environ.get("AIRLOCK_IMPL", "stub") == "real":
+    if os.environ.get("AIRLOCK_IMPL", "real") == "real":
         return example("vector-bundle.example.json")
     return json.loads((FIXTURES / "stub-bundle.json").read_text(encoding="utf-8"))
 

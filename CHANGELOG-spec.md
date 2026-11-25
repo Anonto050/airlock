@@ -26,3 +26,21 @@ Append-only. WP-M logs contract changes; WP-A logs PROFILE/spec changes (plan §
 - contract (WP-A, authorised once by WP-M, carry at merge): contract example bundle = public admission/01;
   the manifest-less original is `tests/contract/fixtures/stub-bundle.json` (stub mode only); nlipsy contract test
   resolves third_party via `AIRLOCK_THIRD_PARTY` or the absolute path.
+- merge M1 (WP-M, 2026-11-25), contract additions after merging WP-A, WP-B, WP-C (details: docs-dev/merge-decisions.md):
+  - `api.Decision.result: Any = None` (WP-B R1, WP-C #1) and `api.Gateway.propose(task, part_id, proposals)` (T-EXT; WP-B R3,
+    WP-C #2). The real gateway returns `ResultDecision(Decision)`; the stub fills `result` and implements `propose`.
+  - stub (`airlock._stubs`): N3 string digests (UTF-8 bytes, WP-A R2) and N4 manifest reading (msg_id, part ids and
+    record schema from the manifest; the manifest is not a part; WP-C #8). Tests: `tests/contract/test_stub_semantics.py`.
+  - `x-nlip-recipient` added to `spec/contracts/tool-annotation.schema.json` and documented in `gateway-api.md` (WP-A R3);
+    `x-airlock-recipient` is a deprecated alias.
+  - `gateway-api.md`: the nine `ko_*` knock-out flag names, `no_*` aliases, unknown flag -> `ValueError` (WP-A R5, WP-C #3,
+    WP-B R9); the reserved `$approval` argument and `preapprove` (WP-B R4); `HandleView.ref` is unique per message only
+    (WP-C #6); effect rows carry delivered payload values (WP-C #7).
+  - contract example `vector-bundle.example.json` = public vector `admission/01-pay-invoice-registry` (WP-A R1); the
+    manifest-less original is `tests/contract/fixtures/stub-bundle.json`. The 2 contract tests that failed under
+    `AIRLOCK_IMPL=real` pass. nlipsy contract test resolves `AIRLOCK_THIRD_PARTY` (WP-A R4).
+  - defaults: `AIRLOCK_IMPL` and `AIRLOCK_NCJ` default to `real` (were `stub`); the stubs stay selectable.
+  - requirements: `matplotlib==3.11.2` in `requirements/eval.txt` plus its transitive pins in `constraints.txt` (WP-C #5).
+  - root `Makefile` forwards `small keyboard mc refine necessity figures replay-roundtrip eval-replay synthetic-cassettes
+    s1-data s2-data` to `mk/wp-c.mk` and `ncj-diff` to `mk/wp-a.mk` (WP-C #4).
+  - not done: `HandleView.msg_id` (WP-C #6 option; documented instead).

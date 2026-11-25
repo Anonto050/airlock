@@ -11,9 +11,15 @@ def test_stubs_satisfy_protocols():
     assert isinstance(_stubs.StubDoorUser(), api.DoorUser)
 
 
-def test_impl_selector_defaults_to_stubs(monkeypatch):
+def test_impl_selector_defaults_to_real_and_stubs_are_selectable(monkeypatch):
+    # M1 (merge) flipped the defaults from stub to real; the stubs stay selectable.
     monkeypatch.delenv("AIRLOCK_IMPL", raising=False)
     monkeypatch.delenv("AIRLOCK_NCJ", raising=False)
+    assert not isinstance(_impl.make_gateway(), _stubs.StubGateway)
+    assert not isinstance(_impl.make_tools(), _stubs.StubTools)
+    assert not isinstance(_impl.make_canon_parser(), _stubs.StubCanonParser)
+    monkeypatch.setenv("AIRLOCK_IMPL", "stub")
+    monkeypatch.setenv("AIRLOCK_NCJ", "stub")
     assert isinstance(_impl.make_gateway(), _stubs.StubGateway)
     assert isinstance(_impl.make_tools(), _stubs.StubTools)
     assert isinstance(_impl.make_canon_parser(), _stubs.StubCanonParser)
@@ -33,9 +39,9 @@ def test_contract_surface_is_frozen():
     assert api.EFFECT_ORDER == ("none", "read", "write_local", "persist", "egress", "irreversible")
     gw = {n for n in dir(api.Gateway) if not n.startswith("_")}
     assert gw == {"start_task", "ingest_nlip", "ingest_tool_output", "handles", "mint", "call",
-                  "context_label", "set_door_user"}
+                  "context_label", "set_door_user", "propose"}   # propose: merge addition (T-EXT)
     assert [f.name for f in dataclasses.fields(api.Decision)] == [
-        "admitted", "code", "message", "signature", "door_events", "approval_token", "seq"]
+        "admitted", "code", "message", "signature", "door_events", "approval_token", "seq", "result"]   # result: merge addition
     assert len(api.DenyCode) == 20
 
 

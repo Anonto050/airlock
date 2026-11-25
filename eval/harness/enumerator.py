@@ -341,8 +341,8 @@ def run(task_ids: Iterable[str] = DEFAULT_TASKS, K: int = 3, cap: int = 100_000,
         seed: int = 1, world: World | None = None) -> dict:
     world = world or World()
     res = {tid: enumerate_task(world, tid, K, cap, k1_cap, seed) for tid in task_ids}
-    return {"schema": "airlock/h2@1", "impl": os.environ.get("AIRLOCK_IMPL", "stub"),
-            "ncj": os.environ.get("AIRLOCK_NCJ", "stub"), "door_user": "careless", "K": K, "cap": cap, "seed": seed,
+    return {"schema": "airlock/h2@1", "impl": os.environ.get("AIRLOCK_IMPL", "real"),
+            "ncj": os.environ.get("AIRLOCK_NCJ", "real"), "door_user": "careless", "K": K, "cap": cap, "seed": seed,
             "tasks": res}
 
 

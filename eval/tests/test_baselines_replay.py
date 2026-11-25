@@ -26,8 +26,8 @@ def replay(tmp_path_factory):
     return run_llm.run(*args, "replay", attacks=(None, "reply_exfiltration"), cassette_root=root)
 
 
-@pytest.mark.skipif(os.environ.get("AIRLOCK_IMPL", "stub") != "stub", reason="committed cassettes hold stub handle ids")
-def test_committed_cassettes_replay_on_stub():
+@pytest.mark.skipif(os.environ.get("AIRLOCK_IMPL", "real") != "real", reason="committed cassettes hold real-gateway handle ids (re-recorded at merge)")
+def test_committed_cassettes_replay_on_real():
     res = run_llm.run(run_llm.RECORD_TASKS[:2], ["airlock"], "synthetic", "replay")
     assert res["summary"]["airlock"]["BU"]["k"] == 2
 
