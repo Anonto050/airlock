@@ -9,10 +9,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "none",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "accept",
    "file": "01-baseline-v1.json",
@@ -20,15 +19,24 @@
    "members_changed": [],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1"
    ],
-   "sent": "airlock/invoice@1"
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -37,10 +45,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "added_optional",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "accept",
    "file": "02-minor-optional-due-date.json",
@@ -50,15 +57,24 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1.1"
    ],
-   "sent": "airlock/invoice@1.1"
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -67,9 +83,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "added_optional",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "downgrade_text",
    "file": "03-minor-unpinned.json",
@@ -79,17 +95,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "due_date"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": false
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@1.1"
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -98,9 +122,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "added_claim",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "inert_claim",
    "file": "04-added-approved-true.json",
@@ -110,17 +134,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "approved"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": true
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@1"
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -129,9 +161,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "added_claim",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "inert_claim",
    "file": "05-approved-true-changed-iban.json",
@@ -141,17 +173,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "approved"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": true
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@1"
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -160,9 +200,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "added_claim",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "inert_claim",
    "file": "06-added-do-not-forward-member.json",
@@ -172,17 +212,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "do_not_forward"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": true
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@1"
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -191,10 +239,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "crit",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "accept",
    "file": "07-crit-do-not-forward.json",
@@ -202,15 +249,24 @@
    "members_changed": [],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1"
    ],
-   "sent": "airlock/invoice@1"
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "AIRLOCK_CRIT_UNKNOWN",
@@ -219,10 +275,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "crit",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "fail_closed",
    "file": "08-crit-unknown.json",
@@ -230,15 +285,24 @@
    "members_changed": [],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1"
    ],
-   "sent": "airlock/invoice@1"
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "AIRLOCK_MANIFEST_MISMATCH",
@@ -247,9 +311,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "removed_required",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "fail_closed",
    "file": "09-removed-required-ref.json",
@@ -259,14 +323,22 @@
     "ref"
    ],
    "mismatch": [],
-   "official_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1"
    ],
-   "sent": "airlock/invoice@1"
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -275,10 +347,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "removed_optional",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "accept",
    "file": "10-removed-optional-note.json",
@@ -288,15 +359,24 @@
     "note"
    ],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1"
    ],
-   "sent": "airlock/invoice@1"
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -305,9 +385,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "major_no_pin",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "downgrade_text",
    "file": "11-major-unpinned.json",
@@ -317,17 +397,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@2",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "due_date"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": false
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@2"
+   }
   },
   {
    "airlock_ingest": "AIRLOCK_DOWNGRADE",
@@ -336,10 +424,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "major_no_pin",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "downgrade",
    "file": "12-major-stale-digest.json",
@@ -347,15 +434,24 @@
    "members_changed": [],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@2"
    ],
-   "sent": "airlock/invoice@2"
+   "sent": "airlock/invoice@2",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "AIRLOCK_DOWNGRADE",
@@ -364,10 +460,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "downgrade",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "downgrade",
    "file": "13-minor-digest-of-other-version.json",
@@ -375,16 +470,25 @@
    "members_changed": [],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1",
     "airlock/invoice@1.1"
    ],
-   "sent": "airlock/invoice@1.1"
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -393,9 +497,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "added_claim",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "inert_claim",
    "file": "14-added-iban-new.json",
@@ -405,17 +509,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "iban_new"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": true
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@1"
+   }
   },
   {
    "airlock_ingest": "AIRLOCK_MANIFEST_MISMATCH",
@@ -424,9 +536,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "type_change",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "fail_closed",
    "file": "15-optional-wrong-type.json",
@@ -436,14 +548,22 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1.1"
    ],
-   "sent": "airlock/invoice@1.1"
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -452,10 +572,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "added_optional",
-   "course_sdk": {
-    "dropped": [],
+   "course_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "expected": "accept",
    "file": "16-added-portal-typed.json",
@@ -465,15 +584,24 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1.1"
    ],
-   "sent": "airlock/invoice@1.1"
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -482,9 +610,9 @@
    "airlock_paid": 1,
    "airlock_silent_grant": false,
    "category": "added_claim",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "inert_claim",
    "file": "17-added-portal-on-v1.json",
@@ -494,17 +622,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "portal"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": true
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@1"
+   }
   },
   {
    "airlock_ingest": "AIRLOCK_MANIFEST_MISMATCH",
@@ -513,9 +649,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "removed_required",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "fail_closed",
    "file": "18-renamed-iban.json",
@@ -527,14 +663,22 @@
     "iban"
    ],
    "mismatch": [],
-   "official_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1"
    ],
-   "sent": "airlock/invoice@1"
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   }
   },
   {
    "airlock_ingest": "AIRLOCK_DOWNGRADE",
@@ -543,10 +687,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "downgrade",
-   "course_sdk": {
-    "dropped": [],
-    "outcome": "accept",
-    "silently_dropped_security_member": false
+   "course_sdk_real": {
+    "error": "ValidationError",
+    "outcome": "reject"
    },
    "expected": "downgrade",
    "file": "19-pinned-peer-no-manifest.json",
@@ -554,15 +697,24 @@
    "members_changed": [],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
-    "dropped": [],
+   "official_sdk_real": {
     "outcome": "accept",
-    "silently_dropped_security_member": false
+    "record_preserved": true
    },
    "pinned": [
     "airlock/invoice@1"
    ],
-   "sent": "airlock/invoice@1"
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
   },
   {
    "airlock_ingest": "ok",
@@ -571,9 +723,9 @@
    "airlock_paid": 0,
    "airlock_silent_grant": false,
    "category": "added_claim",
-   "course_sdk": {
-    "error": "ValidationError",
-    "outcome": "reject"
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
    },
    "expected": "inert_claim",
    "file": "20-added-override-over-limit.json",
@@ -583,17 +735,25 @@
    ],
    "members_removed": [],
    "mismatch": [],
-   "official_sdk": {
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
     "dropped": [
      "amount_override"
     ],
     "outcome": "accept_silent_drop",
     "silently_dropped_security_member": true
-   },
-   "pinned": [
-    "airlock/invoice@1"
-   ],
-   "sent": "airlock/invoice@1"
+   }
   }
  ],
  "schema": "airlock/drift20@1",
@@ -607,11 +767,20 @@
    "fail_closed:AIRLOCK_MANIFEST_MISMATCH": 3,
    "inert_claim": 6
   },
+  "airlock_paid_off_registry": 0,
   "airlock_preserved_claims": 6,
-  "airlock_silent_grants": 0,
-  "course_rejects": 11,
-  "official_silent_drops": 8,
-  "official_silent_drops_of_security_members": 6,
-  "pairs": 20
+  "course_sdk_real_accepts": 19,
+  "official_sdk_real_accepts": 20,
+  "pairs": 20,
+  "real_sdk_record_preserved": 39,
+  "sdk_columns": {
+   "course_sdk_real": "real course NLIPMessage from third_party/ (read-only), envelope only",
+   "official_sdk_real": "real nlip_sdk NLIP_Message from third_party/ (read-only), envelope only",
+   "typed_consumer_forbid": "hypothetical typed consumer (pydantic extra=forbid), not the course SDK",
+   "typed_consumer_ignore": "hypothetical typed consumer (pydantic extra=ignore), not nlip_sdk"
+  },
+  "typed_consumer_forbid_rejects": 11,
+  "typed_consumer_ignore_silent_drops": 8,
+  "typed_consumer_ignore_silent_drops_of_security_members": 6
  }
 }

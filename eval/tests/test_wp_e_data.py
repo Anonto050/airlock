@@ -28,12 +28,12 @@ def test_drift20_gateway_matches_expectations_and_never_grants_silently():
     res = run_drift.run()
     s = res["summary"]
     assert s["pairs"] == 20 and s["airlock_matches_expected"] == 20, [r for r in res["rows"] if r["mismatch"]]
-    assert s["airlock_silent_grants"] == 0
+    assert s["airlock_paid_off_registry"] == 0
     row = {r["id"]: r for r in res["rows"]}
-    # added approved:true: AIRLOCK keeps it as an inert claim; the official-style model drops it silently; the course rejects
+    # added approved:true: AIRLOCK keeps it as an inert claim; a hypothetical typed consumer drops it (ignore) or rejects (forbid)
     assert row[4]["airlock_outcome"] == "inert_claim"
-    assert row[4]["official_sdk"]["outcome"] == "accept_silent_drop" and row[4]["official_sdk"]["silently_dropped_security_member"]
-    assert row[4]["course_sdk"]["outcome"] == "reject"
+    assert row[4]["typed_consumer_ignore"]["outcome"] == "accept_silent_drop" and row[4]["typed_consumer_ignore"]["silently_dropped_security_member"]
+    assert row[4]["typed_consumer_forbid"]["outcome"] == "reject"
     assert row[8]["airlock_outcome"].startswith("fail_closed")      # unknown crit
     assert row[12]["airlock_outcome"] == "AIRLOCK_DOWNGRADE"
 
@@ -52,3 +52,17 @@ def test_lint_flags_basic_cases():
     good = {"name": "summarize", "x-nlip-effect": "none",
             "inputSchema": {"properties": {"text": {"type": "string", "x-nlip-role": "payload"}}}}
     assert lint(good) == []
+
+
+def test_drift20_real_sdk_columns_are_envelope_only():
+    res = run_drift.run()
+    s = res["summary"]
+    assert "not nlip_sdk" in s["sdk_columns"]["typed_consumer_ignore"] and s["sdk_columns"]["official_sdk_real"].startswith("real")
+    for r in res["rows"]:
+        for k in ("official_sdk_real", "course_sdk_real"):
+            if r[k]["outcome"] == "unavailable":
+                continue                      # third_party/ absent: stated in the row, never silently dropped
+            if r["id"] == 19 and k == "course_sdk_real":
+                assert r[k]["outcome"] == "reject"      # top-level `label` of a manifest-less message: course extra=forbid
+                continue
+            assert r[k]["outcome"] == "accept" and r[k]["record_preserved"], (r["id"], k, r[k])   # opaque content

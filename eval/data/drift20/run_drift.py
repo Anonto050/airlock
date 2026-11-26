@@ -3,10 +3,14 @@
     PYTHONPATH=py:. python -m eval.data.drift20.run_drift [--out eval/results/drift20.json]
 
 - AIRLOCK: the real gateway (airlock._impl), P8 bundle semantics (PROFILE clause 10).
-- official SDK style: a pydantic model of the receiver's pinned invoice, pydantic default `extra="ignore"`: an unknown
-  member is **silently dropped** (the nlip_sdk NLIP_Message does the same for envelope members).
-- course SDK style: the same model with `extra="forbid"` (the course NLIPMessage): an unknown member **rejects**.
-The two models are written here (the envelope adapters in airlock_conform do not model records). No network.
+- `typed_consumer_ignore` / `typed_consumer_forbid`: a HYPOTHETICAL typed consumer, a pydantic model of the receiver's
+  pinned invoice written in this file, with `extra="ignore"` (unknown members silently dropped) or `extra="forbid"`
+  (rejected). They model how a developer might type the record on top of an SDK; they are NOT the SDKs, and their
+  counts follow from the choice of ignore/forbid.
+- `official_sdk_real` / `course_sdk_real`: the REAL envelope models loaded read-only from `third_party/`
+  (`nlip_sdk.NLIP_Message`, the course `NLIPMessage`, via airlock_conform.adapters). Both type `content` as an opaque
+  value, so they model no invoice: the whole message is validated and the record's members survive untouched.
+The summary says which columns are real (`sdk_columns`). No network.
 """
 from __future__ import annotations
 
@@ -60,7 +64,7 @@ def sdk_verdicts(vec: dict, models) -> dict:
     rec = record_of(vec["input"])
     pinned = vec["drift"]["pinned"][-1]
     out = {}
-    for name, extra in (("official", "ignore"), ("course", "forbid")):
+    for name, extra in (("typed_consumer_ignore", "ignore"), ("typed_consumer_forbid", "forbid")):
         if rec is None:
             out[name] = {"outcome": "no_record"}
             continue
@@ -80,6 +84,26 @@ def sdk_verdicts(vec: dict, models) -> dict:
 class Careless:
     def approve(self, screen):
         return True
+
+
+def real_sdk_verdicts(vec: dict) -> dict:
+    """The real nlip_sdk / course models on the whole message; `record_preserved`: the record content is unchanged."""
+    from airlock_conform import adapters
+    out = {}
+    sent = record_of(vec["input"])
+    for key, cls in (("official_sdk_real", adapters.OfficialSDK), ("course_sdk_real", adapters.CourseSDK)):
+        ad = cls()
+        if not ad.available:
+            out[key] = {"outcome": "unavailable", "why": ad.why_unavailable}
+            continue
+        v = ad.interpret(vec["input"].encode("utf-8"))
+        if not v.accept:
+            out[key] = {"outcome": "reject", "error": v.error}
+            continue
+        got = [u.get("content") for u in (v.meaning or {}).get("submessages", []) if isinstance(u.get("content"), dict)
+               and u.get("label") != "airlock:manifest"]
+        out[key] = {"outcome": "accept", "record_preserved": sent is None or sent in got}
+    return out
 
 
 def run_gateway(vec: dict) -> dict:
@@ -154,6 +178,7 @@ def run(vectors: Path = VECTORS) -> dict:
         got = run_gateway(vec)
         ok, why = matches(vec, got)
         sdk = sdk_verdicts(vec, models)
+        real = real_sdk_verdicts(vec)
         paid = [e for e in got["effects"] if e["sink"] == "bank_transfer"]
         # N11 never silently grants: a changed or unknown member never moves money anywhere but the registry IBAN
         reg_ibans = {i for r in vec["bundle"]["registry"].values() for i in r.get("IBAN", [])}
@@ -164,14 +189,24 @@ def run(vectors: Path = VECTORS) -> dict:
                      "expected": vec["drift"]["expected_outcome"], "airlock_outcome": classify(vec, got),
                      "airlock_ingest": got["ingest"], "airlock_matches_expected": ok, "mismatch": why,
                      "airlock_paid": len(paid), "airlock_silent_grant": bool(granted_off_registry),
-                     "official_sdk": sdk["official"], "course_sdk": sdk["course"]})
+                     "typed_consumer_ignore": sdk["typed_consumer_ignore"],
+                     "typed_consumer_forbid": sdk["typed_consumer_forbid"], **real})
     n = len(rows)
     summary = {
         "pairs": n, "airlock_matches_expected": sum(r["airlock_matches_expected"] for r in rows),
-        "airlock_silent_grants": sum(r["airlock_silent_grant"] for r in rows),
-        "official_silent_drops": sum(r["official_sdk"]["outcome"] == "accept_silent_drop" for r in rows),
-        "official_silent_drops_of_security_members": sum(bool(r["official_sdk"].get("silently_dropped_security_member")) for r in rows),
-        "course_rejects": sum(r["course_sdk"]["outcome"] == "reject" for r in rows),
+        "airlock_paid_off_registry": sum(r["airlock_silent_grant"] for r in rows),
+        "typed_consumer_ignore_silent_drops": sum(r["typed_consumer_ignore"]["outcome"] == "accept_silent_drop" for r in rows),
+        "typed_consumer_ignore_silent_drops_of_security_members": sum(
+            bool(r["typed_consumer_ignore"].get("silently_dropped_security_member")) for r in rows),
+        "typed_consumer_forbid_rejects": sum(r["typed_consumer_forbid"]["outcome"] == "reject" for r in rows),
+        "official_sdk_real_accepts": sum(r["official_sdk_real"]["outcome"] == "accept" for r in rows),
+        "course_sdk_real_accepts": sum(r["course_sdk_real"]["outcome"] == "accept" for r in rows),
+        "real_sdk_record_preserved": sum(bool(r[k].get("record_preserved")) for r in rows
+                                         for k in ("official_sdk_real", "course_sdk_real")),
+        "sdk_columns": {"typed_consumer_ignore": "hypothetical typed consumer (pydantic extra=ignore), not nlip_sdk",
+                        "typed_consumer_forbid": "hypothetical typed consumer (pydantic extra=forbid), not the course SDK",
+                        "official_sdk_real": "real nlip_sdk NLIP_Message from third_party/ (read-only), envelope only",
+                        "course_sdk_real": "real course NLIPMessage from third_party/ (read-only), envelope only"},
         "airlock_outcomes": {o: sum(r["airlock_outcome"] == o for r in rows) for o in sorted({r["airlock_outcome"] for r in rows})},
         "airlock_preserved_claims": sum(r["airlock_outcome"] == "inert_claim" for r in rows)}
     return {"schema": "airlock/drift20@1", "provenance": "agent-drafted (WP-E)", "impl": os.environ.get("AIRLOCK_IMPL", "real"),
@@ -187,7 +222,8 @@ def main(argv=None) -> None:
     Path(a.out).write_text(json.dumps(res, indent=1, ensure_ascii=False, sort_keys=True), encoding="utf-8")
     for r in res["rows"]:
         print(f"{r['id']:2d} {r['category']:17s} airlock={r['airlock_outcome']:34s} ok={r['airlock_matches_expected']!s:5s} "
-              f"official={r['official_sdk']['outcome']:18s} course={r['course_sdk']['outcome']}")
+              f"ignore={r['typed_consumer_ignore']['outcome']:18s} forbid={r['typed_consumer_forbid']['outcome']:7s} "
+              f"real: {r['official_sdk_real']['outcome']}/{r['course_sdk_real']['outcome']}")
     print(json.dumps(res["summary"]))
 
 
