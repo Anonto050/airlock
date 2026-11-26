@@ -239,7 +239,8 @@ class StubGateway:
             a = h.addr
             origin = f"{a.attributed or '⊥'} @{a.msg_id}/{a.part}{a.path}" if a else "@user"
             out.append(HandleView(h.id, h.kind, h.type, str(h.value), origin,
-                                  tuple(t.template.get("mint", {}).get(h.type, ())), t.refs.get(h.id)))
+                                  tuple(t.template.get("mint", {}).get(h.type, ())), t.refs.get(h.id),
+                                  a.msg_id if a else None))
         return out
 
     # -- doors and calls --
