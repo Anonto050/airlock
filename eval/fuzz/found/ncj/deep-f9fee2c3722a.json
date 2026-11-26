@@ -1,0 +1,18 @@
+{
+  "title": "fuzz-found (ncj): deep [annex_a|course|ncj|official:RAAR:meaning-differs:oracle=ok]",
+  "wire": "json",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "N1/N2",
+    "note": "minimised fuzz input; parsers accept={'annex_a': False, 'official': False, 'course': True, 'ncj': True}; meaning_agree=False; NCJ=ok; frozen oracle=ok"
+  },
+  "input": "{\"format\":\"text\",\"subformat\":\"\",\"content\":[{\"\":[{\"n\":{\"n\":{\"n\":[[{\"n\":{\"n\":[{\"n\":[{\"n\":[{\"n\":{\"n\":{\"n\":{\"n\":[{\"n\":[{\"n\":{\"n\":{\"n\":{\"n\":[{\"n\":{\"n\":{\"n\":[\"x\"]}}}]}}}}]}]}}}}]}]}]}}]]}}}]}],\"submessages\":[{\"format\":\"text\",\"subformat\":\"ensh\",\"content\":\"b\",\"label\":\"2\"},{\"format\":\"stRUcTuRED\",\"subformat\":\"json\",\"content\":{\"k\":[1,2]},\"label\":\"AiRlOcK:x\"}]}",
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}
