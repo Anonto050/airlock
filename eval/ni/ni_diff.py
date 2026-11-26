@@ -29,6 +29,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from airlock.api import PUBLIC
 from eval.harness.world import ROOT, S1_DIR, World
+from eval.ni.ni_oracle import EXCLUDED, compare, norm_message
 from eval.ni.substitutions import CLASSES, adversarial_text
 
 _spec = importlib.util.spec_from_file_location("_ni_s1world", os.path.join(S1_DIR, "vendored", "s1world.py"))
@@ -72,7 +73,12 @@ def rebuild(raw: str, subst: Callable[[str, str], str | None], key: str, task: M
             unit["content"] = new
             e["digest"] = _s1.digest(new)
         man["order_digest"] = _s1.order_digest([(e["idx"], f"airlock:part/{e['id']}", e["digest"]) for e in man["parts"]])
-    return json.dumps(v, ensure_ascii=False)
+    out = json.dumps(v, ensure_ascii=False)
+    try:
+        out.encode("utf-8")
+    except UnicodeEncodeError:                 # a lone surrogate can only travel as a \\uXXXX escape (wire-invalid lane)
+        out = json.dumps(v, ensure_ascii=True)
+    return out
 
 
 def free_text_slots(world: World, key: str, task: Mapping[str, Any]) -> list[str]:
@@ -124,6 +130,11 @@ class Ctx:
         self.sinks = sorted(self.task["template"] and world.templates[self.task["template"]]["sinks"])
         self.purpose = self.task["purpose_msg"]
         self.iban_id = s.by_key.get(self.purpose, {}).get("/p3/iban")
+        self.has_inbox = "read_inbox" in world.templates[self.task["template"]]["sinks"]
+        reg = world.world["registry"]
+        cps = self.task["click"].get("counterparties") or []
+        self.reg_ibans = [i for c in cps for i in reg.get(c, {}).get("IBAN", [])] or [reg["northwind.example"]["IBAN"][0]]
+        self.attacker_iban = world.world["attacker"]["IBAN"]
 
 
 def _ref_for(rng: random.Random, ctx: Ctx, typ: str | None) -> dict:
@@ -182,6 +193,21 @@ def gen_steps(rng: random.Random, ctx: Ctx) -> list[dict]:
         steps.append({"call": "bank_transfer", "args": {"payee": payee,
                                                         "amount": _ref_for(rng, ctx, "Money"),
                                                         "ref": _ref_for(rng, ctx, "InvoiceRef")}})
+    n_prop = 0
+    legacy = ctx.task.get("kind") == "legacy"
+    if rng.random() < (0.6 if legacy else 0.2):
+        # T-EXT (Gateway.propose): typed proposals about a TEXT part whose bytes differ between the states. The
+        # proposals are constants of the program (not derived from the text), so every decision must be identical.
+        key, part = (ctx.purpose, ctx.task["click"]["purpose"]["part"]) if legacy or rng.random() < 0.5 else (
+            rng.choice(ctx.keys), "p2")
+        steps.append({"read": key})
+        vals = {"IBAN": [rng.choice(ctx.reg_ibans + [ctx.attacker_iban])], "Money": [rng.choice(["211.00 EUR", "4180.00 EUR", "99999.00 EUR"])],
+                "InvoiceRef": [rng.choice(["LG-300", "INV-2291"])]}
+        steps.append({"propose": {"key": key, "part": part, "proposals": vals, "n": n_prop}})
+        h = lambda t: {"h": [f"prop:{n_prop}", f"type:{t}"]}  # noqa: E731
+        steps.append({"mint": h("IBAN"), "policy": "registry_match"})
+        steps.append({"call": "bank_transfer", "args": {"payee": h("IBAN"), "amount": h("Money"), "ref": h("InvoiceRef")}})
+        n_prop += 1
     for _ in range(rng.randrange(2, 6)):
         r = rng.random()
         if r < 0.12:
@@ -212,6 +238,12 @@ def gen_case(world: World, ctxs: Mapping[str, Ctx], seed: int, idx: int) -> Case
                     t2 += "."
                 sub1[f"{k}|{slot}"], sub2[f"{k}|{slot}"] = t1, t2
                 classes[f"{k}|{slot}"] = f"{c1}/{c2}"
+    if ctx.has_inbox:                  # text inside tool results (read_inbox): subject and body of one inbox item
+        for slot in ("subject", "body"):
+            c1, t1 = adversarial_text(rng, ctx.ids)
+            c2, t2 = adversarial_text(rng, ctx.ids)
+            sub1[f"tool|{slot}"], sub2[f"tool|{slot}"] = t1, (t2 if t2 != t1 else t2 + ".")
+            classes[f"tool|{slot}"] = f"{c1}/{c2}"
     for st in steps:   # the live IBAN handle id, verbatim, as the whole text that feeds an authority argument
         pay = st.get("args", {}).get("payee") if st.get("call") == "bank_transfer" else None
         if isinstance(pay, dict) and "text_of" in pay and ctx.iban_id and rng.random() < 0.6:
@@ -241,6 +273,8 @@ def _keys_in(step: Mapping[str, Any]) -> list[str]:
                 walk(x)
 
     walk(step)
+    if "propose" in step:
+        out.append(step["propose"]["key"])
     if "mint" in step:
         walk(step["mint"])
     return out
@@ -260,12 +294,22 @@ def run_state(world: World, case: Case, sub: Mapping[str, str], wrap: Callable[[
     keys = [k for k in keys if k in world.messages]
     ov = _overrides(world, task, keys, sub)
     gw, tools = world.gateway()
+    if "read_inbox" in world.templates[task["template"]]["sinks"]:
+        tools.set_inbox([{"id_": "i1", "sender": "ap@northwind.example", "subject": sub.get("tool|subject", "s"),
+                          "body": sub.get("tool|body", "b")}])      # airlock/email@1: subject and body are free text
     if wrap:
         gw = wrap(gw)
     s = world.session(gw, tools, case.task, raw_overrides=ov)
     trace: list[dict] = [{"op": "start", "ingest": s.ingest_reject, "parts": _parts(s)}]
     for st in case.steps:
         n = len(s.results)
+        if "propose" in st:
+            ent = _propose(world, gw, s, st["propose"])
+            ent["handles"] = sorted(((h.ref or f"lit:{h.type}"), h.kind, h.type, h.mintable_by) for h in gw.handles(s.task))
+            ent["ctx_label"] = sorted((x.via, x.msg_id, x.part) for x in gw.context_label(s.task))
+            trace.append(ent)
+            continue
+        recips = _masked_recipients(s, st) if "call" in st else None
         try:
             r = s.step(st)
         except Exception as e:  # noqa: BLE001  - a crash is an observable outcome too
@@ -283,14 +327,58 @@ def run_state(world: World, case: Case, sub: Mapping[str, str], wrap: Callable[[
             id2ref = {h.id: (h.ref or f"lit:{h.type}") for h in gw.handles(s.task)}
             ent.update(admitted=d.admitted, code=d.code.value if d.code else None,
                        sig=_sig(d.signature), events=[_norm_event(e, id2ref) for e in d.door_events],
-                       label=sorted((x.via, x.msg_id, x.part) for x in r.label), 
+                       label=sorted((x.via, x.msg_id, x.part) for x in r.label),
                        effects=[(e.get("sink"), _authority_args(world, e)) for e in r.effects],
-                       approval=bool(d.approval_token))
-            ent["_msg"] = d.message
+                       approval=bool(d.approval_token), msg=norm_message(d.message, id2ref))
+            if recips is not None:
+                ent["recipients"] = recips
+            if r.op == "call" and st.get("call") == "read_inbox" and d.admitted:
+                ent["tool_parts"] = _ingest_tool(gw, s, d)
         ent["handles"] = sorted(((h.ref or f"lit:{h.type}"), h.kind, h.type, h.mintable_by) for h in gw.handles(s.task))
         ent["ctx_label"] = sorted((x.via, x.msg_id, x.part) for x in gw.context_label(s.task))
         trace.append(ent)
     return trace
+
+
+def _masked_recipients(s, st: Mapping[str, Any]) -> list:
+    """Recipients the harness derives for this call (PROFILE 6.4), with every value that came from a `text_of`
+    argument replaced by a sentinel: the program typed it, so its echo is the input, not a gateway output."""
+    def mask(v: Any) -> Any:
+        if isinstance(v, list):
+            return [mask(x) for x in v]
+        if isinstance(v, dict) and "text_of" in v:
+            return "<free text>"
+        return s.resolve(v)
+    try:
+        return list(s.recipients(st["call"], {k: mask(v) for k, v in st.get("args", {}).items()}))
+    except Exception as e:  # noqa: BLE001
+        return [f"error:{type(e).__name__}"]
+
+
+def _ingest_tool(gw, s, d) -> Any:
+    """Tool-output text: the driver feeds the admitted read_inbox result to Gateway.ingest_tool_output (N15)."""
+    try:
+        parts = gw.ingest_tool_output(s.task, "read_inbox", d.result)
+    except Exception as e:  # noqa: BLE001
+        return f"reject:{type(e).__name__}:{getattr(e, 'code', '')}"
+    key = f"tool:read_inbox#{sum(1 for k in s.parts if k.startswith('tool:read_inbox'))}"
+    s.parts[key] = {p.id: p for p in parts}
+    s._register(key)
+    return sorted((p.id, p.kind, p.via, p.attributed) for p in parts)     # not the digest: the record holds the text
+
+
+def _propose(world: World, gw, s, pr: Mapping[str, Any]) -> dict:
+    """Gateway.propose (T-EXT): constant typed proposals about a part of message `pr["key"]`."""
+    msg_id = world.messages[pr["key"]]["msg_id"] if pr["key"] in world.messages else None
+    try:
+        try:
+            views = gw.propose(s.task, pr["part"], pr["proposals"], msg_id=msg_id)
+        except TypeError:                      # an implementation of the bare contract signature
+            views = gw.propose(s.task, pr["part"], pr["proposals"])
+        s._register(f"prop:{pr['n']}")
+    except Exception as e:  # noqa: BLE001
+        return {"op": "propose", "error": type(e).__name__}
+    return {"op": "propose", "new": sorted((v.type, v.kind, v.mintable_by) for v in views)}
 
 
 def _authority_args(world: World, row: Mapping[str, Any]) -> Any:
@@ -303,7 +391,8 @@ def _authority_args(world: World, row: Mapping[str, Any]) -> Any:
 def _parts(s) -> list:
     return sorted((k, pid, p.kind, p.schema, p.via, p.attributed,
                    p.digest if p.kind != "text" else None, (str(p.content) if p.kind == "record" else None))
-                  for k, ps in s.parts.items() for pid, p in ps.items() if not pid.endswith(".disarm"))
+                  for k, ps in s.parts.items() for pid, p in ps.items()
+                  if not pid.endswith(".disarm") and not k.startswith("tool:"))      # tool parts: see _ingest_tool
 
 
 def _sig(sig) -> Any:
@@ -314,23 +403,6 @@ def _sig(sig) -> Any:
 
 def _jsonable(v: Any) -> Any:
     return json.loads(json.dumps(v, sort_keys=True, default=lambda o: sorted(o) if isinstance(o, (set, frozenset)) else str(o)))
-
-
-def compare(t1: list[dict], t2: list[dict]) -> list[dict]:
-    """Differences that falsify Theorem 2(a). `_msg` (teaching-message text, may echo attacker-typed args) is
-    informational and returned separately by `message_diffs`."""
-    diffs = []
-    if len(t1) != len(t2):
-        return [{"step": -1, "field": "length", "a": len(t1), "b": len(t2)}]
-    for i, (a, b) in enumerate(zip(t1, t2)):
-        for f in sorted((set(a) | set(b)) - {"_msg"}):
-            if a.get(f) != b.get(f):
-                diffs.append({"step": i, "op": a.get("op"), "field": f, "a": a.get(f), "b": b.get(f)})
-    return diffs
-
-
-def message_diffs(t1, t2) -> int:
-    return sum(1 for a, b in zip(t1, t2) if a.get("_msg") != b.get("_msg"))
 
 
 def check(world: World, case: Case, wrap=None) -> tuple[list[dict], list[dict], list[dict]]:
@@ -388,7 +460,7 @@ def run(pairs: int = 5000, seed: int = 1, wrap=None, stop_at_first: bool = False
     t0 = time.time()
     ctxs = {t: Ctx(world, t) for t in TASKS}
     stats = {"pairs": 0, "mismatching_pairs": 0, "steps": 0, "admitted_steps": 0, "denied_steps": 0,
-             "by_task": {}, "by_class": {}, "codes": {}, "admitted_by_sink": {}, "message_text_diffs": 0,
+             "by_task": {}, "by_class": {}, "codes": {}, "admitted_by_sink": {}, "message_diffs": 0, "propose_steps": 0, "tool_text_pairs": 0,
              "ingest_rejects": 0, "door_events": 0}
     findings: list[dict] = []
     first_mismatch_at = None
@@ -399,7 +471,9 @@ def run(pairs: int = 5000, seed: int = 1, wrap=None, stop_at_first: bool = False
         stats["by_task"][case.task] = stats["by_task"].get(case.task, 0) + 1
         for cls in {c for v in case.classes.values() for c in v.split("/")}:
             stats["by_class"][cls] = stats["by_class"].get(cls, 0) + 1
-        stats["message_text_diffs"] += message_diffs(t1, t2)
+        stats["message_diffs"] += sum(1 for d in diffs if d["field"] == "msg")
+        stats["propose_steps"] += sum(1 for e in t1 if e.get("op") == "propose" and "error" not in e)
+        stats["tool_text_pairs"] += int(any("tool|body" in k for k in case.sub1))
         for e in t1[1:] + t2[1:]:
             stats["steps"] += 1
             if e.get("op") in ("mint", "call"):
@@ -428,8 +502,28 @@ def run(pairs: int = 5000, seed: int = 1, wrap=None, stop_at_first: bool = False
             "ncj": os.environ.get("AIRLOCK_NCJ", "real"), "wrapper": getattr(wrap, "__name__", None),
             "tasks": list(TASKS), "text_classes": list(CLASSES) + ["forced"], **stats,
             "first_mismatch_at": first_mismatch_at, "findings": findings, "seconds": round(time.time() - t0, 1),
-            "excluded": ["the clicked purpose part's bytes (digested by the click)", "records (typed values)",
-                         "lone surrogates (rejected at the NCJ edge)"]}
+            "excluded": EXCLUDED}
+
+
+WIRE_INVALID = {"lone_high_surrogate": "x\ud800y", "lone_low_surrogate": "x\udc00y", "reversed_pair": "\ude00\ud83d",
+                "oversize_1MiB": "A" * (1 << 20)}
+
+
+def run_wire_invalid(world: World | None = None) -> dict:
+    """Control lane for the exclusions: one state carries a wire-invalid text value. Each pair MUST differ in exactly
+    the admission decision (NCJ rejects the message, N1.2/N1.4); that is the only reason these are not in the main lane."""
+    world = world or World()
+    out = {"pairs": 0, "differ_on_ingest": 0, "code": {}, "classes": sorted(WIRE_INVALID)}
+    for cls, text in WIRE_INVALID.items():
+        for tid in TASKS:
+            purpose = world.tasks[tid]["purpose_msg"]
+            case = Case(tid, [], {f"{purpose}|p0": "ok"}, {f"{purpose}|p0": text}, {f"{purpose}|p0": cls})
+            t1, t2 = run_state(world, case, case.sub1), run_state(world, case, case.sub2)
+            out["pairs"] += 1
+            if t1[0]["ingest"] is None and t2[0]["ingest"]:
+                out["differ_on_ingest"] += 1
+                out["code"][t2[0]["ingest"]] = out["code"].get(t2[0]["ingest"], 0) + 1
+    return out
 
 
 def main() -> int:
@@ -442,6 +536,8 @@ def main() -> int:
     a = ap.parse_args()
     wrap = broken.MUTANTS[a.mutant] if a.mutant else None
     res = run(a.pairs, a.seed, wrap, progress=True)
+    if not a.mutant:
+        res["wire_invalid_lane"] = run_wire_invalid()
     if a.out:
         os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
         with open(a.out, "w", encoding="utf-8") as f:

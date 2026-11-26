@@ -68,6 +68,41 @@ class ManifestWordGateway(_Wrap):
         return self._inner.ingest_nlip(task, raw, via)
 
 
+class ExactIdLookupGateway(IdLookupGateway):
+    """RARE trigger: coerces only a string that IS a live handle id (anchored), not one that merely contains it. Shows
+    how many pairs the harness needs when the bug fires on about one text in a few hundred."""
+
+    def _coerce(self, task: str, v: Any) -> Any:
+        if isinstance(v, str) and HANDLE_ID.fullmatch(v) and v in {h.id for h in self._inner.handles(task)}:
+            return {"$handle": v}
+        if isinstance(v, list):
+            return [self._coerce(task, x) for x in v]
+        return v
+
+
+class MessageEchoGateway(_Wrap):
+    """Echoes free text into the teaching message: appends the first 30 bytes of the latest ingested text part to every
+    Decision.message (a deny message that quotes the document, the classic injection-feedback channel)."""
+
+    def ingest_nlip(self, task: str, raw: bytes, via: str):
+        parts = self._inner.ingest_nlip(task, raw, via)
+        texts = [p.content for p in parts if p.kind == "text" and isinstance(p.content, str)]
+        if texts:
+            self.__dict__["_last_text"] = texts[-1]
+        return parts
+
+    def _echo(self, d):
+        import dataclasses
+        t = self.__dict__.get("_last_text", "")[:30]
+        return dataclasses.replace(d, message=f"{d.message} (context: {t})") if t else d
+
+    def call(self, task: str, sink: str, args: Mapping[str, Any]):
+        return self._echo(self._inner.call(task, sink, args))
+
+    def mint(self, task: str, handle: Any, policy: str):
+        return self._echo(self._inner.mint(task, handle, policy))
+
+
 def _named(cls):
     def make(gw):
         return cls(gw)
@@ -76,4 +111,5 @@ def _named(cls):
 
 
 MUTANTS = {"id_lookup": _named(IdLookupGateway), "inband_label": _named(InBandLabelGateway),
-           "manifest_word": _named(ManifestWordGateway)}
+           "manifest_word": _named(ManifestWordGateway), "message_echo": _named(MessageEchoGateway),
+           "exact_id_lookup": _named(ExactIdLookupGateway)}
