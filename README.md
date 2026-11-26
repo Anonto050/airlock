@@ -5,8 +5,8 @@
 
 This repository holds the implementation of AIRLOCK, our project for the SafeOSE Hackathon.
 
-> **Status:** under construction (Nov 24 – Dec 1, 2026). The commands below are
-> the target workflow. Each one starts working when its part of the code lands.
+> **Status:** under construction (Nov 24 – Dec 1, 2026). "What you need" and "Reproduce" list what works
+> today; "Planned" lists what does not exist yet.
 
 ## The idea in 30 seconds
 
@@ -43,45 +43,37 @@ LaTeX paper build (`acmart`, `pdflatex`; the paper is Markdown in `paper/` for n
 **No API keys are needed** to reproduce the results: recorded LLM responses are
 in the repo (currently synthetic placeholders for the LLM runs).
 
-## Reproduce in 4 steps
+## Reproduce (venv path, works today)
 
 ```bash
-# 1. Get the code (with the pinned third-party repos)
-git clone --recurse-submodules https://github.com/Anonto050/airlock.git
-cd airlock
-
-# 2. Build everything (first run: 10–15 min)
-make setup
-
-# 3. Quick check (≈ 5 min): tests plus a small version of the evaluation
-make test
-make small
-
-# 4. Full evaluation (≈ 60–75 min): rebuilds every table and figure from recorded data
-make eval-replay
+git clone <repo-url> airlock && cd airlock
+make bootstrap                                   # .venv with Python 3.15
+.venv/bin/pip install -r requirements/eval.txt   # matplotlib, for figures
+make test-contracts test-a test-b                # seconds
+make test-c test-acceptance                      # about 2 min and 80 s
+make small                                       # about 6 s
+make figures                                     # Figs 1-5 (PDF + SVG) into eval/results/figs/
+make -f mk/wp-f.mk demo-replay                   # two-pane demo on http://127.0.0.1:8765
+make eval-replay                                 # about 9 min: results and figures from recorded data
 ```
 
-Results go to `eval/results/` and figures to `eval/figures/`.
-Times were measured on an M2 Pro laptop with 16 GB of RAM.
+Times were measured on an Apple-silicon Mac (2026-11-26). Results go to `eval/results/` and figures to
+`eval/results/figs/`. Every claim, command, expected result and runtime is in [ARTIFACT.md](ARTIFACT.md).
+`eval/results/differential.json` is committed; regenerating it needs a `third_party/` checkout
+(`AIRLOCK_THIRD_PARTY=/path make -f mk/wp-f.mk ncj-diff`), which this repo does not vendor.
 
-### Other useful commands
+### Other commands that work
 
 | Command | What it does |
 |---|---|
-| `make demo-replay` | Two-pane demo of an attack being blocked (no keys needed) |
-| `make conform URL=…` | Check whether an NLIP server reads messages safely |
-| `make paper` | Build the paper PDF |
+| `make -f mk/wp-f.mk demo-replay` / `demo-cli` | Two-pane demo of attacks being blocked; the same trace as text (no keys) |
+| `make -f mk/wp-f.mk paper-md` | Fill the paper's `{{macros}}` from the results (the paper is Markdown for now) |
 
-### Optional: run with live LLMs
+### Planned, not available yet
 
-Only needed if you want to re-record the LLM runs. This costs money.
-
-```bash
-cp .env.example .env       # then add your API keys to .env
-make eval-live             # asks for confirmation before spending
-```
-
-`.env` is git-ignored, so your keys are never committed.
+`make setup` (Docker images), `make conform URL=...`, `make paper` (needs `acmart`), and `make eval-live` (re-record LLM
+runs on VT ARC with an `ARC_API_KEY`, or on a local Ollama model; no paid API is involved, so it costs no dollars).
+Recorded LLM responses are synthetic placeholders until those runs exist. `.env` is git-ignored.
 
 ## Repository layout
 

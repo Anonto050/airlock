@@ -12,12 +12,14 @@ is a portable contract in the message and tool definitions that independent impl
 - ρ1: a fake invoice paid to a real vendor within `where`; a wrong document or vendor at the click (the ρ1 fixtures).
 - "Zero prompts" is partly by construction; the ablation is the evidence, and deferrals are reported.
 - The registry-update process (A6) is TCB and unevaluated.
-- Evidence limits: bounded enumeration and small-scope model checking are evidence, not proof; 23 % of sampled model
-  traces use T-LIT and are skipped by refinement (merge-decisions (d)); no multi-counterparty model world.
+- Evidence limits: bounded enumeration and small-scope model checking are evidence, not proof; refinement skips
+  {{RefineSkipped}} of {{RefineSampled}} sampled traces it cannot concretise (T-LIT, merge-decisions (d)); the model has
+  no multi-counterparty world. TODO(merge): both limits change if WP-E's refinement and multi-world model check land;
+  re-read `numbers.tex` and edit this bullet.
 - Scenarios are self-built; replay is exact only for shipped prompts; both implementations are agent-assisted.
 - Not run here: real-LLM evaluation, NI differential, fuzzers, clean-room TS checker, live conformance servers.
 - Future work (one sentence): holds or outboxes for irreversible sinks.
 
 **Upstream status:** TODO, only PRs a team member actually opened (`paper/upstream/`).
 
-**Conclusion.** One click, two doors, zero prompts. TODO final numbers after real runs.
+**Conclusion.** One click, two doors; zero in-task prompts on the headline templates. TODO final numbers after real runs.

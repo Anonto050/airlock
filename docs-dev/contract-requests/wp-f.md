@@ -23,3 +23,6 @@ reads it. WP-M may prefer to make `eval-replay` depend on `ncj-diff` instead.
 ## 2026-11-26 #4 LaTeX
 `acmart.cls` and `pdflatex` are not on this machine; `paper/` is Markdown (`paper/main.md` + `paper/sections/`).
 A later step should port it to `acmart` `sigconf` and add the `make paper` page check.
+
+## 2026-11-26 #5 third_party
+The differential harness (WP-A, `airlock_conform/adapters.py`) defaults to an absolute path outside the repo and the repo has no `.gitmodules`. Please vendor or pin a `third_party/` checkout (or document the fetch), and make `make ncj-diff` fail with a message when a reader is missing. WP-F added the check in `mk/wp-f.mk ncj-diff` and a guard in Fig. 2.

@@ -8,13 +8,13 @@ example message (take from `eval/scenarios/s1_invoice/messages.json`, record r01
 payload) and `x-nlip-type`; a parameter that takes authority is a *socket* that names the shapes it accepts.
 
 **4.3 Templates and the purpose click.** The only in-task human input: document (fixes the purpose digest),
-registry vendor (fixes the counterparty), `share` declaration. *One click, two doors, zero prompts.*
+registry vendor (fixes the counterparty), `share` declaration. *One click, two doors; zero in-task prompts on the headline templates.*
 
 **4.4 The typing box and theorems.** Four shapes (Text ○, Prop ◇, Cand △, Trust □), eight rules (T-TEXT, T-REC, T-EXT,
 T-LIT, T-MINT, T-CALL, T-OUT, T-RECALL). Thm 1: an admitted authority argument is traceable to a logged mint.
 Thm 2: Text bytes never change a decision (teaching messages are built from typed data only). Thm 3: data leaves only
-through logged declassification. Assumptions: TODO list from §A.4. Known limitation: raw literals (T-LIT) at
-`@user` have no faithful concretisation in the model, so refinement skips them (469 of 1,966 `pay` traces).
+through logged declassification. Assumptions: TODO list from §A.4. Known limitation: refinement skips the traces it cannot concretise ({{RefineSkipped}} of {{RefineSampled}} sampled in the
+current `refine.json`; see §7). TODO(merge): if WP-E's T-LIT replay is merged, this becomes 0.
 
 **4.5 Refurbished classics.** Smuggling normalisation (N1-N3), nosniff-style rendering (N14), Trusted Types
 (sockets), same-origin (same-record rule), Verification of Payee (registry match), BLP declassification (Door 2).
