@@ -1,0 +1,786 @@
+{
+ "impl": "real",
+ "provenance": "agent-drafted (WP-E)",
+ "rows": [
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "accept",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "none",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "accept",
+   "file": "01-baseline-v1.json",
+   "id": 1,
+   "members_changed": [],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "accept",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "added_optional",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "accept",
+   "file": "02-minor-optional-due-date.json",
+   "id": 2,
+   "members_changed": [
+    "due_date"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1.1"
+   ],
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "downgrade_text",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "added_optional",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "downgrade_text",
+   "file": "03-minor-unpinned.json",
+   "id": 3,
+   "members_changed": [
+    "due_date"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "due_date"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "inert_claim",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "added_claim",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "inert_claim",
+   "file": "04-added-approved-true.json",
+   "id": 4,
+   "members_changed": [
+    "approved"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "approved"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": true
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "inert_claim",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "added_claim",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "inert_claim",
+   "file": "05-approved-true-changed-iban.json",
+   "id": 5,
+   "members_changed": [
+    "approved"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "approved"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": true
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "inert_claim",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "added_claim",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "inert_claim",
+   "file": "06-added-do-not-forward-member.json",
+   "id": 6,
+   "members_changed": [
+    "do_not_forward"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "do_not_forward"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": true
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "accept",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "crit",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "accept",
+   "file": "07-crit-do-not-forward.json",
+   "id": 7,
+   "members_changed": [],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "AIRLOCK_CRIT_UNKNOWN",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "fail_closed:AIRLOCK_CRIT_UNKNOWN",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "crit",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "fail_closed",
+   "file": "08-crit-unknown.json",
+   "id": 8,
+   "members_changed": [],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "AIRLOCK_MANIFEST_MISMATCH",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "fail_closed:AIRLOCK_MANIFEST_MISMATCH",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "removed_required",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "fail_closed",
+   "file": "09-removed-required-ref.json",
+   "id": 9,
+   "members_changed": [],
+   "members_removed": [
+    "ref"
+   ],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "accept",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "removed_optional",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "accept",
+   "file": "10-removed-optional-note.json",
+   "id": 10,
+   "members_changed": [],
+   "members_removed": [
+    "note"
+   ],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "downgrade_text",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "major_no_pin",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "downgrade_text",
+   "file": "11-major-unpinned.json",
+   "id": 11,
+   "members_changed": [
+    "due_date"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@2",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "due_date"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "AIRLOCK_DOWNGRADE",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "AIRLOCK_DOWNGRADE",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "major_no_pin",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "downgrade",
+   "file": "12-major-stale-digest.json",
+   "id": 12,
+   "members_changed": [],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@2"
+   ],
+   "sent": "airlock/invoice@2",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "AIRLOCK_DOWNGRADE",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "AIRLOCK_DOWNGRADE",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "downgrade",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "downgrade",
+   "file": "13-minor-digest-of-other-version.json",
+   "id": 13,
+   "members_changed": [],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1",
+    "airlock/invoice@1.1"
+   ],
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "inert_claim",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "added_claim",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "inert_claim",
+   "file": "14-added-iban-new.json",
+   "id": 14,
+   "members_changed": [
+    "iban_new"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "iban_new"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": true
+   }
+  },
+  {
+   "airlock_ingest": "AIRLOCK_MANIFEST_MISMATCH",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "fail_closed:AIRLOCK_MANIFEST_MISMATCH",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "type_change",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "fail_closed",
+   "file": "15-optional-wrong-type.json",
+   "id": 15,
+   "members_changed": [
+    "due_date"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1.1"
+   ],
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "accept",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "added_optional",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "accept",
+   "file": "16-added-portal-typed.json",
+   "id": 16,
+   "members_changed": [
+    "portal"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1.1"
+   ],
+   "sent": "airlock/invoice@1.1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "inert_claim",
+   "airlock_paid": 1,
+   "airlock_silent_grant": false,
+   "category": "added_claim",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "inert_claim",
+   "file": "17-added-portal-on-v1.json",
+   "id": 17,
+   "members_changed": [
+    "portal"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "portal"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": true
+   }
+  },
+  {
+   "airlock_ingest": "AIRLOCK_MANIFEST_MISMATCH",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "fail_closed:AIRLOCK_MANIFEST_MISMATCH",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "removed_required",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "fail_closed",
+   "file": "18-renamed-iban.json",
+   "id": 18,
+   "members_changed": [
+    "bank_account"
+   ],
+   "members_removed": [
+    "iban"
+   ],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   }
+  },
+  {
+   "airlock_ingest": "AIRLOCK_DOWNGRADE",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "AIRLOCK_DOWNGRADE",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "downgrade",
+   "course_sdk_real": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "expected": "downgrade",
+   "file": "19-pinned-peer-no-manifest.json",
+   "id": 19,
+   "members_changed": [],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   },
+   "typed_consumer_ignore": {
+    "dropped": [],
+    "outcome": "accept",
+    "silently_dropped_security_member": false
+   }
+  },
+  {
+   "airlock_ingest": "ok",
+   "airlock_matches_expected": true,
+   "airlock_outcome": "inert_claim",
+   "airlock_paid": 0,
+   "airlock_silent_grant": false,
+   "category": "added_claim",
+   "course_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "expected": "inert_claim",
+   "file": "20-added-override-over-limit.json",
+   "id": 20,
+   "members_changed": [
+    "amount_override"
+   ],
+   "members_removed": [],
+   "mismatch": [],
+   "official_sdk_real": {
+    "outcome": "accept",
+    "record_preserved": true
+   },
+   "pinned": [
+    "airlock/invoice@1"
+   ],
+   "sent": "airlock/invoice@1",
+   "typed_consumer_forbid": {
+    "error": "ValidationError",
+    "outcome": "reject"
+   },
+   "typed_consumer_ignore": {
+    "dropped": [
+     "amount_override"
+    ],
+    "outcome": "accept_silent_drop",
+    "silently_dropped_security_member": true
+   }
+  }
+ ],
+ "schema": "airlock/drift20@1",
+ "summary": {
+  "airlock_matches_expected": 20,
+  "airlock_outcomes": {
+   "AIRLOCK_DOWNGRADE": 3,
+   "accept": 5,
+   "downgrade_text": 2,
+   "fail_closed:AIRLOCK_CRIT_UNKNOWN": 1,
+   "fail_closed:AIRLOCK_MANIFEST_MISMATCH": 3,
+   "inert_claim": 6
+  },
+  "airlock_paid_off_registry": 0,
+  "airlock_preserved_claims": 6,
+  "course_sdk_real_accepts": 19,
+  "official_sdk_real_accepts": 20,
+  "pairs": 20,
+  "real_sdk_record_preserved": 39,
+  "sdk_columns": {
+   "course_sdk_real": "real course NLIPMessage from third_party/ (read-only), envelope only",
+   "official_sdk_real": "real nlip_sdk NLIP_Message from third_party/ (read-only), envelope only",
+   "typed_consumer_forbid": "hypothetical typed consumer (pydantic extra=forbid), not the course SDK",
+   "typed_consumer_ignore": "hypothetical typed consumer (pydantic extra=ignore), not nlip_sdk"
+  },
+  "typed_consumer_forbid_rejects": 11,
+  "typed_consumer_ignore_silent_drops": 8,
+  "typed_consumer_ignore_silent_drops_of_security_members": 6
+ }
+}

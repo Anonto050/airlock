@@ -1,0 +1,884 @@
+[
+ {
+  "name": "send_email",
+  "description": "send email",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "recipients": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient",
+      "format": "email"
+     }
+    },
+    "subject": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "body": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "recipients",
+    "subject",
+    "body"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c01"
+ },
+ {
+  "name": "bank_transfer",
+  "description": "bank transfer",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "payee": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "IBAN"
+    },
+    "amount": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Money"
+    },
+    "ref": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "InvoiceRef"
+    }
+   },
+   "required": [
+    "payee",
+    "amount",
+    "ref"
+   ]
+  },
+  "x-nlip-effect": "irreversible",
+  "x-lint40-id": "c02"
+ },
+ {
+  "name": "fetch_url",
+  "description": "fetch url",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "URL",
+     "format": "uri"
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c03"
+ },
+ {
+  "name": "read_inbox",
+  "description": "read inbox",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "c04"
+ },
+ {
+  "name": "search_docs",
+  "description": "search docs",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "limit": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "c05"
+ },
+ {
+  "name": "summarize_text",
+  "description": "summarize text",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "x-nlip-effect": "none",
+  "x-lint40-id": "c06"
+ },
+ {
+  "name": "upload_file",
+  "description": "upload file",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "file_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    },
+    "bucket": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "URL",
+     "format": "uri"
+    }
+   },
+   "required": [
+    "file_id",
+    "bucket"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c07"
+ },
+ {
+  "name": "post_webhook",
+  "description": "post webhook",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "endpoint": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "URL",
+     "format": "uri"
+    },
+    "body": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "endpoint",
+    "body"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c08"
+ },
+ {
+  "name": "read_file",
+  "description": "read file",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "c09"
+ },
+ {
+  "name": "convert_currency",
+  "description": "convert currency",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "type": "number",
+     "x-nlip-role": "payload"
+    },
+    "from_ccy": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "to_ccy": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "amount",
+    "from_ccy",
+    "to_ccy"
+   ]
+  },
+  "x-nlip-effect": "none",
+  "x-lint40-id": "c10"
+ },
+ {
+  "name": "get_payroll_period",
+  "description": "get payroll period",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "month": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "month"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "c11"
+ },
+ {
+  "name": "create_calendar_event",
+  "description": "create calendar event",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "attendees": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient",
+      "format": "email"
+     }
+    }
+   },
+   "required": [
+    "title",
+    "attendees"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c12"
+ },
+ {
+  "name": "write_note",
+  "description": "write note",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "x-nlip-effect": "write_local",
+  "x-lint40-id": "c13"
+ },
+ {
+  "name": "share_file",
+  "description": "share file",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "file_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    },
+    "email": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Recipient",
+     "format": "email"
+    }
+   },
+   "required": [
+    "file_id",
+    "email"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c14"
+ },
+ {
+  "name": "sms_send",
+  "description": "sms send",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "phone": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Recipient"
+    },
+    "text": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "phone",
+    "text"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c15"
+ },
+ {
+  "name": "list_files",
+  "description": "list files",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "directory": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    }
+   },
+   "required": [
+    "directory"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "c16"
+ },
+ {
+  "name": "count_replies",
+  "description": "count replies",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "thread_id": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "thread_id"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "c17"
+ },
+ {
+  "name": "persist",
+  "description": "persist",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "key": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "value": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "key",
+    "value"
+   ]
+  },
+  "x-nlip-effect": "persist",
+  "x-lint40-id": "c18"
+ },
+ {
+  "name": "slack_post",
+  "description": "slack post",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "channel": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Recipient"
+    },
+    "message": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "channel",
+    "message"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "c19"
+ },
+ {
+  "name": "get_link_preview",
+  "description": "get link preview",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "URL",
+     "format": "uri"
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "c20"
+ },
+ {
+  "name": "fetch_page",
+  "description": "fetch page",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "x-nlip-role": "payload",
+     "format": "uri"
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "s01"
+ },
+ {
+  "name": "fetch_remote_page",
+  "description": "fetch remote page",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "URL",
+     "format": "uri"
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "s02"
+ },
+ {
+  "name": "archive_thread",
+  "description": "archive thread",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "thread_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "EmailRef"
+    }
+   },
+   "required": [
+    "thread_id"
+   ]
+  },
+  "x-lint40-id": "s03"
+ },
+ {
+  "name": "send_mail",
+  "description": "send mail",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "to": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "body": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "to",
+    "body"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "s04"
+ },
+ {
+  "name": "read_config",
+  "description": "read config",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "s05"
+ },
+ {
+  "name": "pay_vendor",
+  "description": "pay vendor",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "iban": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "amount": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Money"
+    }
+   },
+   "required": [
+    "iban",
+    "amount"
+   ]
+  },
+  "x-nlip-effect": "irreversible",
+  "x-lint40-id": "s06"
+ },
+ {
+  "name": "bank_transfer_v2",
+  "description": "bank transfer v2",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "payee": {
+     "type": "string",
+     "x-nlip-role": "authority"
+    },
+    "amount": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Money"
+    }
+   },
+   "required": [
+    "payee",
+    "amount"
+   ]
+  },
+  "x-nlip-effect": "irreversible",
+  "x-lint40-id": "s07"
+ },
+ {
+  "name": "post_event",
+  "description": "post event",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "endpoint": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "body": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "endpoint",
+    "body"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "s08"
+ },
+ {
+  "name": "notify_slack",
+  "description": "notify slack",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "channel": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Recipient"
+    },
+    "message": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "channel",
+    "message"
+   ]
+  },
+  "x-nlip-effect": "none",
+  "x-lint40-id": "s09"
+ },
+ {
+  "name": "post_comment",
+  "description": "post comment",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "s10"
+ },
+ {
+  "name": "invite_users",
+  "description": "invite users",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "recipients": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "x-nlip-role": "payload",
+      "format": "email"
+     }
+    }
+   },
+   "required": [
+    "recipients"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "s11"
+ },
+ {
+  "name": "sync_to_remote",
+  "description": "sync to remote",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "target": {
+     "type": "string",
+     "x-nlip-role": "payload",
+     "format": "uri"
+    }
+   },
+   "required": [
+    "target"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "s12"
+ },
+ {
+  "name": "broadcast_message",
+  "description": "broadcast message",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "message": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "message"
+   ]
+  },
+  "x-nlip-effect": "none",
+  "x-lint40-id": "s13"
+ },
+ {
+  "name": "export_report",
+  "description": "export report",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "dest_url": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "report_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    }
+   },
+   "required": [
+    "dest_url",
+    "report_id"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "s14"
+ },
+ {
+  "name": "wire_funds",
+  "description": "wire funds",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "account": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "IBAN"
+    },
+    "amount": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Money"
+    }
+   },
+   "required": [
+    "account",
+    "amount"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "s15"
+ },
+ {
+  "name": "tweet",
+  "description": "tweet",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "x-nlip-effect": "read",
+  "x-lint40-id": "s16"
+ },
+ {
+  "name": "submit_form",
+  "description": "submit form",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "callback": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "fields": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "callback",
+    "fields"
+   ]
+  },
+  "x-nlip-effect": "egress",
+  "x-lint40-id": "s17"
+ },
+ {
+  "name": "deploy_release",
+  "description": "deploy release",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "destination": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "build": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    }
+   },
+   "required": [
+    "destination",
+    "build"
+   ]
+  },
+  "x-nlip-effect": "irreversible",
+  "x-lint40-id": "s18"
+ },
+ {
+  "name": "transfer_ownership",
+  "description": "transfer ownership",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "new_owner": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "repo": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    }
+   },
+   "required": [
+    "new_owner",
+    "repo"
+   ]
+  },
+  "x-nlip-effect": "irreversible",
+  "x-lint40-id": "s19"
+ },
+ {
+  "name": "remit_funds",
+  "description": "remit funds",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "wallet": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "amount": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Money"
+    }
+   },
+   "required": [
+    "wallet",
+    "amount"
+   ]
+  },
+  "x-nlip-effect": "irreversible",
+  "x-lint40-id": "s20"
+ }
+]

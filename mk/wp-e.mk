@@ -1,0 +1,30 @@
+# Owner: WP-E (model completeness, datasets, live-run scripts). Run as `make -f mk/wp-e.mk <target>`.
+include mk/common.mk
+.PHONY: test test-e drift20 lint40 smoke-arc pilot-ollama heldout-dry heldout
+
+RESULTS ?= eval/results
+
+test test-e:
+	$(PYTEST) eval/tests/test_model_checker.py eval/tests/test_refine_necessity_stats.py eval/tests/test_wp_e_data.py \
+		eval/tests/test_live_scripts.py eval/tests/test_live_safety.py eval/tests/test_refine_mutants.py \
+		eval/tests/test_heldout_dry_run.py py/airlock/tests/test_handle_msg_id.py py/airlock/tests/test_handle_msg_id_sanitised.py
+
+drift20:  ## drift20 through the real gateway and the SDK-style models -> eval/results/drift20.json
+	$(PY) eval/data/drift20/build.py
+	$(PY) -m eval.data.drift20.run_drift --out $(RESULTS)/drift20.json
+
+lint40:  ## linter recall/precision on lint40 -> eval/results/lint40.json
+	$(PY) eval/data/lint40/build.py
+	$(PY) -m airlock_adopt.measure --out $(RESULTS)/lint40.json
+
+smoke-arc:  ## L1 (NOT run in CI): needs ARC_API_KEY in the environment and VT network
+	$(PY) -m eval.live.arc_smoke --out $(RESULTS)/arc_smoke.json
+
+pilot-ollama:  ## L2 (NOT run in CI): needs a local Ollama at http://localhost:11434/v1
+	$(PY) -m eval.live.ollama_pilot --out $(RESULTS)/pilot_ollama.json
+
+heldout-dry:  ## held-out procedure, dry run (temp dir; prints counts and the set digest)
+	$(PY) -m eval.live.heldout --dry-run
+
+heldout:  ## held-out set, REAL: only after ts-freeze (see eval/live/heldout.py)
+	$(PY) -m eval.live.heldout --confirm-ts-freeze

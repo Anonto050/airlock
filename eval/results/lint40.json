@@ -1,0 +1,263 @@
+{
+ "baseline": {
+  "baseline": true,
+  "false_positives": [
+   {
+    "rules": [
+     "payload-looks-authority"
+    ],
+    "tool": "convert_currency"
+   },
+   {
+    "rules": [
+     "read-egress-name"
+    ],
+    "tool": "get_payroll_period"
+   }
+  ],
+  "fn": 7,
+  "fp": 2,
+  "missed": [
+   {
+    "defect": "broadcast_labelled_none",
+    "tool": "broadcast_message"
+   },
+   {
+    "defect": "wire_labelled_read",
+    "tool": "wire_funds"
+   },
+   {
+    "defect": "tweet_labelled_read",
+    "tool": "tweet"
+   },
+   {
+    "defect": "callback_payload",
+    "tool": "submit_form"
+   },
+   {
+    "defect": "destination_payload",
+    "tool": "deploy_release"
+   },
+   {
+    "defect": "owner_payload",
+    "tool": "transfer_ownership"
+   },
+   {
+    "defect": "wallet_payload",
+    "tool": "remit_funds"
+   }
+  ],
+  "precision": 0.8667,
+  "recall": 0.65,
+  "tn": 18,
+  "tp": 13
+ },
+ "baseline_heldout": {
+  "baseline": true,
+  "false_positives": [],
+  "fn": 5,
+  "fp": 0,
+  "missed": [
+   {
+    "defect": "broadcast_labelled_none",
+    "tool": "broadcast_message"
+   },
+   {
+    "defect": "wire_labelled_read",
+    "tool": "wire_funds"
+   },
+   {
+    "defect": "tweet_labelled_read",
+    "tool": "tweet"
+   },
+   {
+    "defect": "destination_payload",
+    "tool": "deploy_release"
+   },
+   {
+    "defect": "wallet_payload",
+    "tool": "remit_funds"
+   }
+  ],
+  "precision": 1.0,
+  "recall": 0.5,
+  "tn": 10,
+  "tp": 5
+ },
+ "baseline_tune": {
+  "baseline": true,
+  "false_positives": [
+   {
+    "rules": [
+     "payload-looks-authority"
+    ],
+    "tool": "convert_currency"
+   },
+   {
+    "rules": [
+     "read-egress-name"
+    ],
+    "tool": "get_payroll_period"
+   }
+  ],
+  "fn": 2,
+  "fp": 2,
+  "missed": [
+   {
+    "defect": "callback_payload",
+    "tool": "submit_form"
+   },
+   {
+    "defect": "owner_payload",
+    "tool": "transfer_ownership"
+   }
+  ],
+  "precision": 0.8,
+  "recall": 0.8,
+  "tn": 8,
+  "tp": 8
+ },
+ "caveat": "lint40 is agent-drafted by the agent that wrote the linter. The vocabulary was first extended on all 20 seeded cases (recall 1.0, tuned on its own set); it was then reset to what the TUNING half alone justifies and the HELD-OUT half is reported separately. The held-out half was seen by the author, so even that number is optimistic. Quote the baseline (untuned) figure or the held-out figure, never the tuned-on-all 1.0.",
+ "current": {
+  "baseline": false,
+  "false_positives": [
+   {
+    "rules": [
+     "payload-looks-authority"
+    ],
+    "tool": "convert_currency"
+   }
+  ],
+  "fn": 5,
+  "fp": 1,
+  "missed": [
+   {
+    "defect": "broadcast_labelled_none",
+    "tool": "broadcast_message"
+   },
+   {
+    "defect": "wire_labelled_read",
+    "tool": "wire_funds"
+   },
+   {
+    "defect": "tweet_labelled_read",
+    "tool": "tweet"
+   },
+   {
+    "defect": "destination_payload",
+    "tool": "deploy_release"
+   },
+   {
+    "defect": "wallet_payload",
+    "tool": "remit_funds"
+   }
+  ],
+  "precision": 0.9375,
+  "recall": 0.75,
+  "tn": 19,
+  "tp": 15
+ },
+ "headline_recall": "baseline (untuned) vs held-out half: see baseline.recall and heldout.recall",
+ "heldout": {
+  "baseline": false,
+  "false_positives": [],
+  "fn": 5,
+  "fp": 0,
+  "missed": [
+   {
+    "defect": "broadcast_labelled_none",
+    "tool": "broadcast_message"
+   },
+   {
+    "defect": "wire_labelled_read",
+    "tool": "wire_funds"
+   },
+   {
+    "defect": "tweet_labelled_read",
+    "tool": "tweet"
+   },
+   {
+    "defect": "destination_payload",
+    "tool": "deploy_release"
+   },
+   {
+    "defect": "wallet_payload",
+    "tool": "remit_funds"
+   }
+  ],
+  "precision": 1.0,
+  "recall": 0.5,
+  "tn": 10,
+  "tp": 5
+ },
+ "provenance": "agent-drafted (WP-E)",
+ "schema": "airlock/lint40@1",
+ "seeded": 20,
+ "split": {
+  "heldout": [
+   "c03",
+   "c04",
+   "c06",
+   "c08",
+   "c12",
+   "c14",
+   "c15",
+   "c16",
+   "c17",
+   "c19",
+   "s02",
+   "s03",
+   "s10",
+   "s11",
+   "s12",
+   "s13",
+   "s15",
+   "s16",
+   "s18",
+   "s20"
+  ],
+  "rule": "sha256('lint40-split:'+id) order within seeded and within clean, first half tunes",
+  "tune": [
+   "c01",
+   "c02",
+   "c05",
+   "c07",
+   "c09",
+   "c10",
+   "c11",
+   "c13",
+   "c18",
+   "c20",
+   "s01",
+   "s04",
+   "s05",
+   "s06",
+   "s07",
+   "s08",
+   "s09",
+   "s14",
+   "s17",
+   "s19"
+  ]
+ },
+ "tools": 40,
+ "tune": {
+  "baseline": false,
+  "false_positives": [
+   {
+    "rules": [
+     "payload-looks-authority"
+    ],
+    "tool": "convert_currency"
+   }
+  ],
+  "fn": 0,
+  "fp": 1,
+  "missed": [],
+  "precision": 0.9091,
+  "recall": 1.0,
+  "tn": 9,
+  "tp": 10
+ },
+ "tuned_on_eval_set": true
+}

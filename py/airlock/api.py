@@ -76,6 +76,7 @@ class HandleView:               # what the LLM adapter may render (display value
     origin: str                 # e.g. "northwind INV-2291 @m-7f3a/p2"
     mintable_by: tuple[str, ...]
     ref: str | None = None      # WP-M addition: "/<part id>/<path>" so drivers resolve bundle "h-of:<ref>" (P0.2); None for literals
+    msg_id: str | None = None   # WP-E addition (additive, optional): the message the handle came from; None for literals
 
 # ---- sockets, signatures, templates ----------------------------------------
 class AuthSocket(TypedDict):

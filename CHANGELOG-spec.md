@@ -44,3 +44,9 @@ Append-only. WP-M logs contract changes; WP-A logs PROFILE/spec changes (plan §
   - root `Makefile` forwards `small keyboard mc refine necessity figures replay-roundtrip eval-replay synthetic-cassettes
     s1-data s2-data` to `mk/wp-c.mk` and `ncj-diff` to `mk/wp-a.mk` (WP-C #4).
   - not done: `HandleView.msg_id` (WP-C #6 option; documented instead).
+
+## WP-E (2026-11-26)
+
+- `HandleView.msg_id: str | None = None` (additive, optional, last field): the message a handle was minted from, so drivers
+  need no handle-table diff; `None` for click and template literals. Filled by the real gateway and the stub
+  (`py/airlock/api.py`, `gateway.py`, `_stubs.py`; test `py/airlock/tests/test_handle_msg_id.py`). Closes the merge decision "HandleView.msg_id not added".
