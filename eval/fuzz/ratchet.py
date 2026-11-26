@@ -72,6 +72,30 @@ def append_vector(kind: str, cls: str, signature: str, raw: bytes, details: dict
     return rel
 
 
+def append_disarm(rec: dict, disarmed: str, found_dir: str | os.PathLike | None = None) -> str:
+    """One failing disarm-vs-renderer reproducer: `input` (markdown), the disarm output, and per renderer what survived.
+    The vector says what MUST hold (no problem in any renderer); `observed` records today's failure."""
+    root = Path(found_dir) if found_dir else FOUND
+    d = root / "disarm"
+    d.mkdir(parents=True, exist_ok=True)
+    kinds = sorted({p.split(" ")[0] + "-" + p.split(" ")[1] if " " in p else p
+                    for ps in rec["problems"].values() for p in ps})
+    name = f"{'+'.join(kinds)[:40].replace('<', '').replace('>', '')}-{_sha(rec['input'].encode())[:12]}.json"
+    path = d / name
+    rel = f"disarm/{name}"
+    if path.exists():
+        return rel
+    vec = {"title": f"disarm-found: {', '.join(kinds)}", "kind": "disarm", "input": rec["input"], "markers": rec["markers"],
+           "expect": {"problems": []},
+           "observed": {"disarmed": disarmed, "problems": {k: v for k, v in sorted(rec["problems"].items())}},
+           "source": {"document": "eval/fuzz", "clause": "PROFILE C4 / N14", "note": "reproducer found by eval.fuzz.disarm_fuzz.sweep"}}
+    text = json.dumps(vec, indent=2, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8")
+    with open(root / "MANIFEST", "a", encoding="utf-8") as f:
+        f.write(f"{_sha(text.encode())}  {rel}\n")
+    return rel
+
+
 def verify(found_dir: str | os.PathLike | None = None) -> list[str]:
     """Problems: a listed file missing or modified, or a vector file absent from the manifest."""
     root = Path(found_dir) if found_dir else FOUND
