@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 from airlock_ncj import make_canon_parser
 from eval.fuzz import ncj_fuzz, ratchet, spec_oracle
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 FOUND = ROOT / "eval" / "fuzz" / "found"
 
 
@@ -19,10 +19,42 @@ def tmp_found(tmp_path_factory):
     return d, res
 
 
-def test_ncj_agrees_with_spec_oracle_on_accept_reject(tmp_found):
+def test_ncj_agrees_with_spec_oracle_on_accept_reject_and_code(tmp_found):
+    """Scope: N1-shaped mutations of five base envelopes (not a proof over all inputs). The oracle has its own
+    tokenizer; multi-violation inputs follow the precedence documented in eval/fuzz/spec_oracle.py (P1..P4)."""
     _, res = tmp_found
     assert res["inputs"] > 400
     assert res["ncj_vs_oracle_accept_mismatches"] == 0, res["ncj_bugs"]
+    assert res["ncj_vs_oracle_code_mismatches"] == 0, res["ncj_vs_oracle_code_examples"]
+
+
+def test_n2_canonical_bytes_are_a_fixpoint(tmp_found):
+    assert tmp_found[1]["n2_fixpoint_failures"] == 0
+
+
+def test_oracle_matches_every_public_ncj_vector():
+    """The oracle itself is checked against the committed spec vectors (accept/reject and code), independently of NCJ."""
+    root = ROOT / "spec" / "vectors" / "public" / "ncj"
+    n = 0
+    for f in sorted(root.glob("*.json")):
+        v = json.loads(f.read_text(encoding="utf-8"))
+        exp = v.get("airlock", {}).get("expect", {}).get("ncj")
+        if exp is None or v.get("wire", "json") != "json":
+            continue
+        raw = v["input"].encode("utf-8", "surrogatepass") if "input" in v else bytes.fromhex(v["input_hex"])
+        assert spec_oracle.verdict(raw) == {"ok": "ok"}.get(exp, exp), f.name
+        n += 1
+    assert n >= 60
+
+
+def test_oracle_precedence_cases():
+    dup_then_number = b'{"format":"text","subformat":"en","content":9007199254740993,"CONTENT":1}'
+    assert spec_oracle.verdict(dup_then_number) == "AIRLOCK_CANON_INVALID"           # number is met first (P1)
+    number_after_dup = b'{"a":{"x":1,"X":2},"b":9007199254740993,"format":"text","subformat":"en","content":"c"}'
+    assert spec_oracle.verdict(number_after_dup) == "AIRLOCK_CANON_DUP"              # inner object closes first (P1)
+    alias_vs_shape = b'{"format":"text","subformat":"en","content":"x","message_type":"a","messagetype":"b","submessages":[null]}'
+    assert spec_oracle.verdict(alias_vs_shape) == "AIRLOCK_CANON_DUP"                # envelope before shape (P3 < P4)
+    assert spec_oracle.verdict(b'{"a":1}\n{}') == "AIRLOCK_CANON_INVALID"
 
 
 def test_disagreement_signatures_found(tmp_found):

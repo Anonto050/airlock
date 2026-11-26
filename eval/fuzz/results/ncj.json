@@ -26,7 +26,9 @@
   "weird_value"
  ],
  "ncj_vs_oracle_accept_mismatches": 0,
- "ncj_vs_oracle_code_mismatches": 9,
+ "ncj_vs_oracle_code_mismatches": 0,
+ "ncj_vs_oracle_code_examples": [],
+ "n2_fixpoint_failures": 0,
  "ncj_bugs": [],
  "found": [
   {
@@ -169,7 +171,7 @@
   {
    "class": "big_subs",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_DUP",
-   "count": 9,
+   "count": 14,
    "minimized": "{\"messagetype\":\"control\",\"format\":\"text\",\"subformat\":\"english\",\"content\":\"x\",\"message_type\":\"x\",\"submessages\":[{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"0\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"1\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"2\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"3\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"4\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"5\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"6\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"7\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"8\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"9\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"10\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"11\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"12\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"13\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"14\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"15\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"16\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"17\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"18\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"19\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"20\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"21\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"22\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"23\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"24\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"25\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"26\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"27\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"28\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"29\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"30\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"31\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"32\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"33\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"34\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"35\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"36\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"37\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"38\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"39\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"40\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"41\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"42\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"43\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"44\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"45\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"46\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"47\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"48\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"49\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"50\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"51\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"52\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"53\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"54\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"55\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"56\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"57\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"58\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"59\"},{\"format\":\"text\",\"subformat\":\"\",\"content\":\"64\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"65\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"66\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"67\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"68\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"69\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"70\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"71\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"72\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"73\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"74\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"75\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"76\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"77\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"78\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"79\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"80\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"81\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"82\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"83\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"84\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"85\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"86\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"87\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"88\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"89\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"95\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"96\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"97\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"98\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"103\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"104\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"105\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"106112\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"113\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"114\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"115\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"116\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"117\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"118\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"119\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"120\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"121\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"122\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"123\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"124\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"125\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"126\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"127\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"128\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"129\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"130\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"131\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"132\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"133\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"134\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"135\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"136\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"137\"},{\"format\":\"text\",\"subformat\":\"enen\",\"content\":\"142\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"143\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"144\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"145\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"146\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"147\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"148\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"149\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"150\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"151\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"152\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"153\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"154\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"155\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"156\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"157\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"158\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"159\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"160\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"161\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"162\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"163\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"164\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"165\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"166\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"167\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"168\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"169\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"170\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"171\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"172\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"173\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"174\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"175\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"176\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"177\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"178\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"179\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"180\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"181\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"182\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"183\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"184\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"185\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"186\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"187\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"188\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"189\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"190\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"191\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"192\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"193\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"194\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"195\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"196\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"197\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"198\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"199\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"200\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"201\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"202\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"203\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"204\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"205\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"206\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"207\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"208\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"209\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"210222\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"223\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"224\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"225\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"226\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"227\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"228\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"229\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"230\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"231\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"232\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"233\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"234\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"235\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"236\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"237\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"238\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"239\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"240\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"241\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"242\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"243\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"244\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"245\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"246\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"247\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"248\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"249\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"250\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"251\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"252\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"253\"},{\"format\":\"text\",\"subformat\":\"en\",\"content\":\"254\"}]}",
    "accept": {
     "annex_a": false,
@@ -184,7 +186,7 @@
   {
    "class": "big_subs",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_INVALID",
-   "count": 38,
+   "count": 33,
    "minimized": "{\"\":\"\",\"format\":\"\",\"subformat\":\"\",\"content\":\"\",\"submessages\":[{\"format\":\"text\",\"subformat\":\"\",\"content\":\"a\",\"es\":[{\"cont\":\"der\"}],\"ｆor\":[]}]}",
    "accept": {
     "annex_a": false,
@@ -728,7 +730,7 @@
   {
    "class": "dup_key",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_DUP",
-   "count": 65,
+   "count": 64,
    "minimized": "{\"Subformat\":\"\",\"format\":\"\",\"subformat\":\"\",\"content\":{}}",
    "accept": {
     "annex_a": false,
@@ -744,7 +746,7 @@
   {
    "class": "dup_key",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_INVALID",
-   "count": 32,
+   "count": 33,
    "minimized": "{\"\":1,\"format\":\"\",\"subformat\":\"\",\"content\":\"\\ud83d\"}",
    "accept": {
     "annex_a": false,
@@ -936,7 +938,7 @@
   {
    "class": "escape_key",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_DUP",
-   "count": 13,
+   "count": 16,
    "minimized": "{\"messagetype\":\"\",\"format\":\"\",\"subformat\":\"\",\"content\":\"\",\"MessageType\":\"\"}",
    "accept": {
     "annex_a": false,
@@ -952,7 +954,7 @@
   {
    "class": "escape_key",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_INVALID",
-   "count": 30,
+   "count": 27,
    "minimized": "{\"format\":\"\",\"subformat\":\"\",\"content\":\"\",\"ӏ\":\"\"}",
    "accept": {
     "annex_a": false,
@@ -1396,7 +1398,7 @@
   {
    "class": "message_type_alias",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_DUP",
-   "count": 57,
+   "count": 62,
    "minimized": "{\"messagetype\":\"\",\"format\":\"\",\"subformat\":\"\",\"content\":{},\"MessageType\":\"\"}",
    "accept": {
     "annex_a": false,
@@ -1412,7 +1414,7 @@
   {
    "class": "message_type_alias",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_INVALID",
-   "count": 33,
+   "count": 28,
    "minimized": "{\"L\":1,\"format\":\"\",\"subformat\":\"\",\"content\":\"\\ud80b\",\"\":\"\"}",
    "accept": {
     "annex_a": false,
@@ -2323,7 +2325,7 @@
   {
    "class": "weird_value",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_DUP",
-   "count": 10,
+   "count": 9,
    "minimized": "{\"Subformat\":\"\",\"format\":\"\",\"subformat\":\"\",\"content\":{}}",
    "accept": {
     "annex_a": false,
@@ -2339,7 +2341,7 @@
   {
    "class": "weird_value",
    "signature": "annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_INVALID",
-   "count": 15,
+   "count": 16,
    "minimized": "{\"format\":\"\",\"subformat\":\"\",\"content\":{\"\":1},\"о\":\"\"}",
    "accept": {
     "annex_a": false,

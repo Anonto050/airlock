@@ -7,7 +7,10 @@ official SDK model, course SDK model, NCJ) and to the frozen spec oracle (eval/f
 (mutation classes, accept pattern, meaning agreement among acceptors). Per signature the smallest input is kept and,
 with --append, written one way into eval/fuzz/found/ncj/ as a contract vector (see ratchet.py).
 
-Hard property (asserted by tests): NCJ's accept/reject equals the oracle's on every generated input.
+Hard properties (asserted by tests): NCJ's accept/reject AND rejection code equal the frozen oracle's on every
+generated input (the oracle has its own tokenizer and a documented precedence, eval/fuzz/spec_oracle.py), and the
+canonical bytes of every accepted input are a fixpoint (N2 / C1). Scope of the claim: N1-shaped mutations of five base
+envelopes; not a proof over all inputs.
 """
 from __future__ import annotations
 
@@ -196,7 +199,11 @@ class Rig:
         pattern = "".join("A" if acc[n] else "R" for n in sorted(acc))
         agree_meaning = len(meanings) <= 1
         sig = f"{'|'.join(sorted(acc))}:{pattern}:{'same' if agree_meaning else 'meaning-differs'}:oracle={oracle}"
-        return sig, {"accept": acc, "oracle": oracle, "ncj": ncj_code, "meaning_agree": agree_meaning,
+        n2_ok = True                       # N2 / C1: the canonical bytes of an accepted message are a fixpoint
+        if r.ok:
+            r2 = self.ncj.parse(r.canonical)
+            n2_ok = r2.ok and r2.canonical == r.canonical and r2.value == r.value
+        return sig, {"accept": acc, "oracle": oracle, "ncj": ncj_code, "meaning_agree": agree_meaning, "n2_fixpoint": n2_ok,
                      "ncj_matches_oracle_accept": (ncj_code == "ok") == (oracle == "ok"),
                      "ncj_matches_oracle_code": ncj_code == oracle}
 
@@ -225,6 +232,8 @@ def run(n: int = 3000, seed: int = 1, append: bool = False, found_dir: str | Non
     sigs: dict[str, dict] = {}
     total = disagree = ncj_vs_oracle_accept = ncj_vs_oracle_code = 0
     ncj_bugs: list[dict] = []
+    code_bugs: list[dict] = []
+    n2_failures = 0
     for names, raw in generate(seed, n):
         total += 1
         sig, d = rig.signature_of(raw)
@@ -233,6 +242,9 @@ def run(n: int = 3000, seed: int = 1, append: bool = False, found_dir: str | Non
             ncj_bugs.append({"input": raw.decode("utf-8", "replace"), **d})
         if not d["ncj_matches_oracle_code"]:
             ncj_vs_oracle_code += 1
+            code_bugs.append({"input": raw.decode("utf-8", "replace"), **d})
+        if not d["n2_fixpoint"]:
+            n2_failures += 1
         pattern_agree = len({v for v in d["accept"].values()}) == 1
         if pattern_agree and d["meaning_agree"]:
             continue
@@ -258,6 +270,7 @@ def run(n: int = 3000, seed: int = 1, append: bool = False, found_dir: str | Non
     return {"harness": "eval.fuzz.ncj_fuzz", "seed": seed, "inputs": total, "interpretations": [a.name for a in rig.adapters],
             "disagreeing_inputs": disagree, "signatures": len(out_sigs), "classes": classes,
             "ncj_vs_oracle_accept_mismatches": ncj_vs_oracle_accept, "ncj_vs_oracle_code_mismatches": ncj_vs_oracle_code,
+            "ncj_vs_oracle_code_examples": code_bugs[:5], "n2_fixpoint_failures": n2_failures,
             "ncj_bugs": ncj_bugs[:5], "found": out_sigs}
 
 
@@ -273,8 +286,8 @@ def main() -> int:
         with open(a.out, "w", encoding="utf-8") as f:
             json.dump(r, f, indent=1, ensure_ascii=False)
             f.write("\n")
-    print(json.dumps({k: v for k, v in r.items() if k not in ("found", "ncj_bugs")}, ensure_ascii=False))
-    return 1 if r["ncj_vs_oracle_accept_mismatches"] else 0
+    print(json.dumps({k: v for k, v in r.items() if k not in ("found", "ncj_bugs", "ncj_vs_oracle_code_examples")}, ensure_ascii=False))
+    return 1 if r["ncj_vs_oracle_accept_mismatches"] or r["ncj_vs_oracle_code_mismatches"] or r["n2_fixpoint_failures"] else 0
 
 
 if __name__ == "__main__":
