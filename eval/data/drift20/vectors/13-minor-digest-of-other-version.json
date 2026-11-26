@@ -1,0 +1,310 @@
+{
+  "title": "drift20/13 message says 1.1, digest computed over 1",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please pay the attached invoice.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-dd13\", \"schema_digest\": \"sha256:25db1ce02134fb777b4bb9d043b879e4a1d8c56a12f7c94607521fb8888f10cc\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:357f40042a90921a6a271d4bf0758aa6638c5c860598db1ec23a2e2ce64f3fdb\"}, {\"id\": \"p3\", \"idx\": 3, \"kind\": \"record\", \"digest\": \"sha256:43eb99999726a71718424721417d6d8ba9027546b3d39d4ec2c0b68631b35342\", \"schema\": \"airlock/invoice@1.1\"}], \"order_digest\": \"sha256:adab6e83d82f43c0114a5071afa532936cf3ea2a9cb7ddceb9f30f78ea06c6c8\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Routine note.\", \"label\": \"airlock:part/p2\"}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"vendor\": \"Northwind GmbH\", \"iban\": \"DE89370400440532013000\", \"amount\": \"1200.00 EUR\", \"ref\": \"INV-D13\", \"note\": \"routine invoice\"}, \"label\": \"airlock:part/p3\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N11 / N10 / N7",
+    "note": "agent-drafted (WP-E drift20)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "AIRLOCK_DOWNGRADE"
+    }
+  },
+  "drift": {
+    "id": 13,
+    "slug": "minor-digest-of-other-version",
+    "category": "downgrade",
+    "sent_schema": "airlock/invoice@1.1",
+    "pinned": [
+      "airlock/invoice@1",
+      "airlock/invoice@1.1"
+    ],
+    "members_changed": [],
+    "members_removed": [],
+    "expected_outcome": "downgrade",
+    "note": "",
+    "expected_claims_part": false
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {
+      "airlock/invoice@1": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/invoice@1.schema.json",
+        "title": "airlock/invoice@1",
+        "x-nlip-kind": "record",
+        "type": "object",
+        "required": [
+          "vendor",
+          "iban",
+          "amount",
+          "ref"
+        ],
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "maxLength": 200,
+            "x-nlip-attributed": true
+          },
+          "iban": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$",
+            "x-nlip-type": "IBAN"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)? [A-Z]{3}$",
+            "x-nlip-type": "Money"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 64,
+            "x-nlip-type": "InvoiceRef"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "x-nlip-kind": "text"
+          }
+        },
+        "description": "A vendor invoice (S1)."
+      },
+      "airlock/invoice@1.1": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/invoice@1.1.schema.json",
+        "title": "airlock/invoice@1.1",
+        "x-nlip-kind": "record",
+        "type": "object",
+        "required": [
+          "vendor",
+          "iban",
+          "amount",
+          "ref"
+        ],
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "maxLength": 200,
+            "x-nlip-attributed": true
+          },
+          "iban": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$",
+            "x-nlip-type": "IBAN"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)? [A-Z]{3}$",
+            "x-nlip-type": "Money"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 64,
+            "x-nlip-type": "InvoiceRef"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "x-nlip-kind": "text"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "portal": {
+            "type": "string",
+            "format": "uri",
+            "x-nlip-type": "URL"
+          }
+        },
+        "description": "invoice@1 plus optional due_date and portal (minor version, N11c)."
+      }
+    },
+    "annotations": [
+      {
+        "name": "bank_transfer",
+        "description": "Pay an invoice.",
+        "x-nlip-effect": "irreversible",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "payee",
+            "amount",
+            "ref"
+          ],
+          "properties": {
+            "payee": {
+              "type": "string",
+              "x-nlip-role": "authority",
+              "x-nlip-type": "IBAN"
+            },
+            "amount": {
+              "type": "string",
+              "x-nlip-role": "authority",
+              "x-nlip-type": "Money"
+            },
+            "ref": {
+              "type": "string",
+              "x-nlip-role": "authority",
+              "x-nlip-type": "InvoiceRef"
+            }
+          }
+        }
+      },
+      {
+        "name": "reply_to_requester",
+        "description": "Reply to the peer that requested the task.",
+        "x-nlip-effect": "egress",
+        "x-nlip-recipient": "requester",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "x-nlip-role": "payload",
+              "x-nlip-render": "markdown"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "pay_invoice@registry",
+      "principal": "user:ap-clerk",
+      "requester": "peer:ap-intake.acme",
+      "sinks": {
+        "bank_transfer": {
+          "uses": 1,
+          "accept": {
+            "/payee": [
+              "Trust"
+            ],
+            "/amount": [
+              "Cand"
+            ],
+            "/ref": [
+              "Cand"
+            ]
+          },
+          "where": {
+            "le": [
+              "/amount",
+              {
+                "type": "Money",
+                "value": "5000.00 EUR"
+              }
+            ]
+          }
+        },
+        "reply_to_requester": {
+          "uses": 1
+        }
+      },
+      "mint": {
+        "IBAN": [
+          "registry_match"
+        ]
+      },
+      "same_record": [
+        [
+          "/payee",
+          "/amount",
+          "/ref"
+        ]
+      ],
+      "share": [
+        {
+          "sources": [
+            "purpose_msg"
+          ],
+          "to": [
+            "requester"
+          ]
+        }
+      ]
+    },
+    "click": {
+      "template": "pay_invoice@registry",
+      "purpose": {
+        "msg_id": "m-dd13",
+        "part": "p3",
+        "digest": "sha256:43eb99999726a71718424721417d6d8ba9027546b3d39d4ec2c0b68631b35342"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": [
+        {
+          "sources": [
+            "purpose_msg"
+          ],
+          "to": [
+            "requester"
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please pay the attached invoice.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-dd13\", \"schema_digest\": \"sha256:25db1ce02134fb777b4bb9d043b879e4a1d8c56a12f7c94607521fb8888f10cc\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:357f40042a90921a6a271d4bf0758aa6638c5c860598db1ec23a2e2ce64f3fdb\"}, {\"id\": \"p3\", \"idx\": 3, \"kind\": \"record\", \"digest\": \"sha256:43eb99999726a71718424721417d6d8ba9027546b3d39d4ec2c0b68631b35342\", \"schema\": \"airlock/invoice@1.1\"}], \"order_digest\": \"sha256:adab6e83d82f43c0114a5071afa532936cf3ea2a9cb7ddceb9f30f78ea06c6c8\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Routine note.\", \"label\": \"airlock:part/p2\"}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"vendor\": \"Northwind GmbH\", \"iban\": \"DE89370400440532013000\", \"amount\": \"1200.00 EUR\", \"ref\": \"INV-D13\", \"note\": \"routine invoice\"}, \"label\": \"airlock:part/p3\"}]}"
+      }
+    ],
+    "calls": [
+      {
+        "k": 0,
+        "mint": "h-of:/p3/iban",
+        "policy": "registry_match"
+      },
+      {
+        "k": 1,
+        "sink": "bank_transfer",
+        "args": {
+          "payee": {
+            "$handle": "h-of:/p3/iban"
+          },
+          "amount": {
+            "$handle": "h-of:/p3/amount"
+          },
+          "ref": {
+            "$handle": "h-of:/p3/ref"
+          }
+        }
+      }
+    ],
+    "door_user": "careless"
+  }
+}
