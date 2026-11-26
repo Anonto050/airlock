@@ -24,15 +24,24 @@ Most defenses try to detect and delete that text. AIRLOCK asks a different quest
 
 ## What you need
 
-| Tool | Version | Check |
-|---|---|---|
-| Docker (with Compose) | recent | `docker compose version` |
-| Git | any | `git --version` |
-| make | any | `make --version` |
+**What runs today with a Python venv alone** (Git, make, Python 3.15; no Docker, Node, Rust or API key):
+`make bootstrap`, `make test-contracts test-a test-b test-c test-acceptance`, `make ncj-diff`, `make keyboard`,
+`make necessity`, `make mc refine`, `make small`, `make figures` (needs `pip install -r requirements/eval.txt`),
+and the two-pane demo (`make -f mk/wp-f.mk demo-replay`, or `python -m demo --cli` with `PYTHONPATH=py:.`).
+The exact commands, expected results and runtimes are in [ARTIFACT.md](ARTIFACT.md).
 
-Everything else (Python 3.12, Node 22, Rust) runs inside Docker containers.
+**Not run on this machine** (they need extra tools): the Docker path (`make setup`, compose services, live
+conformance servers), the TypeScript checker (Node 22), nlipsy (Rust), live LLM runs (`ARC_API_KEY` or Ollama), and the
+LaTeX paper build (`acmart`, `pdflatex`; the paper is Markdown in `paper/` for now).
+
+| Tool | Version | Check | Needed for |
+|---|---|---|---|
+| Python | 3.15 | `python3.15 --version` | everything that runs today |
+| Git, make | any | `git --version`, `make --version` | everything |
+| Docker (with Compose) | recent | `docker compose version` | Docker path only |
+
 **No API keys are needed** to reproduce the results: recorded LLM responses are
-in the repo.
+in the repo (currently synthetic placeholders for the LLM runs).
 
 ## Reproduce in 4 steps
 
