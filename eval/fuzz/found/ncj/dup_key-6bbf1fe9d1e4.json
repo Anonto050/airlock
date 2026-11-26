@@ -1,0 +1,18 @@
+{
+  "title": "fuzz-found (ncj): dup_key [annex_a|course|ncj|official:RARR:same:oracle=AIRLOCK_CANON_DUP]",
+  "wire": "json",
+  "expect": {
+    "decode": "reject"
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "N1/N2",
+    "note": "minimised fuzz input; parsers accept={'annex_a': False, 'official': False, 'course': True, 'ncj': False}; meaning_agree=True; NCJ=AIRLOCK_CANON_DUP; frozen oracle=AIRLOCK_CANON_DUP"
+  },
+  "input": "{\"format\":\"text\",\"subformat\":\"\",\"content\":0.0,\"submessages\":[{\"format\":\"text\",\"subformat\":\"\",\"content\":\"\"},{\"format\":\"structured\",\"subformat\":\"json\",\"content\":{\"K\":1,\"k\":1,\"v\":[1,2]},\"label\":\"m-1\"}]}",
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_DUP"
+    }
+  }
+}

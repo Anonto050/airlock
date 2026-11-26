@@ -1,0 +1,3 @@
+9ad16c5752bfb76535796a81021413bc56f199a0fe2e978bb7db39a187af2f47  eval/fuzz/spec_oracle.py
+8d5f52b938ddfa74567ac77a69a10e09855362db0d12d574b1edd7846a8f1e1d  eval/fuzz/disarm_oracle.py
+522ff93b47823e2861ef4276b97f4538713dcf3f943cd1dc082949ea70bba8c9  eval/ni/ni_oracle.py

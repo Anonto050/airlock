@@ -1,0 +1,18 @@
+{
+  "title": "fuzz-found (ncj): dup_key [annex_a|course|ncj|official:RRAR:same:oracle=ok]",
+  "wire": "json",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "N1/N2",
+    "note": "minimised fuzz input; parsers accept={'annex_a': False, 'official': False, 'course': False, 'ncj': True}; meaning_agree=True; NCJ=ok; frozen oracle=ok"
+  },
+  "input": "{\"\":[],\"s\":\"\",\"T\":\"\"}",
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}

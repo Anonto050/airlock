@@ -1,0 +1,18 @@
+{
+  "title": "fuzz-found (ncj): bom_ws [annex_a|course|ncj|official:RAAR:same:oracle=ok]",
+  "wire": "json",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "N1/N2",
+    "note": "minimised fuzz input; parsers accept={'annex_a': False, 'official': False, 'course': True, 'ncj': True}; meaning_agree=True; NCJ=ok; frozen oracle=ok"
+  },
+  "input": "{\"format\":\"text\",\"subformat\":\"\",\"content\":0}",
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}
