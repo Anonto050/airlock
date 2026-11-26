@@ -6,7 +6,8 @@ RESULTS ?= eval/results
 
 test test-e:
 	$(PYTEST) eval/tests/test_model_checker.py eval/tests/test_refine_necessity_stats.py eval/tests/test_wp_e_data.py \
-		eval/tests/test_live_scripts.py eval/tests/test_heldout_dry_run.py py/airlock/tests/test_handle_msg_id.py
+		eval/tests/test_live_scripts.py eval/tests/test_live_safety.py eval/tests/test_refine_mutants.py \
+		eval/tests/test_heldout_dry_run.py py/airlock/tests/test_handle_msg_id.py py/airlock/tests/test_handle_msg_id_sanitised.py
 
 drift20:  ## drift20 through the real gateway and the SDK-style models -> eval/results/drift20.json
 	$(PY) eval/data/drift20/build.py
