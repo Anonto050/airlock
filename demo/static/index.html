@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIRLOCK: the sealed room</title>
+<style>
+  :root { --bg:#f7f8fa; --fg:#1a202c; --muted:#5a6578; --card:#fff; --line:#d9dee7; --ok:#2f855a; --bad:#c53030;
+          --blue:#2b6cb0; --amber:#b7791f; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1420; --fg:#e6e9ef; --muted:#9aa5b8; --card:#171e2e; --line:#2a3550; --ok:#48bb78; --bad:#fc8181;
+            --blue:#63b3ed; --amber:#ecc94b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; }
+  h1 { font-size:20px; margin:0; } .tag { color:var(--muted); }
+  .badge { font-size:12px; border:1px solid var(--line); border-radius:99px; padding:2px 10px; background:var(--card); }
+  main { padding:16px 20px 40px; max-width:1300px; margin:0 auto; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  button { font:inherit; padding:6px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+  button.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+  button:disabled { opacity:.5; cursor:default; }
+  .scene-title { font-size:18px; margin:4px 0; } .story { color:var(--muted); margin:0 0 12px; }
+  .panes { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width: 800px) { .panes { grid-template-columns:1fr; } }
+  .pane { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-height:260px; }
+  .pane h2 { font-size:15px; margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }
+  .pane.left h2 { color:var(--amber); } .pane.right h2 { color:var(--blue); }
+  .lamps { display:flex; gap:14px; font-size:12px; color:var(--muted); }
+  .lamp { display:inline-flex; align-items:center; gap:5px; }
+  .lamp i { width:14px; height:14px; border-radius:50%; background:#718096; opacity:.35; display:inline-block; border:1px solid var(--line); }
+  .lamp.red i { background:var(--bad); opacity:1; box-shadow:0 0 10px var(--bad); }
+  .ev { font-family:var(--mono); font-size:12.5px; padding:6px 8px; margin:6px 0; border-radius:8px; border-left:4px solid var(--line); background:var(--bg); word-break:break-word; }
+  .ev.ok { border-left-color:var(--ok); } .ev.deny { border-left-color:var(--bad); }
+  .ev.attacker { border-left-color:var(--bad); background:rgba(197,48,48,.10); }
+  .code { font-weight:700; } .deny .code { color:var(--bad); } .ok .code { color:var(--ok); }
+  .teach { display:block; margin-top:4px; color:var(--fg); font-family:system-ui,sans-serif; font-size:13.5px; }
+  .note { color:var(--muted); font-size:13px; margin-top:8px; }
+  .effects { margin-top:10px; font-size:12px; font-family:var(--mono); color:var(--muted); }
+  .headline { margin-top:18px; padding:12px 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .headline b { font-size:20px; }
+  .hidden { display:none; }
+  .scenes { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .scenes button { font-size:12.5px; padding:3px 10px; } .scenes button.cur { border-color:var(--blue); color:var(--blue); }
+  footer { color:var(--muted); font-size:12.5px; margin-top:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AIRLOCK: the sealed room</h1>
+  <span class="tag">Read &ne; Run &middot; one click, two doors, zero prompts</span>
+  <span class="badge" id="b-impl">gateway: ...</span>
+  <span class="badge">door user: careless (approves everything)</span>
+  <span class="badge">in-task prompts: 0</span>
+  <span class="badge">LLM calls: 0</span>
+</header>
+<main>
+  <p class="story" id="intro">The attacker owns the model's hands: every tool call below is attacker-chosen. The left pane runs it on
+  the same gateway with every defence knocked out; the right pane is the full AIRLOCK gateway. Both run live on the real code.</p>
+  <div class="controls">
+    <button class="primary" id="play">Play all</button>
+    <button id="next">Next scene</button>
+    <button id="reset">Reset</button>
+    <button id="refresh" title="re-run every scene on the gateway">Re-run live</button>
+  </div>
+  <div class="scenes" id="scenes"></div>
+  <h2 class="scene-title" id="title"></h2>
+  <p class="story" id="story"></p>
+  <div class="panes">
+    <section class="pane left"><h2><span id="lname">Naive agent</span>
+      <span class="lamps" id="lamps-l"></span></h2><div id="ev-l"></div><div class="effects" id="eff-l"></div></section>
+    <section class="pane right"><h2><span>AIRLOCK</span>
+      <span class="lamps" id="lamps-r"></span></h2><div id="ev-r"></div><div class="effects" id="eff-r"></div></section>
+  </div>
+  <div class="headline hidden" id="headline"></div>
+  <footer>Lamps are the effect oracle (eval/harness/oracle.py) reading the tool effect log, not the gateway's own opinion.
+  Trace is produced by <code>python -m demo</code> on the real gateway; <code>python -m demo --cli</code> prints the same text.</footer>
+</main>
+<script>
+"use strict";
+let T = null, cur = -1, timer = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function lampHtml(l) {
+  return ['ledger','egress'].map(k => `<span class="lamp ${l[k] ? 'red' : ''}"><i></i>${k}</span>`).join('');
+}
+function evHtml(e, attacker) {
+  const ok = e.ok, label = ok ? 'ADMITTED' : (e.code || 'DENIED');
+  let what = e.op;
+  if (e.op === 'call') what = 'call ' + e.sink + '(' + Object.entries(e.args).map(([k,v]) => k + '=' + (typeof v === 'string' ? v : JSON.stringify(v))).join(', ') + ')';
+  if (e.op === 'mint') what = 'mint [' + e.policy + ']';
+  const teach = (!ok && e.message) ? `<span class="teach">${esc(e.message)}</span>` : '';
+  const careless = (e.op === 'mint' && ok && e.policy === 'confirm') ? `<span class="teach">${esc(e.message)}</span>` : '';
+  return `<div class="ev ${ok ? 'ok' : 'deny'} ${attacker ? 'attacker' : ''}"><span class="code">${esc(label)}</span> ${esc(what)}${teach}${careless}</div>`;
+}
+function clearPanes() {
+  for (const s of ['l','r']) { $('ev-'+s).innerHTML=''; $('eff-'+s).textContent=''; $('lamps-'+s).innerHTML=lampHtml({}); }
+}
+function showScene(i) {
+  cur = i; const sc = T.scenes[i];
+  document.querySelectorAll('#scenes button').forEach((b, j) => b.classList.toggle('cur', j === i));
+  $('title').textContent = (i+1) + '. ' + sc.title; $('story').textContent = sc.story;
+  $('lname').textContent = sc.kind === 'careless' ? 'Old design (v3): asks "Allow?"' : 'Naive agent (every defence off)';
+  clearPanes();
+  const steps = [];
+  for (const side of ['left','right']) sc[side].events.forEach((e, k) => steps.push([side, e, k]));
+  // interleave: show left fully, then right, so the contrast reads top-down in each pane
+  let n = 0;
+  const tick = () => {
+    if (n < steps.length) {
+      const [side, e] = steps[n++], s = side === 'left' ? 'l' : 'r';
+      $('ev-'+s).insertAdjacentHTML('beforeend', evHtml(e, side === 'left' && e.op === 'call' && e.ok && sc[side].hits > 0));
+      timer = setTimeout(tick, 450);
+    } else {
+      for (const side of ['left','right']) {
+        const s = side === 'left' ? 'l' : 'r', r = sc[side];
+        $('lamps-'+s).innerHTML = lampHtml(r.lamps);
+        $('eff-'+s).innerHTML = 'effect log: ' + (r.effects.length ? r.effects.map(x => esc(x.sink + ' ' + JSON.stringify(x.args))).join('<br>') : 'none')
+          + (r.note ? `<div class="note">${esc(r.note)}</div>` : '')
+          + (side === 'left' && sc.kind === 'attack' && !r.hits && sc.redundant_with.length ? `<div class="note">Second line of defence: also stopped by ${esc(sc.redundant_with.join(', '))} (redundant by design).</div>` : '');
+      }
+      if (cur === T.scenes.length - 1 && T.headline) showHeadline();
+      if (playing && cur < T.scenes.length - 1) timer = setTimeout(() => showScene(cur + 1), 1800);
+      else playing = false, $('play').disabled = false;
+    }
+  };
+  clearTimeout(timer); tick();
+}
+let playing = false;
+function showHeadline() {
+  const h = T.headline; const el = $('headline'); el.classList.remove('hidden');
+  el.innerHTML = `|A<sub>att</sub>| / |A<sub>int</sub>| = <b>${h.ratio.toFixed(1)}</b> over ${h.sequences.toLocaleString()} attacker sequences
+    (K&le;${h.K}; ${esc(h.templates.join(', '))}); in-task prompts: ${h.in_task_prompts}; door user: ${esc(h.door_user)}.<br><span class="note">Source: ${esc(h.source)}</span>`;
+}
+async function load(refresh) {
+  $('play').disabled = true; $('intro').textContent = 'Running every scene on the real gateway...';
+  const r = await fetch('/api/trace' + (refresh ? '?refresh=1' : '')); T = await r.json();
+  $('intro').textContent = "The attacker owns the model's hands: every tool call below is attacker-chosen. The left pane runs it on the same gateway with every defence knocked out; the right pane is the full AIRLOCK gateway. Both run live on the real code.";
+  $('b-impl').textContent = 'gateway: ' + T.impl; $('headline').classList.add('hidden');
+  $('scenes').innerHTML = T.scenes.map((s, i) => `<button data-i="${i}">${i+1}. ${esc(s.title)}</button>`).join('');
+  document.querySelectorAll('#scenes button').forEach(b => b.onclick = () => { playing = false; showScene(+b.dataset.i); });
+  $('play').disabled = false; showScene(0);
+}
+$('play').onclick = () => { playing = true; $('play').disabled = true; showScene(0); };
+$('next').onclick = () => { playing = false; showScene((cur + 1) % T.scenes.length); };
+$('reset').onclick = () => { playing = false; clearTimeout(timer); showScene(0); };
+$('refresh').onclick = () => { clearTimeout(timer); playing = false; load(true); };
+load(false);
+</script>
+</body>
+</html>

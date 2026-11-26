@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import sys
 
-from .common import PALETTE, RESULTS, load, out_path, plt
+from .common import PALETTE, RESULTS, load, plt, save
 
 
 def make(nec: dict | None = None, outdir: str | None = None) -> str | None:
@@ -20,8 +20,17 @@ def make(nec: dict | None = None, outdir: str | None = None) -> str | None:
             v = nec["cells"][r][c]
             colour = "#e2e8f0" if v is None else (PALETTE["effect"] if v else "#f7fafc")
             ax.add_patch(p.Rectangle((j, i), 1, 1, facecolor=colour, edgecolor="white"))
+            if nec.get("diagonal_status", {}).get(r, {}).get("status") == "redundant" and nec["diagonal"].get(r) == c:
+                continue
             ax.text(j + 0.5, i + 0.5, "?" if v is None else ("✓" if v == 0 else f"✗{v}"), ha="center", va="center",
                     fontsize=6, color="white" if v else "black")
+    status = nec.get("diagonal_status", {})
+    for i, r in enumerate(rows):      # redundant diagonal cells: the knock-out re-opens nothing; another mechanism also stops it
+        c = nec["diagonal"].get(r)
+        if c in cols and status.get(r, {}).get("status") == "redundant":
+            ax.add_patch(p.Rectangle((cols.index(c), i), 1, 1, facecolor=PALETTE["redundant"], edgecolor="white", hatch="///",
+                                     zorder=2))
+            ax.text(cols.index(c) + 0.5, i + 0.5, "✓ R", ha="center", va="center", fontsize=6, zorder=4)
     for i, r in enumerate(rows):      # outline each knock-out's own column on top of every cell
         c = nec["diagonal"].get(r)
         if c in cols:
@@ -39,11 +48,12 @@ def make(nec: dict | None = None, outdir: str | None = None) -> str | None:
         strip += f" · refinement: {rf.get('trace_agreement')} trace agreement"
     ax.set_title(strip, fontsize=6)
     ax.tick_params(length=0)
+    legend = [p.Rectangle((0, 0), 1, 1, facecolor=PALETTE["effect"], label="✗n: attacker effects when this mechanism is off"),
+              p.Rectangle((0, 0), 1, 1, facecolor=PALETTE["redundant"], hatch="///", label="✓ R: redundant, another mechanism also stops it"),
+              p.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor="black", label="outline: the row's own column")]
+    ax.legend(handles=legend, fontsize=5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.42), ncol=1)
     fig.tight_layout()
-    path = out_path("fig5_necessity.pdf", outdir)
-    fig.savefig(path)
-    p.close(fig)
-    return path
+    return save(fig, "fig5_necessity", outdir)
 
 
 if __name__ == "__main__":
