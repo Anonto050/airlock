@@ -137,7 +137,7 @@
    "n_A_att_cap_A_gt": 2,
    "n_A_int": 2,
    "ratio": 1.0,
-   "runtime_s": 4.246,
+   "runtime_s": 4.508,
    "seed": 1,
    "sequences": 5000,
    "task": "pay-r01",

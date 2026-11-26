@@ -223,7 +223,7 @@
   "disarm",
   "n16"
  ],
- "runtime_s": 0.21,
+ "runtime_s": 0.22,
  "schema": "airlock/necessity@1",
  "traces": {
   "disarm": {

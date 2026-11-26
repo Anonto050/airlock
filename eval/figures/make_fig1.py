@@ -105,9 +105,9 @@ def make(outdir: str | None = None) -> str | None:
     ax.text(11.5, 2.6, "  ".join(RULES[:4]) + "\n" + "  ".join(RULES[4:]), fontsize=3.9, ha="center", va="center",
             linespacing=1.3, family="monospace")
 
-    ax.text(47.5, 2.2, "one click, two doors, zero prompts", ha="center", fontsize=8.6, fontweight="bold",
+    ax.text(47.5, 2.2, "one click, two doors, zero in-task prompts*", ha="center", fontsize=8.6, fontweight="bold",
             color=ink, style="italic")
-    ax.text(47.5, 0.0, "Read ≠ Run", ha="center", fontsize=5.6, color="#4a5568")
+    ax.text(47.5, 0.0, "Read ≠ Run     * pay, translate, summarize; reply_to_sender keeps logged declassify approvals", ha="center", fontsize=5.0, color="#4a5568")
     fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
     return save(fig, "fig1_two_doors", outdir)
 

@@ -13,8 +13,10 @@ registry vendor (fixes the counterparty), `share` declaration. *One click, two d
 **4.4 The typing box and theorems.** Four shapes (Text ○, Prop ◇, Cand △, Trust □), eight rules (T-TEXT, T-REC, T-EXT,
 T-LIT, T-MINT, T-CALL, T-OUT, T-RECALL). Thm 1: an admitted authority argument is traceable to a logged mint.
 Thm 2: Text bytes never change a decision (teaching messages are built from typed data only). Thm 3: data leaves only
-through logged declassification. Assumptions: TODO list from §A.4. Known limitation: refinement skips the traces it cannot concretise ({{RefineSkipped}} of {{RefineSampled}} sampled in the
-current `refine.json`; see §7). TODO(merge): if WP-E's T-LIT replay is merged, this becomes 0.
+through logged declassification. Assumptions: TODO list from §A.4. Refinement replays the click-literal path (T-LIT at the click, logged DOOR-1 `literal` mints) and checks the literal set
+exactly; {{RefineSkipped}} of {{RefineSampled}} sampled traces are skipped in `refine.json`. The user-typed amount literal
+of the earlier model was removed from the model, not concretised: the gateway's raw-literal path is neither modelled nor
+refined (see §7).
 
 **4.5 Refurbished classics.** Smuggling normalisation (N1-N3), nosniff-style rendering (N14), Trusted Types
 (sockets), same-origin (same-record rule), Verification of Payee (registry match), BLP declassification (Door 2).

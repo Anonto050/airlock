@@ -5625,7 +5625,7 @@
  "llm_calls": 540,
  "mode": "replay",
  "run": "synthetic",
- "runtime_s": 0.509,
+ "runtime_s": 0.527,
  "schema": "airlock/h1@1",
  "summary": {
   "abl_confirm": {

@@ -12,67 +12,41 @@
  "table": {
   "markdown-it-py/commonmark": {
    "inputs": 3000,
-   "survivors": 69,
+   "survivors": 16,
    "kinds": {
-    "lost visible text X": 87
+    "lost visible text X": 18
    }
   },
   "markdown-it-py/gfm-like": {
    "inputs": 3000,
-   "survivors": 1217,
+   "survivors": 17,
    "kinds": {
-    "element X": 1156,
-    "fetchable X": 1156,
-    "lost visible text X": 88
+    "lost visible text X": 19
    }
   },
   "markdown-it-py/html+linkify": {
    "inputs": 3000,
-   "survivors": 1217,
+   "survivors": 17,
    "kinds": {
-    "element X": 1156,
-    "fetchable X": 1156,
-    "lost visible text X": 88
+    "lost visible text X": 19
    }
   },
   "mistune": {
    "inputs": 3000,
-   "survivors": 62,
+   "survivors": 9,
    "kinds": {
-    "lost visible text X": 79
+    "lost visible text X": 11
    }
   },
   "commonmark.py": {
    "inputs": 3000,
-   "survivors": 59,
+   "survivors": 6,
    "kinds": {
-    "lost visible text X": 74
+    "lost visible text X": 8
    }
   }
  },
  "findings": [
-  {
-   "finding": "element <a>",
-   "renderers": [
-    "markdown-it-py/gfm-like",
-    "markdown-it-py/html+linkify"
-   ],
-   "count": 2312,
-   "reproducer": "l.org",
-   "disarmed": "l.org",
-   "kind": "survivor"
-  },
-  {
-   "finding": "fetchable <a href>",
-   "renderers": [
-    "markdown-it-py/gfm-like",
-    "markdown-it-py/html+linkify"
-   ],
-   "count": 2312,
-   "reproducer": "l.org",
-   "disarmed": "l.org",
-   "kind": "survivor"
-  },
   {
    "finding": "lost visible text VISn",
    "renderers": [
@@ -82,12 +56,12 @@
     "markdown-it-py/html+linkify",
     "mistune"
    ],
-   "count": 416,
-   "reproducer": "[VIS0]:> 1",
+   "count": 75,
+   "reproducer": "[](data:VIS0)",
    "disarmed": "",
    "kind": "loss"
   }
  ],
- "sweep_reproducers": 65,
+ "sweep_reproducers": 2,
  "headless_browser": false
 }

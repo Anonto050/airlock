@@ -54,14 +54,14 @@
  },
  "by_class": {
   "url": 3961,
-  "unicode": 3912,
-  "shape": 3970,
   "json": 3957,
+  "unicode": 3912,
   "label": 3948,
-  "iban": 3997,
+  "shape": 3970,
   "markdown": 3919,
-  "compose": 3914,
   "inject": 3989,
+  "compose": 3914,
+  "iban": 3997,
   "handle": 3972,
   "handle(live iban)": 367
  },
@@ -91,7 +91,7 @@
  "door_events": 7958,
  "first_mismatch_at": null,
  "findings": [],
- "seconds": 32.6,
+ "seconds": 35.3,
  "excluded": [
   {
    "what": "lone surrogate in a text value (escaped)",

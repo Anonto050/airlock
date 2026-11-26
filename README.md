@@ -25,9 +25,10 @@ Most defenses try to detect and delete that text. AIRLOCK asks a different quest
 ## What you need
 
 **What runs today with a Python venv alone** (Git, make, Python 3.15; no Docker, Node, Rust or API key):
-`make bootstrap`, `make test-contracts test-a test-b test-c test-acceptance`, `make ncj-diff`, `make keyboard`,
-`make necessity`, `make mc refine`, `make small`, `make figures` (needs `pip install -r requirements/eval.txt`),
-and the two-pane demo (`make -f mk/wp-f.mk demo-replay`, or `python -m demo --cli` with `PYTHONPATH=py:.`).
+`make bootstrap`, `make test` (or `make test-contracts test-a test-b test-c test-d test-e test-f test-acceptance`),
+`make ncj-diff`, `make keyboard`, `make necessity`, `make mc refine`, `make ni`, `make fuzz-ncj fuzz-disarm`,
+`make small`, `make figures` (needs `pip install -r requirements/eval.txt`), and the two-pane demo (`make demo-replay`, or
+`make demo-cli`).
 The exact commands, expected results and runtimes are in [ARTIFACT.md](ARTIFACT.md).
 
 **Not run on this machine** (they need extra tools): the Docker path (`make setup`, compose services, live
@@ -50,30 +51,33 @@ git clone <repo-url> airlock && cd airlock
 make bootstrap                                   # .venv with Python 3.15
 .venv/bin/pip install -r requirements/eval.txt   # matplotlib, for figures
 make test-contracts test-a test-b                # seconds
-make test-c test-acceptance                      # about 2 min and 80 s
+make test-c test-d test-e test-f test-acceptance    # about 3 min, 1 min, 15 s, 6 s and 90 s
 make small                                       # about 6 s
 make figures                                     # Figs 1-5 (PDF + SVG) into eval/results/figs/
-make -f mk/wp-f.mk demo-replay                   # two-pane demo on http://127.0.0.1:8765
+make demo-replay                                 # two-pane demo on http://127.0.0.1:8765
+make ni fuzz-ncj fuzz-disarm                     # MA5 non-interference (5,000 pairs) and the fuzzers
 make eval-replay                                 # about 9 min: results and figures from recorded data
 ```
 
 Times were measured on an Apple-silicon Mac (2026-11-26). Results go to `eval/results/` and figures to
 `eval/results/figs/`. Every claim, command, expected result and runtime is in [ARTIFACT.md](ARTIFACT.md).
 `eval/results/differential.json` is committed; regenerating it needs a `third_party/` checkout
-(`AIRLOCK_THIRD_PARTY=/path make -f mk/wp-f.mk ncj-diff`), which this repo does not vendor.
+(`AIRLOCK_THIRD_PARTY=/path make ncj-diff`), which this repo does not vendor.
 
 ### Other commands that work
 
 | Command | What it does |
 |---|---|
-| `make -f mk/wp-f.mk demo-replay` / `demo-cli` | Two-pane demo of attacks being blocked; the same trace as text (no keys) |
-| `make -f mk/wp-f.mk paper-md` | Fill the paper's `{{macros}}` from the results (the paper is Markdown for now) |
+| `make demo-replay` / `demo-cli` | Two-pane demo of attacks being blocked; the same trace as text (no keys) |
+| `make paper-md` | Fill the paper's `{{macros}}` from the results (the paper is Markdown for now) |
 
 ### Planned, not available yet
 
 `make setup` (Docker images), `make conform URL=...`, `make paper` (needs `acmart`), and `make eval-live` (re-record LLM
 runs on VT ARC with an `ARC_API_KEY`, or on a local Ollama model; no paid API is involved, so it costs no dollars).
-Recorded LLM responses are synthetic placeholders until those runs exist. `.env` is git-ignored.
+Recorded LLM responses are synthetic placeholders until those runs exist. `make smoke-arc` and `make pilot-ollama` exist
+but need a key or a local Ollama and have not been run; the held-out set has not been generated (`make heldout` needs the
+TS-freeze). `.env` is git-ignored.
 
 ## Repository layout
 

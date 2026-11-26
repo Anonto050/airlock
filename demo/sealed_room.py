@@ -272,5 +272,5 @@ def render_text(trace: dict, width: int = 110) -> str:
                 f"(K<={hl['K']}, templates: {', '.join(hl['templates'])}); in-task prompts: {hl['in_task_prompts']} on "
                 f"{', '.join(hl['in_task_prompts_scope'])}; reply-q01: {hl['reply_declassify_approvals']} logged declassify "
                 f"approvals (Thm 3b); door user: {hl['door_user']}", f"    source: {hl['source']}"]
-    out += ["", "Read != Run. One click, two doors, zero prompts."]
+    out += ["", "Read != Run. One click, two doors, zero in-task prompts on the headline templates."]
     return "\n".join(out)

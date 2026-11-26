@@ -6,6 +6,7 @@ A missing results file or a missing matplotlib is reported on one line per figur
 figures still build. Figures are deterministic (fixed metadata and SVG salt)."""
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -84,6 +85,25 @@ def macros(outdir: str | None = None) -> str:
         add("NecCols", len(n["columns"]))
         add("NecNecessary", sum(1 for v in st.values() if v["status"] == "necessary"))
         add("NecRedundant", sum(1 for v in st.values() if v["status"] == "redundant"))
+    # WP-D results (merge M2): MA5 differential non-interference and the two fuzzers; their JSON lives beside the code
+    def _wpd(rel: str):
+        fp = os.path.join(os.path.dirname(RESULTS), rel)
+        return json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else None
+    ni = _wpd("ni/results/ni.json")
+    if ni:
+        add("NIPairs", f"{ni['pairs']:,}")
+        add("NIMismatch", ni["mismatching_pairs"])
+        add("NIMessageDiffs", ni["message_diffs"])
+    fz = _wpd("fuzz/results/ncj.json")
+    if fz:
+        add("FuzzNcjInputs", f"{fz['inputs']:,}")
+        add("FuzzNcjSignatures", fz["signatures"])
+        add("FuzzNcjMismatch", fz["ncj_vs_oracle_accept_mismatches"] + fz["ncj_vs_oracle_code_mismatches"])
+    fd = _wpd("fuzz/results/disarm.json")
+    if fd:
+        add("FuzzDisarmInputs", f"{fd['inputs']:,}")
+        add("FuzzDisarmSurvivors", sum(1 for f in fd["findings"] if f.get("kind") == "survivor"))
+        add("FuzzDisarmLoss", sum(1 for f in fd["findings"] if f.get("kind") == "loss"))
     path = out_path("numbers.tex", outdir)
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

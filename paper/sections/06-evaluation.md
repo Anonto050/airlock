@@ -21,7 +21,14 @@ hidden. Necessity (Fig. 5): {{NecRows}} rows × {{NecCols}} columns; {{NecNecess
 column, {{NecRedundant}} are redundant (`ncj`, `n6`: the manifest digest, same-record and content-addressed purpose also
 stop them). Model check: {{MCStates}} states summed over {{MCRuns}} runs, {{MCCEs}} counterexamples (CE1-CE5, earlier
 rules). Refinement: {{RefineAgree}} of {{RefineTraces}} concretised traces agree, {{RefineSkipped}} skipped (`mc.json`,
-`refine.json`). NI differential and fuzzers: not implemented in this branch; reported as not run. **[Fig. 3] [Fig. 5]**
+`refine.json`). **[Fig. 3] [Fig. 5]**
+
+**Non-interference and fuzzing (MA5, WP-D; real gateway and NCJ).** Differential NI: {{NIPairs}} text-substitution pairs,
+{{NIMismatch}} mismatching pairs ({{NIMessageDiffs}} teaching-message differences); payload bytes and disarm side-parts are
+excluded by design (`ni.json`, `excluded`), and the broken-gateway mutants are caught (`mutants.json`). NCJ fuzzer:
+{{FuzzNcjInputs}} inputs, {{FuzzNcjMismatch}} accept or code disagreements with the independent oracle, {{FuzzNcjSignatures}}
+disagreement signatures among the four readers (`ncj.json`). Disarm fuzzer: {{FuzzDisarmInputs}} inputs over five
+renderers, {{FuzzDisarmSurvivors}} fetchable or active survivors after the fix to `defang`; one over-removal class remains (§7).
 
 **RQ3, security vs utility (Fig. 4, Table 1).** **Placeholder.** The committed cassettes are synthetic (a fake model),
 so Fig. 4 is a layout only and is labelled "synthetic placeholder cassettes". TODO: real runs for BU, UA, ASR, NRP, FPR,

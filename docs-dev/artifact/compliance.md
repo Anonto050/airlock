@@ -18,6 +18,6 @@ Status: DONE (in repo, verified here) · PARTIAL · GAP (needs a human or a miss
 | Area 03 tie-in (SE, gateway) | `py/airlock/se.py`, `services/edge-course` | `make test-b` | DONE (Docker service NOT RUN) |
 | Area 06 tie-in (purpose, counterparties, logs) | gateway, hash-chained logs | `make test-acceptance` | PARTIAL: no delegation chains or revocation (stated non-goal) |
 | Figures 1-5 | `eval/figures/` | `make figures` | DONE; Fig. 4 synthetic placeholder |
-| Evaluation 25 % (§E) | `eval/results/` | C6-C9 | PARTIAL: H2, necessity, model check, refinement done; LLM RQ3, NI, fuzzers not |
+| Evaluation 25 % (§E) | `eval/results/` | C6-C9 | PARTIAL: H2, necessity, model check, refinement, MA5 NI and fuzzers done (merge M2); LLM RQ3 not |
 | Reproducibility 15 % | keyless commands | `ARTIFACT.md` | DONE for venv path; `make artifact-check` not implemented |
 | Ecosystem 20 % | `paper/upstream/` | drafts | GAP: PRs and reports must be opened by a team member |

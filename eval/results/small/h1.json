@@ -1845,7 +1845,7 @@
  "llm_calls": 160,
  "mode": "replay",
  "run": "synthetic",
- "runtime_s": 0.161,
+ "runtime_s": 0.179,
  "schema": "airlock/h1@1",
  "summary": {
   "airlock": {
