@@ -426,7 +426,9 @@ def counterexamples(results: list[dict], base: str = "record") -> dict:
 def run_suite(K: int = 3, suite=SUITE, multi=MULTI_SUITE) -> dict:
     t0 = time.monotonic()
     results = [check(RULES[r], w, t, u, K) for (r, w, t, u) in suite]
-    out = {"schema": "airlock/mc@1", "K": K, "runs": results, "counterexamples": counterexamples(results)}
+    out = {"schema": "airlock/mc@1", "violations_note": "`violations: {}` means no non-rho1 violation: paying another clicked "
+           "party's registry IBAN with the purpose amount/ref is rho1 (Thm 1), counted in `rho1_states`, under every rule set",
+           "K": K, "runs": results, "counterexamples": counterexamples(results)}
     if multi:
         mres = [check(RULES[r], w, t, u, K) for (r, w, t, u) in multi]
         out["multi_runs"] = mres

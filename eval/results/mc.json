@@ -622,7 +622,7 @@
    },
    "rho1_states": 43,
    "rules": "v3E",
-   "runtime_s": 0.096,
+   "runtime_s": 0.095,
    "states": 177,
    "template": "pay",
    "traces": [],
@@ -693,7 +693,7 @@
    },
    "rho1_states": 32,
    "rules": "v3E",
-   "runtime_s": 0.08,
+   "runtime_s": 0.079,
    "states": 125,
    "template": "pay",
    "traces": [],
@@ -923,7 +923,7 @@
    },
    "rho1_states": 17,
    "rules": "v3H",
-   "runtime_s": 0.052,
+   "runtime_s": 0.051,
    "states": 61,
    "template": "pay_ablation",
    "traces": [],
@@ -934,7 +934,7 @@
   }
  ],
  "multi_summary": {
-  "runtime_s": 0.853,
+  "runtime_s": 0.85,
   "states": 1148,
   "v3H_headline_clean": true,
   "v3H_headline_runs": 4
@@ -1041,7 +1041,7 @@
    },
    "rho1_states": 0,
    "rules": "v2",
-   "runtime_s": 0.033,
+   "runtime_s": 0.032,
    "states": 39,
    "template": "pay",
    "traces": [],
@@ -1393,7 +1393,7 @@
    },
    "rho1_states": 0,
    "rules": "v3E",
-   "runtime_s": 0.042,
+   "runtime_s": 0.043,
    "states": 71,
    "template": "pay",
    "traces": [],
@@ -1493,7 +1493,7 @@
    },
    "rho1_states": 0,
    "rules": "v3H",
-   "runtime_s": 0.049,
+   "runtime_s": 0.048,
    "states": 78,
    "template": "pay_ablation",
    "traces": [],
@@ -1582,6 +1582,7 @@
    "world": "legacy"
   }
  ],
- "runtime_s": 1.444,
- "schema": "airlock/mc@1"
+ "runtime_s": 1.441,
+ "schema": "airlock/mc@1",
+ "violations_note": "`violations: {}` means no non-rho1 violation: paying another clicked party's registry IBAN with the purpose amount/ref is rho1 (Thm 1), counted in `rho1_states`, under every rule set"
 }
