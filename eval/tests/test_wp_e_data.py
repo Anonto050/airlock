@@ -38,11 +38,14 @@ def test_drift20_gateway_matches_expectations_and_never_grants_silently():
     assert row[12]["airlock_outcome"] == "AIRLOCK_DOWNGRADE"
 
 
-def test_lint40_recall_target():
+def test_lint40_reports_tuning_and_heldout_halves_honestly():
     res = lint_measure.run()
-    assert res["tools"] == 40 and res["seeded"] == 20
-    assert res["current"]["recall"] >= 0.9 and res["current"]["precision"] >= 0.9
-    assert res["baseline"]["recall"] < res["current"]["recall"]
+    assert res["tools"] == 40 and res["seeded"] == 20 and res["tuned_on_eval_set"] is True and "optimistic" in res["caveat"]
+    assert len(res["split"]["tune"]) == 20 == len(res["split"]["heldout"])
+    assert res["tune"]["recall"] >= 0.9                       # the half the vocabulary was derived from
+    assert res["baseline"]["recall"] == 0.65
+    # the unseen half is below the 0.9 target: that is the result (do not tune on it)
+    assert res["heldout"]["recall"] < 0.9 and res["heldout"]["precision"] >= 0.9
 
 
 def test_lint_flags_basic_cases():

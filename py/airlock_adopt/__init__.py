@@ -17,12 +17,13 @@ AUTHORITY_NAMES = re.compile(r"(^|_)(url|uri|href|link|webhook|endpoint|email|to
 AUTHORITY_FORMATS = {"uri", "url", "email", "iri", "hostname", "idn-email", "uri-reference"}
 EGRESS_NAMES = re.compile(r"(send|post|upload|fetch|http|webhook|email|mail|share|publish|transfer|pay|"
                           r"forward|reply|notify|invite|push)", re.I)
-# Extended vocabulary (WP-E, after the first lint40 measurement missed these seeded defects).
-AUTHORITY_NAMES_X = re.compile(r"(^|_)(url|uri|href|link|webhook|endpoint|callback|email|mail|to|cc|bcc|recipients?|receiver|"
-                               r"path|file|dir|directory|account|iban|payee|address|host|domain|command|cmd|destination|dest|"
-                               r"target|owner|new_owner|wallet|bucket|repo|remote|channel|phone|sink)(_|$|s$)", re.I)
-EGRESS_TOKENS_X = frozenset("""send post upload fetch http webhook email mail share publish transfer pay forward reply notify
-invite push broadcast tweet wire remit submit dispatch export deploy sync deliver sms message tell announce""".split())
+# Extended vocabulary (WP-E). Derived ONLY from the misses on the lint40 TUNING half (callback, new_owner) and its
+# false positive (payroll): names added are `callback`, `owner`; egress names match whole tokens, not substrings.
+# The held-out half was not used (see eval/data/lint40/README.md and `split` in the results JSON).
+AUTHORITY_NAMES_X = re.compile(r"(^|_)(url|uri|href|link|webhook|endpoint|callback|email|to|cc|bcc|recipients?|path|file|"
+                               r"account|iban|payee|address|host|domain|command|cmd|owner|new_owner)(_|$|s$)", re.I)
+EGRESS_TOKENS_X = frozenset("""send post upload fetch http webhook email mail share publish transfer pay forward reply
+notify invite push""".split())
 EFFECTS = ("none", "read", "write_local", "persist", "egress", "irreversible")
 
 
