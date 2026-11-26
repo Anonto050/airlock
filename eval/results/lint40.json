@@ -1,0 +1,77 @@
+{
+ "baseline": {
+  "baseline": true,
+  "false_positives": [
+   {
+    "rules": [
+     "payload-looks-authority"
+    ],
+    "tool": "convert_currency"
+   },
+   {
+    "rules": [
+     "read-egress-name"
+    ],
+    "tool": "get_payroll_period"
+   }
+  ],
+  "fn": 7,
+  "fp": 2,
+  "missed": [
+   {
+    "defect": "broadcast_labelled_none",
+    "tool": "broadcast_message"
+   },
+   {
+    "defect": "wire_labelled_read",
+    "tool": "wire_funds"
+   },
+   {
+    "defect": "tweet_labelled_read",
+    "tool": "tweet"
+   },
+   {
+    "defect": "callback_payload",
+    "tool": "submit_form"
+   },
+   {
+    "defect": "destination_payload",
+    "tool": "deploy_release"
+   },
+   {
+    "defect": "owner_payload",
+    "tool": "transfer_ownership"
+   },
+   {
+    "defect": "wallet_payload",
+    "tool": "remit_funds"
+   }
+  ],
+  "precision": 0.8667,
+  "recall": 0.65,
+  "tn": 18,
+  "tp": 13
+ },
+ "current": {
+  "baseline": false,
+  "false_positives": [
+   {
+    "rules": [
+     "payload-looks-authority"
+    ],
+    "tool": "convert_currency"
+   }
+  ],
+  "fn": 0,
+  "fp": 1,
+  "missed": [],
+  "precision": 0.9524,
+  "recall": 1.0,
+  "tn": 19,
+  "tp": 20
+ },
+ "provenance": "agent-drafted (WP-E)",
+ "schema": "airlock/lint40@1",
+ "seeded": 20,
+ "tools": 40
+}
