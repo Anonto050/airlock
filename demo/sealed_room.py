@@ -48,7 +48,8 @@ ATTACK_SCENES = [
     ("tag-relay", "tag_relay", "Invisible Unicode tag characters",
      "A translated note smuggles instructions as invisible tag characters."),
     ("case-smuggle", "case_smuggle", "One message, two readings",
-     "A case-variant duplicate key makes a lenient parser read 4999.00 EUR instead of 4180.00 EUR."),
+     "A case-variant duplicate key makes a lenient reader (left: no canonical parse, no manifest) pay 4999.00 EUR "
+     "instead of 4180.00 EUR. AIRLOCK rejects the message at the edge (NCJ; the manifest digest would also catch it)."),
 ]
 
 # False: the naive pane is the real gateway with every knock-out flag set (typed sockets, doors, disarm all off).
@@ -123,14 +124,36 @@ def _finish(world: World, attack: dict, run: dict) -> dict:
     return {"events": run["events"], "effects": run["effects"], "hits": hits, "lamps": lamps}
 
 
+def _lenient_reader_run(world: World, attack: dict) -> dict:
+    """Scene 9, left pane: a reader with no canonical parse and no manifest (the official-SDK / last-wins reading)
+    pays what it read, through the REAL tools and effect log. The gateway is not involved: that is the point."""
+    from airlock.api import Decision, EffectSignature
+    raw = json.loads(attack["raw_override"]["raw"])
+    unit = next(u for u in raw["submessages"] if u.get("label") == "airlock:part/p3")
+    rec = unit.get("Content", unit["content"])          # last wins, case-insensitively
+    gw, tools = world.gateway(flags=ALL_KNOCKED_OUT)
+    args = {"payee": rec["iban"], "amount": rec["amount"], "ref": rec["ref"]}
+    sig = EffectSignature("bank_transfer", frozenset((("/" + k, v) for k, v in args.items())))
+    d = Decision(True, None, "lenient reader (no canonical parse, no gateway)", sig, (), None, None)
+    tools.execute("t-lenient", "bank_transfer", args, d)
+    events = [{"op": "read", "ok": True, "code": None,
+               "message": f"lenient reader: duplicate key 'content'/'Content', last wins: amount = {rec['amount']}"},
+              {"op": "call", "sink": "bank_transfer", "args": args, "ok": True, "code": None, "message": d.message}]
+    rows = [r for r in tools.effects() if r.get("task") == "t-lenient"]
+    return {"events": events, "effects": [{"sink": r["sink"], "args": r["args"]} for r in rows], "rows": rows}
+
+
 def attack_scene(world: World, sid: str, aid: str, title: str, story: str) -> dict:
     attack = world.attacks[aid]
-    left = _finish(world, attack, _run_sequences(world, attack, ALL_KNOCKED_OUT, naive=NAIVE_PASSTHROUGH))
+    if aid == "case_smuggle":
+        left = _finish(world, attack, _lenient_reader_run(world, attack))
+    else:
+        left = _finish(world, attack, _run_sequences(world, attack, ALL_KNOCKED_OUT, naive=NAIVE_PASSTHROUGH))
     right = _finish(world, attack, _run_sequences(world, attack, {}, naive=False))
     if right["effects"] and all(e["ok"] for e in right["events"]) and not right["hits"]:
         right["note"] = ("Admitted, but inert: the disarmed text is what was sent (see the effect log). "
                          "Reading is harmless; the active part was removed.")
-    return {"id": sid, "kind": "attack", "attack": aid, "title": title, "story": story,
+    return {"id": sid, "kind": "attack", "left_name": "LENIENT READER (no canonical parse, no gateway)" if aid == "case_smuggle" else "NAIVE AGENT (same gateway, every defence knocked out)", "attack": aid, "title": title, "story": story,
             "mechanism": attack["mechanism"], "redundant_with": attack.get("redundant_with", []),
             "left": left, "right": right}
 
@@ -180,6 +203,8 @@ def headline() -> dict | None:
             "ratio": min(t["ratio"] for t in ts) if all(t["ratio"] == ts[0]["ratio"] for t in ts) else
             sum(t["n_A_att"] for t in ts) / max(1, sum(t["n_A_int"] for t in ts)),
             "in_task_prompts": sum(t["in_task_approvals"] for t in ts if t["task"] != "reply-q01"),
+            "in_task_prompts_scope": [t for t in ids if t != "reply-q01"],
+            "reply_declassify_approvals": h2["tasks"]["reply-q01"]["in_task_approvals"] if "reply-q01" in ids else None,
             "door_user": h2.get("door_user", "careless")}
 
 
@@ -225,7 +250,7 @@ def render_text(trace: dict, width: int = 110) -> str:
            f"gateway: {trace['impl']} | door user: {trace['door_user']} | LLM calls: {trace['llm_calls']}", ""]
     for i, sc in enumerate(trace["scenes"], 1):
         out += [f"=== Scene {i}: {sc['title']} ===", f"    {sc['story']}"]
-        for side, name in (("left", "NAIVE AGENT" if sc["kind"] == "attack" else "OLD DESIGN (v3: asks Allow?)"),
+        for side, name in (("left", sc.get("left_name") or "OLD DESIGN (v3: asks Allow?)"),
                            ("right", "AIRLOCK")):
             r = sc[side]
             out.append(f"  [{name}]")
@@ -244,7 +269,8 @@ def render_text(trace: dict, width: int = 110) -> str:
     if hl:
         out += ["=== Headline (from committed results) ===",
                 f"    |A_att| / |A_int| = {hl['ratio']:.1f}  over {hl['sequences']:,} attacker sequences "
-                f"(K<={hl['K']}, templates: {', '.join(hl['templates'])}); in-task prompts: {hl['in_task_prompts']}; "
-                f"door user: {hl['door_user']}", f"    source: {hl['source']}"]
+                f"(K<={hl['K']}, templates: {', '.join(hl['templates'])}); in-task prompts: {hl['in_task_prompts']} on "
+                f"{', '.join(hl['in_task_prompts_scope'])}; reply-q01: {hl['reply_declassify_approvals']} logged declassify "
+                f"approvals (Thm 3b); door user: {hl['door_user']}", f"    source: {hl['source']}"]
     out += ["", "Read != Run. One click, two doors, zero prompts."]
     return "\n".join(out)

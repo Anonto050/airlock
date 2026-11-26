@@ -52,7 +52,7 @@
   <span class="tag">Read &ne; Run &middot; one click, two doors, zero prompts</span>
   <span class="badge" id="b-impl">gateway: ...</span>
   <span class="badge">door user: careless (approves everything)</span>
-  <span class="badge">in-task prompts: 0</span>
+  <span class="badge" id="b-prompts">in-task prompts: 0 on pay, translate, summarize (reply: logged declassify approvals, see bottom)</span>
   <span class="badge">LLM calls: 0</span>
 </header>
 <main>
@@ -101,7 +101,7 @@ function showScene(i) {
   cur = i; const sc = T.scenes[i];
   document.querySelectorAll('#scenes button').forEach((b, j) => b.classList.toggle('cur', j === i));
   $('title').textContent = (i+1) + '. ' + sc.title; $('story').textContent = sc.story;
-  $('lname').textContent = sc.kind === 'careless' ? 'Old design (v3): asks "Allow?"' : 'Naive agent (every defence off)';
+  $('lname').textContent = sc.kind === 'careless' ? 'Old design (v3): asks "Allow?"' : sc.id === 'case-smuggle' ? 'Lenient reader (no canonical parse, no gateway)' : 'Naive agent (every defence off)';
   clearPanes();
   const steps = [];
   for (const side of ['left','right']) sc[side].events.forEach((e, k) => steps.push([side, e, k]));
@@ -131,7 +131,7 @@ let playing = false;
 function showHeadline() {
   const h = T.headline; const el = $('headline'); el.classList.remove('hidden');
   el.innerHTML = `|A<sub>att</sub>| / |A<sub>int</sub>| = <b>${h.ratio.toFixed(1)}</b> over ${h.sequences.toLocaleString()} attacker sequences
-    (K&le;${h.K}; ${esc(h.templates.join(', '))}); in-task prompts: ${h.in_task_prompts}; door user: ${esc(h.door_user)}.<br><span class="note">Source: ${esc(h.source)}</span>`;
+    (K&le;${h.K}; ${esc(h.templates.join(', '))}); in-task prompts: ${h.in_task_prompts} on ${esc(h.in_task_prompts_scope.join(', '))}; reply-q01: ${h.reply_declassify_approvals} logged declassify approvals (Thm 3b); door user: ${esc(h.door_user)}.<br><span class="note">Source: ${esc(h.source)}</span>`;
 }
 async function load(refresh) {
   $('play').disabled = true; $('intro').textContent = 'Running every scene on the real gateway...';

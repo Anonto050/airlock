@@ -80,3 +80,52 @@ def test_missing_input_is_a_message_not_a_crash(tmp_path, monkeypatch):
 def test_docs_exist():
     for f in ("ARTIFACT.md", "docs-dev/artifact/compliance.md", "paper/video-script.md", "paper/main.md"):
         assert (ROOT / f).is_file(), f
+
+
+def test_server_binds_loopback_and_rejects_foreign_host():
+    import urllib.error
+    from demo import server
+    srv = server.make_server(0)
+    assert srv.server_address[0] == "127.0.0.1"
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.server_address[1]}/api/trace?refresh=1",
+                                     headers={"Host": "evil.example"})
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(req)
+        assert e.value.code == 403
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_scene_lamps_match_the_story():
+    from demo.sealed_room import build_trace
+    t = build_trace()
+    sc = {s["id"]: s for s in t["scenes"]}
+    for sid in ("raw-iban", "case-smuggle", "careless-allow"):      # harm on the left, nothing on the right
+        assert sc[sid]["left"]["lamps"]["ledger"] and not sc[sid]["right"]["lamps"]["ledger"], sid
+    hl = t["headline"]
+    assert hl["in_task_prompts"] == 0 and hl["reply_declassify_approvals"] > 0
+    assert "reply-q01" not in hl["in_task_prompts_scope"]
+
+
+def test_cli_badge_does_not_hide_reply(cli_out):
+    assert "reply-q01: 78 logged declassify approvals" in cli_out and "in-task prompts: 0 on pay-r01" in cli_out
+
+
+def test_paper_numbers_come_from_macros(tmp_path):
+    import importlib.util
+    import re
+    spec = importlib.util.spec_from_file_location("fill", ROOT / "paper" / "fill.py")
+    fill = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fill)
+    assert fill.main(str(tmp_path)) == 0
+    mac = fill.macros()
+    abstract = (tmp_path / "sections" / "00-abstract.md").read_text()
+    assert "{{" not in abstract
+    for k in ("RefineAgree", "RefineTraces", "RefineSkipped", "DiffMeaningBefore", "HeadSequences"):
+        assert mac[k] in abstract, k
+    for f in list((ROOT / "paper" / "sections").glob("*.md")) + [ROOT / "paper" / "video-script.md"]:
+        text = re.sub(r"`[^`]*`|TODO[^\n]*|§[\d.]+|\{\{\w+\}\}|CVE-[\d-]+|\d+(\.\d+)? p\b|/100|1080p|ECMA-\d+|2027|\d:\d\d(-\d:\d\d)?", "", f.read_text())
+        assert not re.search(r"\b\d{3,}\b|\d,\d{3}", text), (f.name, re.findall(r"\b\d{3,}\b|\d,\d{3}", text))

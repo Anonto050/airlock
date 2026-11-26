@@ -33,6 +33,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         u = urlparse(self.path)
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+        if host not in ("127.0.0.1", "localhost", "::1"):      # DNS-rebinding guard: loopback names only
+            self._send(403, b"forbidden host", "text/plain")
+            return
         if u.path in ("/", "/index.html"):
             with open(os.path.join(STATIC, "index.html"), "rb") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")
