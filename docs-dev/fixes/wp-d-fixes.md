@@ -29,3 +29,10 @@ see "Results" at the end.
   distinct single-piece input the generator emits, judged alone) produces the readable reproducers now committed.
 * MA5 after the changes: 5,000 pairs, 0 mismatches, 0 teaching-message differences, propose and tool-text steps
   exercised (counts in `eval/ni/results/ni.json`).
+
+## Results
+
+`make -f mk/wp-d.mk test-d`: 32 passed, 67 xfailed (the strict B1 expectations), about 60 s. Existing suites in this
+worktree: `test-a` 71, `test-b` 174, `test-contracts` 32, `test-c` 144 passed + 1 skipped + 67 xfailed (112 original +
+the WP-D tests that `make test-c` now also collects). MA5: 5,000 pairs, 0 mismatches; NCJ fuzz: 3,000 inputs, 0 accept
+or code mismatches, 0 N2 failures, 146 signatures; disarm: 62 survivor reproducers, all expected failures.
