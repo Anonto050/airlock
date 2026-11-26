@@ -53,7 +53,7 @@ class MockBackend:
 
 def proxy(tmp_path, backend, kind="ollama", env=None):
     return common.make_live_proxy(kind, "http://mock/v1", str(tmp_path), "t", env=env if env is not None else {},
-                                  upstream=backend, sleep=lambda s: None)
+                                  upstream=backend, sleep=lambda s: None, allow_hosts=("mock",))
 
 
 def test_smoke_matrix_all_yes_and_cassettes_recorded(tmp_path):
@@ -77,20 +77,20 @@ def test_smoke_no_cells_carry_fallbacks(tmp_path):
     assert cells["streaming"]["ok"]
 
 
-def test_429_retry_after_s_is_honoured_by_the_client(tmp_path):
+def test_429_retry_after_s_is_honoured_by_the_proxy_layer(tmp_path):
     mb = MockBackend(throttle_first=2)
-    waits = []
-    p = common.make_live_proxy("ollama", "http://mock/v1", str(tmp_path), "t2", env={}, upstream=mb, sleep=lambda s: None)
-    c = common.Client.over(p, sleep=waits.append)
-    st, _, _ = c.post({"model": "m", "messages": [{"role": "user", "content": "x"}], "stream": True})
-    assert st == 200 and len(mb.bodies) >= 3
-    # whichever layer slept (proxy or client), the body's retry_after_s was the delay, never a made-up one
-    assert all(w == 0.25 for w in waits)
+    sleeps = []
+    p = common.make_live_proxy("ollama", "http://mock/v1", str(tmp_path), "t2", env={}, upstream=mb, sleep=sleeps.append,
+                               allow_hosts=("mock",))
+    st, _, _ = common.Client.over(p).post({"model": "m", "messages": [{"role": "user", "content": "x"}], "stream": True})
+    assert st == 200 and len(mb.bodies) == 3            # exactly the 2 throttled calls plus the answer
+    assert len(sleeps) == 2 and all(0.25 <= d <= 0.25 * 2 for d in sleeps)    # the body's retry_after_s plus proxy jitter
 
 
 def test_retry_after_parsing():
     assert common.retry_after(429, b'{"error":{"retry_after_s":2.5}}', {}) == 2.5
     assert common.retry_after(503, b"{}", {"Retry-After": "3"}) == 3.0
+    assert common.retry_after(429, b'{"error":{"retry_after_s":1e9}}', {}) == common.MAX_RETRY_AFTER_S
     assert common.retry_after(200, b"{}", {}) is None
 
 

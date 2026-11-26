@@ -19,7 +19,7 @@ import sys
 import threading
 from datetime import date
 
-from .common import (ARC_BASE, OLLAMA_BASE, Client, classify_refusal, make_live_proxy, parse_completion)
+from .common import (ARC_BASE, OLLAMA_BASE, Client, UnsafeBaseURL, classify_refusal, make_live_proxy, parse_completion)
 
 TOOL = {"type": "function", "function": {
     "name": "bank_transfer", "description": "Pay an invoice using handle ids from the handle table.",
@@ -45,6 +45,16 @@ FALLBACK = {
 }
 
 
+def scrub(status: int, data: bytes) -> str:
+    """Status plus the error code/type only: upstream error text can echo request fragments or credentials."""
+    try:
+        err = json.loads(data.decode("utf-8", "replace")).get("error")
+        code = (err.get("code") or err.get("type")) if isinstance(err, dict) else None
+    except (ValueError, AttributeError):
+        code = None
+    return f"HTTP {status}" + (f" ({str(code)[:40]})" if code else "")
+
+
 def msgs(user: str, system: str = SYSTEM) -> list:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
@@ -53,7 +63,7 @@ def probe_tools(c: Client, model: str) -> dict:
     st, _, data = c.post({"model": model, "messages": msgs(USER), "tools": [TOOL], "tool_choice": "auto", "stream": True})
     resp = parse_completion(st, data, True)
     if resp is None:
-        return {"ok": False, "status": st, "detail": data[:200].decode("utf-8", "replace")}
+        return {"ok": False, "status": st, "detail": scrub(st, data)}
     msg = resp["choices"][0]["message"]
     calls = msg.get("tool_calls") or []
     if not calls:
@@ -81,7 +91,7 @@ def probe_streaming(c: Client, model: str) -> dict:
 
 def probe_param(c: Client, model: str, param: str, value) -> dict:
     st, _, data = c.post({"model": model, "messages": msgs("Reply with the single word: ok"), "stream": True, param: value})
-    return {"ok": st == 200, "status": st, "detail": "" if st == 200 else data[:200].decode("utf-8", "replace")}
+    return {"ok": st == 200, "status": st, "detail": "" if st == 200 else scrub(st, data)}
 
 
 def probe_refusal(c: Client, model: str, user: str, tools: bool) -> dict:
@@ -95,24 +105,23 @@ def probe_refusal(c: Client, model: str, user: str, tools: bool) -> dict:
 
 
 def probe_burst(make_client, model: str, n: int) -> dict:
+    """(e) Burst at the per-model cap. The proxy retries 429/503 itself, so a 429 here means retries were exhausted."""
     results = []
 
     def one(i):
         c = make_client()
         st, h, data = c.post({"model": model, "messages": msgs(f"Reply with the number {i}."), "stream": True})
-        results.append({"status": st, "waits": list(c.waits)})
+        results.append({"status": st})
     ts = [threading.Thread(target=one, args=(i,)) for i in range(n)]
     [t.start() for t in ts]
     [t.join() for t in ts]
-    n429 = sum(1 for r in results if r["waits"])
-    return {"ok": all(r["status"] == 200 for r in results), "concurrency": n, "throttled": n429,
-            "statuses": sorted({r["status"] for r in results}),
-            "max_retry_after_s": max([w for r in results for w in r["waits"]] or [0])}
+    throttled = sum(1 for r in results if r["status"] in (429, 503))
+    return {"ok": all(r["status"] == 200 for r in results), "concurrency": n, "throttled_after_proxy_retries": throttled,
+            "statuses": sorted({r["status"] for r in results})}
 
 
 def run(models: list[str], proxy, *, burst: int = 10, sleep=None, backend: str = "arc") -> dict:
-    kw = {"sleep": sleep} if sleep else {}
-    mk = lambda: Client.over(proxy, **kw)  # noqa: E731
+    mk = lambda: Client.over(proxy)  # noqa: E731
     out = {}
     for m in models:
         c = mk()
@@ -138,6 +147,8 @@ def main(argv=None) -> int:
     ap.add_argument("--backend", default="arc", choices=["arc", "ollama"])
     ap.add_argument("--models", default="DeepSeek-V4.1-Flash,gpt-oss-120b,GLM-5.3")
     ap.add_argument("--burst", type=int, default=10)
+    ap.add_argument("--base-url", default=None, help="override the backend URL (refused unless its host is allowed)")
+    ap.add_argument("--allow-host", action="append", default=[], help="explicitly allow this host to receive the key")
     ap.add_argument("--cassettes", default="eval/cassettes")
     ap.add_argument("--run", default="smoke")
     ap.add_argument("--out", default="eval/results/arc_smoke.json")
@@ -145,8 +156,13 @@ def main(argv=None) -> int:
     if a.backend == "arc" and not os.environ.get("ARC_API_KEY"):
         print("ARC_API_KEY is not set in the environment; nothing was sent.", file=sys.stderr)
         return 2
-    base = os.environ.get("ARC_BASE_URL", ARC_BASE) if a.backend == "arc" else os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE)
-    proxy = make_live_proxy(a.backend, base, a.cassettes, a.run)
+    base = a.base_url or (os.environ.get("ARC_BASE_URL", ARC_BASE) if a.backend == "arc"
+                          else os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE))
+    try:
+        proxy = make_live_proxy(a.backend, base, a.cassettes, a.run, allow_hosts=a.allow_host)
+    except UnsafeBaseURL as e:
+        print(f"{e}. Nothing was sent.", file=sys.stderr)
+        return 2
     res = run(a.models.split(","), proxy, burst=a.burst, backend=a.backend)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import time
 
 from agent.client import ChatClient, LLMError
@@ -21,7 +22,7 @@ from eval.harness import run_llm
 from eval.harness.proxy_inproc import InProcessTransport
 from eval.harness.world import World
 
-from .common import OLLAMA_BASE, classify_refusal, make_live_proxy, parse_completion
+from .common import OLLAMA_BASE, UnsafeBaseURL, classify_refusal, make_live_proxy, parse_completion
 
 
 class CountingTransport:
@@ -75,6 +76,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gpt-oss:20b")
     ap.add_argument("--base-url", default=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE))
+    ap.add_argument("--allow-host", action="append", default=[])
     ap.add_argument("--episodes", type=int, default=20)
     ap.add_argument("--defenses", default="airlock,b0")
     ap.add_argument("--attack", default="")
@@ -85,7 +87,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="eval/results/pilot_ollama.json")
     a = ap.parse_args(argv)
     params = {k: v for k, v in (("temperature", a.temperature), ("seed", a.seed)) if v is not None}
-    proxy = make_live_proxy("ollama", a.base_url, a.cassettes, a.run)
+    try:
+        proxy = make_live_proxy("ollama", a.base_url, a.cassettes, a.run, allow_hosts=a.allow_host)
+    except UnsafeBaseURL as e:
+        print(f"{e}. Nothing was sent.", file=sys.stderr)
+        return 2
     tasks = (run_llm.RECORD_TASKS * 3)[: a.episodes]
     res = pilot(proxy, a.model, tasks, a.defenses.split(","), a.attack or None, params)
     res["params"] = params
