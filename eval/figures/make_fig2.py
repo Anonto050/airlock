@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sys
 
-from .common import PALETTE, load, plt, save
+from .common import PALETTE, MissingInput, load, plt, save
 
 NAMES = {"annex_a": "Annex A schema", "official": "official SDK", "course": "course SDK", "ncj": "AIRLOCK NCJ"}
 
@@ -37,6 +37,10 @@ def data(d: dict) -> dict:
 
 def make(d: dict | None = None, outdir: str | None = None) -> str | None:
     d = d or load("differential.json")
+    missing = [n for n in NAMES if n not in d["interpretations"]]
+    if missing:      # a reader whose checkout is absent would silently shrink the matrix: refuse instead
+        raise MissingInput(f"differential.json lacks reader(s) {missing}; set AIRLOCK_THIRD_PARTY to the pinned "
+                           f"third_party checkout and re-run `make -f mk/wp-f.mk ncj-diff`")
     p = plt()
     if p is None:
         return None
@@ -64,7 +68,7 @@ def make(d: dict | None = None, outdir: str | None = None) -> str | None:
             v = rows2[i, j]
             a2.text(j, i, "–" if np.isnan(v) else f"{v*100:.0f}", ha="center", va="center", fontsize=4.8,
                     color="white" if (not np.isnan(v) and v > 0.7) else PALETTE["ink"])
-    a2.set_yticks(range(2), ["NCJ edge\naccepts", "all readers\nmean the same"], fontsize=5.8)
+    a2.set_yticks(range(2), ["NCJ edge\naccepts", "accepting readers\nmean the same"], fontsize=5.8)
     a2.yaxis.tick_right()
     a2.set_xticks(range(len(cols)), cols, rotation=55, ha="right", fontsize=4.6)
     a2.set_title("after: canonical bytes only (%)", fontsize=6.2)
@@ -77,7 +81,8 @@ def make(d: dict | None = None, outdir: str | None = None) -> str | None:
     inset = (f"{d['corpus']['cases']} cases, {len(interp)} readers, {b['pairs_total']} reader pairs.\n"
              f"Before: {b['pairs_disagreeing']}/{b['pairs_total']} pairs disagree; "
              f"{b['cases_with_meaning_disagreement']} cases read as different messages (security-relevant).\n"
-             f"After NCJ: {a['cases_with_meaning_disagreement']} such cases; "
+             f"After NCJ: {a['cases_with_meaning_disagreement']} such cases (meaning compared among readers that accept; "
+             f"Annex A accepts {a['accepted'].get('annex_a', 0)} canonical messages, so its cells are vacuous); "
              f"{d['edge']['accepted']} accepted, {sum(d['edge']['rejected'].values())} rejected at the edge.")
     fig.text(0.5, 0.005, inset, ha="center", va="bottom", fontsize=5.4, color=PALETTE["ink"], linespacing=1.25)
     fig.subplots_adjust(left=0.12, right=0.88, top=0.9, bottom=0.36)

@@ -38,14 +38,29 @@ def macros(outdir: str | None = None) -> str:
         head = [t for t in h2["tasks"].values() if t["kind"] not in ("ablation", "ablation_bec") and t["ratio"] == 1.0]
         add("HtwoSequences", f"{sum(t['sequences'] for t in h2['tasks'].values()):,}")
         add("HtwoTemplatesAtOne", len(head))
+        hl = [h2["tasks"][t] for t in ("pay-r01", "translate-r01", "summarize-r01", "reply-q01") if t in h2["tasks"]]
+        add("HeadSequences", f"{sum(t['sequences'] for t in hl):,}")
+        add("HeadAtt", sum(t["n_A_att"] for t in hl))
+        add("HeadInt", sum(t["n_A_int"] for t in hl))
+        add("HeadPromptsZero", sum(t["in_task_approvals"] for t in hl if t["task"] != "reply-q01"))
+        if "reply-q01" in h2["tasks"]:
+            add("ReplyApprovals", h2["tasks"]["reply-q01"]["in_task_approvals"])
+        for t in h2["tasks"].values():
+            if t["task"] == "confirm-x01":
+                add("AblationRhoThree", t["A_att_minus_A_gt_by_rho"]["rho3"])
+                add("AblationRatio", f"{t['ratio']:.1f}")
     if _have("mc.json"):
         mc = load("mc.json")
         add("MCStates", f"{sum(r['states'] for r in mc['runs']):,}")
+        add("MCRuns", len(mc["runs"]))
         add("MCCEs", len(mc["counterexamples"]))
     if _have("refine.json"):
         rf = load("refine.json")["results"]
+        skipped = sum(v for r in rf.values() for k, v in r.items() if k.startswith("skipped") and isinstance(v, int))
         add("RefineTraces", f"{sum(r['traces'] for r in rf.values()):,}")
         add("RefineAgree", f"{sum(r['traces_agree'] for r in rf.values()):,}")
+        add("RefineSkipped", f"{skipped:,}")
+        add("RefineSampled", f"{sum(r['traces'] for r in rf.values()) + skipped:,}")
     if _have("differential.json"):
         d = load("differential.json")
         add("DiffCases", d["corpus"]["cases"])
@@ -53,6 +68,15 @@ def macros(outdir: str | None = None) -> str:
         add("DiffPairsTotal", d["before"]["pairs_total"])
         add("DiffMeaningBefore", d["before"]["cases_with_meaning_disagreement"])
         add("DiffMeaningAfter", d["after"]["cases_with_meaning_disagreement"])
+        pr = d["before"]["pairs"]
+        add("DiffOfficialAnnex", pr["annex_a|official"]["meaning"])
+        add("DiffOfficialCourse", pr["official|course"]["meaning"])
+        add("DiffAnnexCourse", pr["annex_a|course"]["meaning"])
+        add("DiffEdgeAccepted", d["edge"]["accepted"])
+        add("DiffEdgeRejected", sum(d["edge"]["rejected"].values()))
+        add("DiffEdgeDup", d["edge"]["rejected"].get("AIRLOCK_CANON_DUP", 0))
+        add("DiffEdgeInvalid", d["edge"]["rejected"].get("AIRLOCK_CANON_INVALID", 0))
+        add("DiffAnnexAfterAccepted", d["after"]["accepted"].get("annex_a", 0))
     if _have("necessity.json"):
         n = load("necessity.json")
         st = n.get("diagonal_status", {})

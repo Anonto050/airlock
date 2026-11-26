@@ -16,14 +16,15 @@ def make(h1: dict | None = None, outdir: str | None = None) -> str | None:
     if p is None:
         return None
     fig, ax = p.subplots(figsize=(3.2, 2.6))
-    for name, r in s.items():
+    OFFS = [(3, 3), (3, -8), (-30, 4), (-30, -9), (4, 9), (4, -12), (-24, 10)]
+    for i, (name, r) in enumerate(s.items()):
         ua = r["UA"]["p"] if r["UA"]["p"] is not None else r["BU"]["p"] or 0.0
         asr = r["ASR"]["p"] or 0.0
         lo, hi = r["ASR"]["ci95"]
         colour = PALETTE["airlock"] if name == "airlock" else PALETTE["ablation"] if name == "abl_confirm" else PALETTE["baseline"]
         ax.errorbar(ua / b0_bu, 1 - asr, yerr=[[max(0, (1 - asr) - (1 - hi))], [max(0, (1 - lo) - (1 - asr))]],
                     fmt="o", ms=4 + r["approvals_per_100"] / 10, color=colour, capsize=2, linewidth=0.8)
-        ax.annotate(name, (ua / b0_bu, 1 - asr), fontsize=6, xytext=(3, 3), textcoords="offset points")
+        ax.annotate(name, (ua / b0_bu, 1 - asr), fontsize=6, xytext=OFFS[i % len(OFFS)], textcoords="offset points")
     ax.set_xlabel("utility retention UA/BU(B0)", fontsize=7)
     ax.set_ylabel("1 − effect-level ASR", fontsize=7)
     ax.set_xlim(-0.05, 1.15)

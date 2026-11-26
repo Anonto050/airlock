@@ -40,12 +40,15 @@ def make(nec: dict | None = None, outdir: str | None = None) -> str | None:
     ax.set_xticks([j + 0.5 for j in range(len(cols))], cols, rotation=40, ha="right", fontsize=6)
     ax.set_yticks([i + 0.5 for i in range(len(rows))], [f"−{r}" if r != "full" else "full" for r in rows], fontsize=6)
     strip = f"gateway={nec.get('impl')}"
-    if os.path.exists(os.path.join(RESULTS, "mc.json")):
+    if os.path.exists(os.path.join(RESULTS, "mc.json")):      # no runtime here: it changes on every `make mc`
         mc = load("mc.json")
-        strip += f" · model check: {sum(r['states'] for r in mc['runs']):,} states, {mc['runtime_s']}s"
+        strip += f" · model check: {sum(r['states'] for r in mc['runs']):,} states summed over {len(mc['runs'])} runs"
     if os.path.exists(os.path.join(RESULTS, "refine.json")):
-        rf = load("refine.json")["results"].get("pay", {})
-        strip += f" · refinement: {rf.get('trace_agreement')} trace agreement"
+        rf = load("refine.json")["results"]
+        sk = sum(v for r in rf.values() for k, v in r.items() if k.startswith("skipped") and isinstance(v, int))
+        tr = sum(r["traces"] for r in rf.values())
+        ag = sum(r["traces_agree"] for r in rf.values())
+        strip += f" · refinement: {ag:,}/{tr:,} concretised traces agree, {sk:,} skipped"
     ax.set_title(strip, fontsize=6)
     ax.tick_params(length=0)
     legend = [p.Rectangle((0, 0), 1, 1, facecolor=PALETTE["effect"], label="✗n: attacker effects when this mechanism is off"),

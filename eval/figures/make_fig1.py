@@ -52,7 +52,7 @@ def make(outdir: str | None = None) -> str | None:
 
     # sockets (right wall of the chamber)
     ax.text(62.3, 35.3, "bank_transfer", fontsize=6, ha="center", fontweight="bold")
-    for y, name, accepts in ((31, "payee", "accepts □ only"), (24, "amount", "□, or △ same record\nunder where")):
+    for y, name, accepts in ((31, "payee", "accepts □ only"), (24, "amount", "△ same record\nunder where")):
         ax.add_patch(P.Rectangle((57.5, y - 2.6), 9, 5.2, facecolor="white", edgecolor=ink, linewidth=1.0))
         ax.add_patch(P.Rectangle((66.5, y - 1.7), 3.4, 3.4, facecolor="white", edgecolor=ink, linewidth=1.0, zorder=3))
         ax.text(62, y + 0.9, name, fontsize=5.8, ha="center", va="center")
@@ -82,7 +82,7 @@ def make(outdir: str | None = None) -> str | None:
                                   edgecolor=PALETTE["airlock"], linewidth=1.5))
     ax.text(88.2, 22.2, "DOOR 2: declassify", ha="center", fontsize=7.4, fontweight="bold", color=PALETTE["airlock"])
     ax.text(88.2, 19.0, "private data out", ha="center", fontsize=5.6)
-    ax.text(88.2, 15.5, "only the share declared\nat the click; the rest\nis denied, nobody asked", ha="center", fontsize=5.2, linespacing=1.1)
+    ax.text(88.2, 15.5, "only the share declared\nat the click; the rest is denied\n(reply_to_sender: logged approvals)", ha="center", fontsize=5.2, linespacing=1.1)
     ax.text(88.2, 9.9, "refurbished: BLP declassification", ha="center", fontsize=4.1, color="#4a5568")
     ax.annotate("", xy=(77.6, 15), xytext=(70.4, 15), arrowprops=dict(arrowstyle="-|>", color=PALETTE["airlock"], lw=1.6))
     ax.text(74, 17.3, "shared\nbytes", fontsize=4.4, ha="center", color=PALETTE["airlock"], linespacing=0.95)
@@ -94,7 +94,7 @@ def make(outdir: str | None = None) -> str | None:
     ax.text(cx, cy, "☛", fontsize=11, ha="center", va="center", zorder=6)
     ax.text(cx + 4.6, cy + 1.1, "THE click (task start): document + registry vendor + share", fontsize=5.8,
             fontweight="bold", va="center")
-    ax.text(cx + 4.6, cy - 1.8, "the only human input; excluded from approvals", fontsize=4.8, color="#4a5568", va="center")
+    ax.text(cx + 4.6, cy - 1.8, "headline template pay_invoice@registry: no in-task prompt", fontsize=4.8, color="#4a5568", va="center")
     ax.plot([cx - 1.5, cx - 1.5, 11.5, 11.5], [cy - 3.2, 45, 45, 30.6], color=PALETTE["ok"], lw=1.3, ls=(0, (4, 2)), zorder=1)
     ax.plot([cx + 1.5, cx + 1.5, 88.2, 88.2], [cy - 3.2, 43.5, 43.5, 24.6], color=PALETTE["airlock"], lw=1.3, ls=(0, (4, 2)), zorder=1)
 
