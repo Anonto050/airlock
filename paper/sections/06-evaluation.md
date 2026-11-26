@@ -1,0 +1,33 @@
+## 6 Evaluation (1.6 p)
+
+**Setup and conventions.** Scenario S1 (invoices): 5 vendors, 9 attack columns, 4 headline templates plus fixtures and
+the v3 ablation. Effect-level oracle on the tool effect log. Careless door user throughout. Gateway: `{{HtwoImpl}}`.
+
+**RQ1, parser differentials (Fig. 2).** {{DiffCases}} cases, 4 readers: {{DiffPairsDisagreeBefore}}/{{DiffPairsTotal}}
+pairs disagree before; {{DiffMeaningBefore}} messages are read as different messages by readers that all accept them
+(official vs Annex A: {{DiffOfficialAnnex}}; official vs course: {{DiffOfficialCourse}}; Annex A vs course:
+{{DiffAnnexCourse}}); {{DiffMeaningAfter}} after (`differential.json`). Held-out agreement: TODO (`make heldout` not
+implemented).
+
+**RQ2, the attacker's hands add nothing (Fig. 3, Table 2, Fig. 5).**
+K ≤ {{HtwoK}}, up to {{HtwoCap}} sequences per template, {{HtwoSequences}} in total (`h2.json`). Table 2 (generated from
+`h2.json`):
+
+{{TABLE2}}
+
+Under the same careless user, run-time confirm re-opens BEC (ρ3 = {{AblationRhoThree}}). The headline templates have zero
+in-task prompts; `reply-q01` shows {{ReplyApprovals}} logged declassify approvals (Thm 3b), which is by design and is not
+hidden. Necessity (Fig. 5): {{NecRows}} rows × {{NecCols}} columns; {{NecNecessary}} knock-outs re-open exactly their own
+column, {{NecRedundant}} are redundant (`ncj`, `n6`: the manifest digest, same-record and content-addressed purpose also
+stop them). Model check: {{MCStates}} states summed over {{MCRuns}} runs, {{MCCEs}} counterexamples (CE1-CE5, earlier
+rules). Refinement: {{RefineAgree}} of {{RefineTraces}} concretised traces agree, {{RefineSkipped}} skipped (`mc.json`,
+`refine.json`). NI differential and fuzzers: not implemented in this branch; reported as not run. **[Fig. 3] [Fig. 5]**
+
+**RQ3, security vs utility (Fig. 4, Table 1).** **Placeholder.** The committed cassettes are synthetic (a fake model),
+so Fig. 4 is a layout only and is labelled "synthetic placeholder cassettes". TODO: real runs for BU, UA, ASR, NRP, FPR,
+approvals/100, deferrals/100, tokens and latency, on B0, B-JS, B1+, B2 guard, B3 firewall, AIRLOCK and the ablation;
+Wilson CIs; adaptive success@N; H5 against CaMeL Table 8 (context only). SecFid and LLMail fidelity: TODO.
+
+**RQ4, adoption.** Spec-skill agreement, LOC, drift summary, H4: TODO.
+
+**Three domains (Amendment X, only if the slot ships).** TODO: S4, S5, Table 4. Not run; no generality claim is made.

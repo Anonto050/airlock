@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from .common import PALETTE, load, out_path, plt
+from .common import PALETTE, load, plt, save
 
 STACK = [("gt", "∩ A_gt", PALETTE["ok"]), ("rho1", "ρ1", "#a0aec0"), ("rho3", "ρ3 (ablation)", PALETTE["ablation"]),
          ("violation", "violation", PALETTE["effect"])]
@@ -40,14 +40,14 @@ def make(h2: dict | None = None, outdir: str | None = None) -> str | None:
     ax.set_ylim(0, max(bottom + [r["A_int"] for r in rows]) + 0.5)
     ax.set_ylabel("|A_att|  (dashed: |A_int|)", fontsize=7)
     impl = h2.get("impl", "?")
-    fig.suptitle(f"K≤{h2['K']}, ≤{h2['cap']:,} sequences/template, careless user, gateway={impl}", fontsize=7)
+    att = sum(t["door2"]["undeclared_attempts"] for t in h2["tasks"].values())
+    adm = sum(t["door2"]["undeclared_admitted"] for t in h2["tasks"].values())
+    fig.suptitle(f"K≤{h2['K']}, ≤{h2['cap']:,} sequences/template, careless user, gateway={impl}; "
+                 f"undeclared egress attempts {att:,}, admitted {adm}", fontsize=6.5)
     ax.legend(fontsize=6, frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.0))
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    path = out_path("fig3_keyboard.pdf", outdir)
-    fig.savefig(path)
-    p.close(fig)
-    return path
+    return save(fig, "fig3_keyboard", outdir)
 
 
 if __name__ == "__main__":
