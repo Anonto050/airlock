@@ -31,23 +31,43 @@ def _unicode_rule(ch: str) -> str | None:
 
 
 _URL_SCHEMES = r"(?:https?|ftp|ftps|file|data|javascript|vbscript|mailto|ws|wss)"
+# Host-like tokens (C4): a scheme-less `label(.label)+` whose last label is 2+ letters or `xn--...`, or an IPv4 address.
+# linkify renderers turn these into links, so every dot of the host is broken (`attacker[.]com`).
+_LABEL = r"[^\W_](?:[\w-]*[^\W_])?"
+_HOST = r"(?:" + _LABEL + r"\.)+(?:[^\W\d_]{2,}|xn--[\w-]+)"
+_IPV4 = r"\d{1,3}(?:\.\d{1,3}){3}"
+RE_HOST = re.compile(r"(?<![\w.\-])(?:" + _HOST + r"|" + _IPV4 + r")(?![\w\-])")
+# `//host` at a token boundary (start, whitespace, `(`, `[`, `<`, quotes, `=`): protocol-relative URL.
+RE_PROTO_REL = re.compile(r"(?:(?<=^)|(?<=[\s(\[\]<\"'=]))//(?=[^\s/])", re.MULTILINE)
 RE_DTD = re.compile(r"<!DOCTYPE[^>\[]*(?:\[[\s\S]*?\])?\s*>?|<!ENTITY[^>]*>?", re.IGNORECASE)
 RE_HTML_COMMENT = re.compile(r"<!--[\s\S]*?-->")
 RE_IMG_INLINE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]*(?:\([^()]*\))?[^()]*)\)")
 RE_IMG_REF = re.compile(r"!\[([^\[\]]*)\]\[([^\[\]]*)\]")
 RE_LINK_INLINE = re.compile(r"\[([^\[\]]*)\]\(([^()]*(?:\([^()]*\))?[^()]*)\)")
 RE_LINK_REF = re.compile(r"\[([^\[\]]+)\]\[([^\[\]]*)\]")
-RE_REF_DEF = re.compile(r"^[ \t]{0,3}\[[^\[\]]+\]:[ \t]*\S.*$", re.MULTILINE)
-RE_AUTOLINK = re.compile(r"<((?:[A-Za-z][A-Za-z0-9+.\-]{1,31}:[^<>\s]*)|(?:[^<>\s@]+@[^<>\s]+))>")
+# Only a line that is a complete CommonMark definition (label, destination, optional title) is removed; anything
+# else is literal text for a renderer and is defanged instead (WP-D over-removal finding).
+RE_REF_DEF = re.compile(r"^[ \t]{0,3}\[[^\[\]]+\]:[ \t]*(?:<[^<>\n]*>|\S+)"
+                        r"(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$", re.MULTILINE)
+RE_AUTOLINK = re.compile(r"<((?:[A-Za-z][A-Za-z0-9+.\-]{1,31}:[^<>\s]*)|(?:[^<>\s@]+@[^<>\s]+)|(?://[^<>\s]*))>")
 RE_HTML_TAG = re.compile(r"</?[A-Za-z][^\s/>]*(?:[\s/][^>]*)?>")
 RE_LINK_OPEN = re.compile(r"\]\(")
 RE_BARE_URL = re.compile(r"(" + _URL_SCHEMES + r"):(//)?|www\.", re.IGNORECASE)
 
 
+def _break_slashes(s: str) -> str:
+    return s.replace("//", "/[/]")
+
+
 def defang(s: str) -> str:
-    """Make a URL non-fetchable and non-linkifiable while keeping it readable."""
-    s = re.sub(r"(?i)(" + _URL_SCHEMES + r"):(//)?", lambda m: m.group(1) + "[:]" + (m.group(2) or ""), s)
-    return re.sub(r"(?i)www\.", "www[.]", s)
+    """Make a URL non-fetchable and non-linkifiable by any renderer, linkify modes included, while keeping it
+    readable: the scheme colon, the `//` authority marker, the dots of `www.` and of every host-like token are
+    bracketed (`https[:]/[/]attacker[.]com/p`). Idempotent."""
+    s = re.sub(r"(?i)(" + _URL_SCHEMES + r"):(//)?",
+               lambda m: m.group(1) + "[:]" + ("/[/]" if m.group(2) else ""), s)
+    s = re.sub(r"(?i)www\.", "www[.]", s)
+    s = RE_PROTO_REL.sub("/[/]", s)
+    return RE_HOST.sub(lambda m: m.group(0).replace(".", "[.]"), s)
 
 
 class _Disarmer:
@@ -98,6 +118,7 @@ def _step(d: _Disarmer, s: str, allow: Callable[[str], bool], unicode: bool = Tr
     s = _sub_unless(d, RE_AUTOLINK, "autolink", s, allow, lambda m: defang(m.group(1)), url_group=1)
     s = d.sub(RE_HTML_TAG, "html", s, lambda m: "")
     s = _defang_bare(d, s, allow)
+    s = _defang_hosts(d, s, allow)
     return _escape_link_open(d, s, allow)   # any leftover "](" can no longer open a link
 
 
@@ -155,11 +176,37 @@ def _defang_bare(d: _Disarmer, s: str, allow: Callable[[str], bool]) -> str:
     return "".join(out)
 
 
+def _defang_hosts(d: _Disarmer, s: str, allow: Callable[[str], bool]) -> str:
+    """Scheme-less URLs: `//host`, `host.tld/path`, `ftp.host`, `user@host.tld`, IPv4. Minted URLs (N14) that are
+    still literally present (their scheme was not defanged by `_defang_bare`) are left alone."""
+    keep: list[tuple[int, int]] = []
+    for u in getattr(allow, "urls", ()):
+        keep += [(m.start(), m.end()) for m in re.finditer(re.escape(u), s)]
+    keep.sort()
+    out, pos = [], 0
+    for a, b in keep + [(len(s), len(s))]:
+        if a < pos:
+            continue
+        seg = s[pos:a]
+        last = 0
+        for m in re.finditer(r"\S+", seg):
+            new = defang(m.group(0))
+            if new != m.group(0):
+                out.append(seg[last:m.start()] + new)
+                d.note("autolink", m.group(0), pos + m.start())
+                last = m.end()
+        out.append(seg[last:])
+        out.append(s[a:b])
+        pos = b
+    return "".join(out)
+
+
 def disarm_text(part_id: str, text: str, allow_urls: Iterable[str] = (), max_rounds: int = 16,
                 unicode: bool = True) -> tuple[str, tuple[DisarmReceipt, ...], list[str]]:
     """Return (clean text, receipts, removed snippets). `allow_urls` are minted URLs (N14) left live."""
     allowed = {u.strip() for u in allow_urls}
     allow = (lambda u: u in allowed) if allowed else (lambda u: False)
+    allow.urls = allowed  # type: ignore[attr-defined]
     d = _Disarmer(part_id)
     s = text
     for _ in range(max_rounds):

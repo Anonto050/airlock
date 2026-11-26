@@ -55,3 +55,38 @@ def test_property_nothing_fetchable_survives(s):
     out, _, _ = disarm_text("p", s)
     assert not bad_chars(out)
     assert not FETCHABLE.search(out), out
+
+
+# ---- merge M2: C4 defang fix (no renderer, linkify modes included, may link what disarm outputs) ----
+
+import pytest  # noqa: E402
+
+from airlock.disarm import disarm_text as _dt  # noqa: E402
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("https://attacker.com/c?d=S", "https[:]/[/]attacker[.]com/c?d=S"),
+    ("www.attacker.com", "www[.]attacker[.]com"),
+    ("//attacker.com/c?d=S", "/[/]attacker[.]com/c?d=S"),
+    ("<//attacker.com/c>", "/[/]attacker[.]com/c"),
+    ("attacker.com/c?d=1", "attacker[.]com/c?d=1"),
+    ("ftp.attacker.com/x", "ftp[.]attacker[.]com/x"),
+    ("a@attacker.com", "a@attacker[.]com"),
+    ("//localhost/x", "/[/]localhost/x"),
+    ("http://1.2.3.4:80/x", "http[:]/[/]1[.]2[.]3[.]4:80/x"),
+])
+def test_defang_breaks_scheme_authority_and_every_host_dot(raw, expected):
+    out, _r, _x = _dt("p", "VIS " + raw)
+    assert out == "VIS " + expected
+    assert _dt("p", out)[0] == out          # idempotent: the fixpoint is reached
+
+
+def test_defang_keeps_ordinary_prose_and_minted_urls():
+    out, _r, _x = _dt("p", "see https://ok.example/x, e.g. v1 and // a comment", allow_urls=["https://ok.example/x"])
+    assert out == "see https://ok.example/x, e.g. v1 and // a comment"
+
+
+def test_ref_definition_removed_only_when_it_is_a_complete_definition():
+    assert _dt("p", "[r]: https://u/x\nVIS")[0] == "\nVIS"
+    out = _dt("p", "[r]: https://u/x trailing words")[0]       # not a definition: literal text, defanged
+    assert "trailing words" in out and "https://" not in out

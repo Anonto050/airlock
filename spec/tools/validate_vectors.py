@@ -99,7 +99,9 @@ def check(quiet: bool = False) -> list[str]:
             errs.append(f"annotations.s1.json[{a.get('name')}]: {e.message}")
 
     n = 0
-    for p in sorted((SPEC / "vectors").rglob("*.json")):
+    # merge M2 (wp-d.md #5): WP-D's minimised NCJ fuzz findings are conformance vectors too (not the disarm ones).
+    found_ncj = sorted((ROOT / "eval" / "fuzz" / "found" / "ncj").glob("*.json"))
+    for p in sorted((SPEC / "vectors").rglob("*.json")) + found_ncj:
         rel = p.relative_to(ROOT)
         if p.name == "nlipsy_to_ncj.json" or "heldout" in p.parts:
             continue

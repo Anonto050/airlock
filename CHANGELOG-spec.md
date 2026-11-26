@@ -50,3 +50,26 @@ Append-only. WP-M logs contract changes; WP-A logs PROFILE/spec changes (plan §
 - `HandleView.msg_id: str | None = None` (additive, optional, last field): the message a handle was minted from, so drivers
   need no handle-table diff; `None` for click and template literals. Filled by the real gateway and the stub
   (`py/airlock/api.py`, `gateway.py`, `_stubs.py`; test `py/airlock/tests/test_handle_msg_id.py`). Closes the merge decision "HandleView.msg_id not added".
+
+## merge M2 (WP-M, 2026-11-26): after merging WP-D, WP-E, WP-F (details: docs-dev/merge-decisions-2.md)
+
+- root `Makefile`: forwards `test-d test-e test-f`, `ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check`
+  (WP-D), `smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout` (WP-E), `demo demo-replay demo-cli paper-md` (WP-F);
+  `test` now runs `test-d test-e test-f`; `ncj-diff` goes through `mk/wp-f.mk` (clear error when `third_party` is
+  missing; WP-F #5). `make figures` still reaches `eval/figures/make_all.py` through `mk/wp-c.mk` (WP-F #1).
+- requirements (WP-D #1): `markdown-it-py==4.3.0`, `mistune==3.4.0`, `commonmark==0.9.2`, `linkify-it-py==2.2.0` in
+  `requirements/eval.txt`, pinned (with `mdurl==0.1.2`) in `constraints.txt`. matplotlib was already pinned (WP-F #2).
+- `tests/acceptance/test_ma4_ma6_model_necessity.py` (WP-E #2): `skipped_tlit == 0`, `tlit_traces > 0`,
+  `literal_uses == literal_uses_logged`, literal-set mismatches 0, all six runs incl. `pay_multi*` at agreement 1.0.
+- gateway, disarm (C4, WP-D B1): `defang` now breaks the scheme colon, the `//` authority marker (`/[/]`), `www.`, the
+  dots of every host-like token (`label(.label)+` with a 2+ letter or `xn--` last label, and IPv4), and a protocol-relative
+  `//host`; `<//host>` is an autolink. A reference definition is removed only when the line is a complete CommonMark
+  definition. Minted URLs (N14) stay live. 62 disarm reproducers pass; WP-D's xfail marks and
+  `known_failing_disarm.txt` are removed. Not a spec change (the rule C4/N14 is unchanged; the implementation met it).
+- gateway, `HandleView.msg_id` (WP-E #4): `cap(strip_unicode(msg_id), 64)` in the gateway and the stub; documented in
+  `gateway-api.md`. Strict xfail removed.
+- PROFILE N1: multi-violation rejection precedence (P0-P4) written down with a worked example. It is NCJ's existing
+  order; no input changes between accepted and rejected, only the code of inputs that break several rules (WP-D #4).
+- `spec/tools/validate_vectors.py` also validates `eval/fuzz/found/ncj/` (133 vectors; WP-D #5). Total 394, 0 problems.
+  Not done: adding them to `airlock_conform.differential.load_corpus` (it would change the pinned MA2 corpus and Fig. 2).
+- WP-E #6 (edits in `py/airlock_adopt/`: linter vocabulary, `baseline` flag, `measure.py`): approved, see decisions.

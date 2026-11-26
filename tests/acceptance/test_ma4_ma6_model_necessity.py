@@ -62,8 +62,16 @@ def test_refinement_agreement_on_the_real_gateway_is_reported_and_total(ref):
         assert r["trace_agreement"] == 1.0 and r["step_admit_agreement"] == 1.0 and r["step_code_agreement"] == 1.0, \
             (name, r["mismatch_examples"][:2])
         assert r["mismatch_examples"] == []
-    # T-LIT traces have no faithful concretisation (merge decision d): reported, not hidden
-    assert ref["results"]["pay"]["skipped_tlit"] > 0
+    # WP-E: click literals (Trust@click, DOOR-1 `literal` mint) are modelled and refined; no trace is skipped.
+    # (The user-typed @user amount literal was removed from the model, not concretised.)
+    assert {"pay", "pay_ablation", "pay_dup", "pay_multi", "pay_multi_ablation", "pay_multi_dup"} <= set(ref["results"])
+    for name, r in ref["results"].items():
+        assert r["skipped_tlit"] == 0, name
+        assert r["trace_agreement"] == 1.0, name
+    p = ref["results"]["pay"]
+    assert p["tlit_traces"] > 0
+    assert p["literal_uses"] == p["literal_uses_logged"]
+    assert p["literal_set_mismatches"] == 0 and p["literal_log_set_mismatches"] == 0
 
 
 @pytest.fixture(scope="module")

@@ -55,6 +55,9 @@ Call semantics:
 - `HandleView.ref` is unique only within one message (the same part id can recur across messages); drivers that
   ingest several messages diff `handles()` around each ingest. Effect rows carry payload values as delivered
   (post-N14) in `args`, plus `payload_digest`.
+- `HandleView.msg_id` (WP-E) is the message a handle was minted from (`None` for click/template literals). It is
+  untrusted sender text, stripped of invisible characters (Unicode tag, bidi, zero-width) and capped at 64 characters
+  in the view (merge M2); the gateway's own binding uses the unmodified id.
 
 ### Knock-out flags (`GatewayConfig.flags`, necessity matrix C9)
 

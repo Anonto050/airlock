@@ -47,6 +47,21 @@ with **`AIRLOCK_CANON_DUP`**. In *envelope objects* (the message object and each
 member names are matched ASCII-case-insensitively, and `message_type` is the same field as `messagetype`; two
 names mapping to one envelope field MUST cause `AIRLOCK_CANON_DUP`.
 
+*Precedence (clarification, merge M2; no accept/reject decision changes, only the code of an input that violates
+several rules).* A receiver reports the **first** violation in this order: (P0) bytes: the size cap, a byte-order mark,
+strict UTF-8; (P1) one left-to-right pass over the text: lexical errors, `NaN`/`Infinity`, the number rules of item 3 (at
+the number), and, **when an object closes** (inner objects first), that object's members in member order: a duplicate
+name (`AIRLOCK_CANON_DUP`) or a non-local `$ref` (item 5), whichever member comes first; (P2) the whole tree: nesting
+depth above 32 and lone surrogates; (P3) the message envelope, then each submessage in order: a non-ASCII member name
+(item 6) is `AIRLOCK_CANON_INVALID`, two names for one envelope field is `AIRLOCK_CANON_DUP`, in member order;
+(P4) the `submessages` shape and the 256 cap. This order is NCJ's; it is what a one-pass streaming receiver does.
+*Worked example (informative).* `{"a":{"k":1,"K":2},"n":NaN}` is `AIRLOCK_CANON_DUP` (the inner object closes, and its
+duplicate is reported, before the parser reaches `NaN`), but `{"n":NaN,"a":{"k":1,"K":2}}` is `AIRLOCK_CANON_INVALID`
+(`NaN` comes first). `{"s":"\ud800","a":{"k":1,"K":2}}` is DUP (lone surrogates are P2). `{"messagetype":"m",
+"message_type":"m","submessages":[null]}` is DUP (the envelope duplicate, P3, outranks the `submessages` shape, P4),
+while `{"ſubmessages":[],"messagetype":"m","message_type":"m"}` is INVALID (the non-ASCII name is met first in member
+order). Both codes are rejections; only the code differs.
+
 **N2 (canonicalize-then-forward).** The canonical form of an accepted message is the RFC 8785 (JCS)
 serialisation of the message after: envelope member names are ASCII-lowercased (`message_type` → `messagetype`);
 the `format` value is ASCII-lowercased; a `messagetype` value equal to `control` ignoring ASCII case becomes

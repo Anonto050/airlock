@@ -430,7 +430,7 @@ class AirlockGateway:
             pols = tuple(p for p in mint.get(h.type, ()) if p != "confirm" or t.template.get("ablation"))
             out.append(HandleView(h.id, h.kind, h.type, cap(strip_unicode(value_str(h.value)), 64), cap(origin, 96),
                                   pols if h.kind in ("Prop", "Cand") else (), t.refs.get(h.id),
-                                  a.msg_id if a else None))
+                                  cap(strip_unicode(a.msg_id), 64) if a else None))
         return out
 
     def context_label(self, task: TaskId) -> Label:

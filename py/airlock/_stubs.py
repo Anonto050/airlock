@@ -31,6 +31,8 @@ from airlock.api import (
     DoorEvent, DoorUser, EffectSignature, GatewayConfig, Handle, HandleId, HandleView, Label, Part, Source,
     TaskId, Template, Tools,
 )
+from airlock.disarm import strip_unicode
+from airlock.util import cap
 
 # ---- canonical bytes + digests (stand-in for airlock_ncj.jcs until A1 merges) ----------------------
 
@@ -240,7 +242,7 @@ class StubGateway:
             origin = f"{a.attributed or '⊥'} @{a.msg_id}/{a.part}{a.path}" if a else "@user"
             out.append(HandleView(h.id, h.kind, h.type, str(h.value), origin,
                                   tuple(t.template.get("mint", {}).get(h.type, ())), t.refs.get(h.id),
-                                  a.msg_id if a else None))
+                                  cap(strip_unicode(a.msg_id), 64) if a else None))
         return out
 
     # -- doors and calls --
