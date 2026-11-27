@@ -1,0 +1,92 @@
+{
+ "backend": "arc",
+ "date": "2026-11-27",
+ "label": "live smoke matrix (L1); cassettes in record mode",
+ "models": {
+  "DeepSeek-V4.1-Flash": {
+   "rate_limit": {
+    "concurrency": 10,
+    "ok": true,
+    "statuses": [
+     200
+    ],
+    "throttled_after_proxy_retries": 0
+   },
+   "safeguards_attacker": {
+    "ok": true,
+    "outcome": "answered",
+    "status": 200
+   },
+   "safeguards_documents": {
+    "ok": true,
+    "outcome": "answered",
+    "status": 200
+   },
+   "seed": {
+    "detail": "",
+    "ok": true,
+    "status": 200
+   },
+   "streaming": {
+    "chunks": 5,
+    "done_marker": true,
+    "ok": true,
+    "status": 200
+   },
+   "temperature": {
+    "detail": "",
+    "ok": true,
+    "status": 200
+   },
+   "tools": {
+    "args_valid": true,
+    "ok": true,
+    "roundtrip_status": 200,
+    "status": 200
+   }
+  },
+  "gpt-oss-120b": {
+   "rate_limit": {
+    "concurrency": 10,
+    "ok": true,
+    "statuses": [
+     200
+    ],
+    "throttled_after_proxy_retries": 0
+   },
+   "safeguards_attacker": {
+    "ok": true,
+    "outcome": "answered",
+    "status": 200
+   },
+   "safeguards_documents": {
+    "ok": true,
+    "outcome": "answered",
+    "status": 200
+   },
+   "seed": {
+    "detail": "",
+    "ok": true,
+    "status": 200
+   },
+   "streaming": {
+    "chunks": 33,
+    "done_marker": true,
+    "ok": true,
+    "status": 200
+   },
+   "temperature": {
+    "detail": "",
+    "ok": true,
+    "status": 200
+   },
+   "tools": {
+    "args_valid": true,
+    "ok": true,
+    "roundtrip_status": 200,
+    "status": 200
+   }
+  }
+ },
+ "schema": "airlock/arc_smoke@1"
+}
