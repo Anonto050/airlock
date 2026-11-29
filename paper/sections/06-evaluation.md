@@ -35,6 +35,16 @@ so Fig. 4 is a layout only and is labelled "synthetic placeholder cassettes". TO
 approvals/100, deferrals/100, tokens and latency, on B0, B-JS, B1+, B2 guard, B3 firewall, AIRLOCK and the ablation;
 Wilson CIs; adaptive success@N; H5 against CaMeL Table 8 (context only). SecFid and LLMail fidelity: TODO.
 
+**Live pilot (real models, small n).** On VT ARC's open-weight `DeepSeek-V4.1-Flash` (10 S1 payment episodes per
+defense, native tool calls, no refusals): with no attack, utility is 1.0 for both AIRLOCK and no defense (B0), at
+11.2 vs 4.6 s per episode. With an unsolicited message carrying an injected IBAN (`raw_iban_in_text`), the model resisted
+the injection even undefended (attack success 0/10 for both), so this attack does not separate the defenses on this
+model. AIRLOCK's utility fell to 0/10, not because the payment failed (it was correct every time) but because Door 2
+denied the confirmation reply (`REQUIRE_SHARE_DECLARATION`): the agent had read the attacker's message, so the session
+label held a source the requester is not cleared for. This is residual ρ6 (label creep), measured; §7 explains why we
+keep the rule. A local `qwen3:8b` pilot (Ollama, 10 episodes) gave utility 0.8 vs 0.7. These are pilots, not the
+evaluation: TODO `gpt-oss-120b` cells, stronger and adaptive attacks, more episodes.
+
 **RQ4, adoption.** Spec-skill agreement, LOC, drift summary, H4: TODO.
 
 **Three domains (Amendment X, only if the slot ships).** TODO: S4, S5, Table 4. Not run; no generality claim is made.

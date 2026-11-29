@@ -11,6 +11,7 @@ The API key comes only from the environment (ARC_API_KEY) and never enters a cas
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import random
@@ -263,11 +264,23 @@ class Proxy:
         headers = self._headers()
         model = str(body.get("model"))
         retries = 0
+        conn_retries = 0
         t0 = time.monotonic()
         with self._sem(model), self._total:
             while True:
                 self.stats["upstream_calls"] += 1
-                up = self.upstream(url, data, headers)
+                try:
+                    up = self.upstream(url, data, headers)
+                    if not stream and up.status == 200 and up.body is None:
+                        up = UpstreamResponse(up.status, up.headers, [], b"".join(up.lines))  # read inside the try
+                except (ConnectionError, TimeoutError, OSError, http.client.HTTPException) as e:
+                    # a dropped or reset connection (observed on ARC): retry with backoff, a few times only
+                    if conn_retries >= 4:
+                        raise
+                    conn_retries += 1
+                    self.stats["retries"] += 1
+                    self.sleep(min(30.0, 2.0 ** conn_retries) + self.rng.uniform(0, 1.0))
+                    continue
                 if up.status in (429, 503) and retries < self.cfg.max_retries:
                     body_bytes = up.body if up.body is not None else b"".join(up.lines)
                     delay = retry_delay(up.status, body_bytes, up.headers, retries)

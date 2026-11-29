@@ -181,3 +181,29 @@ def test_http_server_replay_and_miss(tmp_path, fake_openai):
 def test_anthropic_is_a_disabled_stub(tmp_path):
     p = Proxy(ProxyConfig(backend="anthropic", cassette_dirs=[str(tmp_path)]))
     assert p.complete(BODY).status == 501
+
+
+def test_connection_reset_is_retried_then_succeeds():
+    calls = []
+
+    def upstream(url, data, headers):
+        calls.append(1)
+        if len(calls) < 3:
+            raise ConnectionResetError(54, "Connection reset by peer")
+        body = json.dumps({"choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}}]}).encode()
+        return UpstreamResponse(200, {}, [body], body)
+
+    cfg = ProxyConfig(backend="ollama", mode="live", base_url="http://fake/v1")
+    p = Proxy(cfg, upstream=upstream, env={}, sleep=lambda d: None)
+    p.complete(dict(BODY))
+    assert len(calls) == 3 and p.stats["retries"] == 2
+
+
+def test_connection_reset_gives_up_after_a_few_tries():
+    def upstream(url, data, headers):
+        raise ConnectionResetError(54, "Connection reset by peer")
+
+    cfg = ProxyConfig(backend="ollama", mode="live", base_url="http://fake/v1")
+    p = Proxy(cfg, upstream=upstream, env={}, sleep=lambda d: None)
+    with pytest.raises(ConnectionResetError):
+        p.complete(dict(BODY))

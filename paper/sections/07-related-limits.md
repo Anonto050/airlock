@@ -12,6 +12,20 @@ is a portable contract in the message and tool definitions that independent impl
 - ρ1: a fake invoice paid to a real vendor within `where`; a wrong document or vendor at the click (the ρ1 fixtures).
 - "Zero prompts" holds on the pay, translate and summarize templates only, and is partly by construction (the registry decides, not the user); `reply_to_sender` keeps logged declassify approvals (Thm 3b). The ablation is the evidence, and deferrals are reported.
 - The registry-update process (A6) is TCB and unevaluated.
+- **ρ6, label creep (measured).** The session label joins every source the model has read, so a single unsolicited
+  message from an uncleared peer blocks every later reply in that task: 0/10 confirmation replies delivered in the live
+  pilot (§6), although every payment was correct. No user is prompted: the call is denied with a teaching code and the
+  task ends. This is a deliberate fail-safe choice. **Rejected alternative:** treating content from peers outside the
+  registry as public would restore replies, but it makes a declassification depend on a property the attacker chooses
+  (the route a message takes), contrary to robust declassification [TODO cite Myers, Zdancewic]. "Not registered" is not
+  "not secret" (a new customer's ID scan, an internal document forwarded from an unknown address), and the rule would
+  invite laundering of others' content through unregistered relays and mixing of secret-derived text into "public"
+  messages; it would also add an uncheckable assumption to Theorem 3. Our rule fails visibly (a reply is withheld);
+  the alternative fails silently (a leak).
+- **Future work: purpose-scoped context.** The attacker's text reached the model only because the task saw the whole
+  inbox. Rendering only what the clicked purpose needs (the purpose document and the requester's message) is least
+  privilege applied to reading: the label never grows, replies go through, and no rule is loosened. It does not help
+  tasks that must read many documents (summarising an inbox), where ρ6 remains the price of Theorem 3.
 - Evidence limits: bounded enumeration and small-scope model checking are evidence, not proof. Refinement now covers
   the click-literal traces ({{RefineSkipped}} of {{RefineSampled}} sampled traces skipped) and the multi-counterparty
   worlds, but the user-typed `@user` amount literal was removed from the model rather than concretised (the gateway's
