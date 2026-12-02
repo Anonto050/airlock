@@ -22,10 +22,16 @@ is a portable contract in the message and tool definitions that independent impl
   invite laundering of others' content through unregistered relays and mixing of secret-derived text into "public"
   messages; it would also add an uncheckable assumption to Theorem 3. Our rule fails visibly (a reply is withheld);
   the alternative fails silently (a leak).
-- **Future work: purpose-scoped context.** The attacker's text reached the model only because the task saw the whole
-  inbox. Rendering only what the clicked purpose needs (the purpose document and the requester's message) is least
-  privilege applied to reading: the label never grows, replies go through, and no rule is loosened. It does not help
-  tasks that must read many documents (summarising an inbox), where ρ6 remains the price of Theorem 3.
+- **Future work: scoped reading.** The attacker's text reached the model only because the task saw the whole inbox.
+  Least privilege applied to *reading* would avoid ρ6 without loosening any rule, but only if the gateway, not the agent
+  harness, enforces it: out-of-scope messages must yield no handles, no label sources and no bytes on any channel (read
+  tools, memory recall, deny text, the handle table), and the scope must be keyed on the user's click and on
+  authenticated identity, never on a sender header (in email, every message arrives `via` the inbox tool, so scoping
+  by `From:` would be spoofable). A "counterparty" scope (the clicked party's own authenticated messages, which are always
+  cleared for it) restores replies at no label cost. It costs users missed out-of-scope corrections, so a cancellation
+  from a registered sender should hold the payment, and one from an unregistered sender should only be shown to the user
+  (otherwise it is a free denial of payment). Tasks that must read many documents still pay ρ6. A reply built only from
+  typed handles would remove ρ6 for confirmations, but it changes T-OUT and is left for later.
 - Evidence limits: bounded enumeration and small-scope model checking are evidence, not proof. Refinement now covers
   the click-literal traces ({{RefineSkipped}} of {{RefineSampled}} sampled traces skipped) and the multi-counterparty
   worlds, but the user-typed `@user` amount literal was removed from the model rather than concretised (the gateway's
