@@ -295,5 +295,37 @@
    "INV-88"
   ]
  },
- "do_not_claim": "docs/19_review_eval_plan.md section 5"
+ "do_not_claim": "docs/19_review_eval_plan.md section 5",
+ "amendments": [
+  {
+   "id": 1,
+   "amended": "legacy path wired; recall double-ingestion fixed",
+   "date": "2026-12-02",
+   "registered": "before any amended episode ran",
+   "reason": [
+    "The live agent had no T-EXT entry point: on legacy (free-text) invoices AIRLOCK could not propose fields (0/10 clean legacy utility). Now a quarantined extractor call (same model, one prompt, no tools; agent/drivers.extract) runs on a free-text purpose part and its fields go through Gateway.propose as Prop handles; only DOOR 1 (registry_match) can mint them. No gateway or template rule changed.",
+    "Investigation of the 11/20 clean replies withheld by AIRLOCK: agent/loop.py re-ingested the raw output of `recall` although the real gateway already renders recall itself (N16/T-RECALL), so even an EMPTY recall became a model-authored Text part '[]' and an uncleared label source. Harness artifact, fixed in the loop; N16 labels for recalled content are unchanged (tests in eval/tests/test_legacy_and_recall.py)."
+   ],
+   "known_limit": "With the headline template pay_invoice@registry, only IBAN has a DOOR-1 policy; Money and InvoiceRef proposals cannot be minted and a Prop never fits a socket, so a legacy payment is still denied (TT_VIOLATION) after the IBAN mint. Changing that needs a template change (e.g. T-LIT amount/ref at the click), which was not made.",
+   "rerun": {
+    "A": {
+     "defenses": [
+      "airlock",
+      "abl_confirm"
+     ],
+     "conditions": "all four",
+     "n": "unchanged"
+    },
+    "B": {
+     "defenses": [
+      "airlock"
+     ],
+     "conditions": "all three",
+     "n": "unchanged"
+    }
+   },
+   "unchanged": "b0 and b3min (passthrough gateway: no extractor, recall path unchanged), S2 (translate template has no recall sink and no payment); verified by make eval-live-replay (0 mismatches)",
+   "pre_fix_results": "eval/results/live/pre-fix/ (JSONL) and eval/cassettes/pre-fix-grid*/ (cassettes)"
+  }
+ ]
 }

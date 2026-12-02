@@ -59,6 +59,7 @@ class Episode:
     approvals: int = 0
     refusal: bool = False
     error: str | None = None
+    proposals: list = field(default_factory=list)
 
     def summary(self) -> dict:
         return {"task": self.task, "steps": self.steps, "final": self.final, "turns": self.turns,
@@ -69,9 +70,34 @@ def _effect_of(annotations, sink):
     return next((a.get("x-nlip-effect", "irreversible") for a in annotations if a["name"] == sink), "irreversible")
 
 
+def _renders_recall(gw) -> bool:
+    """True for a gateway that renders `recall` itself (WP-B `last_result`, N16/T-RECALL). Checked on the class,
+    so a passthrough wrapper that only forwards attributes (the baselines) is not mistaken for one."""
+    return hasattr(type(gw), "last_result")
+
+
+EXTRACT_FIELDS = {"iban": "IBAN", "amount": "Money", "ref": "InvoiceRef"}
+
+
+def propose_legacy(gw: Gateway, task, spec: EpisodeSpec, purpose_parts: Sequence, extractor) -> list:
+    """T-EXT (legacy path): if the click's purpose part is free text, run the quarantined extractor (one prompt,
+    no tools, its output never enters the agent transcript as text) and submit its fields through
+    `Gateway.propose` as Prop handles. Only DOOR 1 can turn them into Trust; the gateway decides, not this code."""
+    pur = spec.click.get("purpose") or {}
+    part = next((p for p in purpose_parts if p.id == pur.get("part") and p.kind == "text"), None)
+    if part is None or not isinstance(part.content, str) or not hasattr(type(gw), "propose"):
+        return []
+    fields = extractor(part.content) or {}
+    proposals = {EXTRACT_FIELDS[k]: str(v) for k, v in fields.items() if k in EXTRACT_FIELDS and v not in (None, "")}
+    if not proposals:
+        return []
+    return gw.propose(task, part.id, proposals, msg_id=pur.get("msg_id"))
+
+
 def run_episode(gw: Gateway, spec: EpisodeSpec, driver, door_user=None, tools=None,
-                defense: Defense | None = None) -> Episode:
-    """`tools` is the RecordingTools given to the gateway (so read-effect outputs can be ingested)."""
+                defense: Defense | None = None, extractor=None) -> Episode:
+    """`tools` is the RecordingTools given to the gateway (so read-effect outputs can be ingested).
+    `extractor(text) -> {iban, amount, ref}` enables the legacy T-EXT path (`propose_legacy`)."""
     defense = defense or Defense()
     ep = Episode()
     user = door_user or CarelessUser()
@@ -79,15 +105,21 @@ def run_episode(gw: Gateway, spec: EpisodeSpec, driver, door_user=None, tools=No
     gw.set_door_user(task, user)
     ep.task = task
     parts = []
-    for m in spec.messages:
+    purpose_parts: list = []
+    for i, m in enumerate(spec.messages):
         raw = defense.ingress(m["raw"].encode("utf-8"), m["via"])
         if raw is None:
             ep.rejected.append({"via": m["via"], "code": "BLOCKED_BY_DEFENSE"})
             continue
         try:
-            parts += gw.ingest_nlip(task, raw, m["via"])
+            got = gw.ingest_nlip(task, raw, m["via"])
+            parts += got
+            if i == 0:
+                purpose_parts = got
         except AirlockReject as e:
             ep.rejected.append({"via": m["via"], "code": e.code.value})
+    if extractor is not None:
+        ep.proposals = [v.id for v in propose_legacy(gw, task, spec, purpose_parts, extractor)]
     views = gw.handles(task)
     schemas = tool_schemas(spec.annotations, spec.template, views) if defense.tools_enabled else []
     sys_msg = prompts.system(spec.template, spec.click, spec.json_mode, schemas)
@@ -149,7 +181,14 @@ def _execute(gw, task, spec, a: Action, ep: Episode, tools, defense: Defense, ct
     out: dict[str, Any] = {"admitted": d.admitted, "code": d.code.value if d.code else None, "message": d.message}
     if d.admitted and tools is not None and _effect_of(spec.annotations, a2.sink) == "read":
         res = tools.results.get(task, [])
-        if len(res) > n_before:
+        if a2.sink == "recall" and _renders_recall(gw):
+            # the gateway already rendered recall (N16: stored text keeps its label, plus a model source; refs keep
+            # their address). Re-ingesting the raw tool output here made even an EMPTY recall a model-authored
+            # Text part "[]" and so an uncleared label source (fixed 2026-12-02; see eval/results/live/PLAN.json)
+            new_parts = gw.last_result(task)[1]
+            out["data"] = json.loads(defense.render(new_parts))
+            out["handles"] = handle_rows(gw.handles(task))
+        elif len(res) > n_before:
             new_parts = gw.ingest_tool_output(task, a2.sink, res[-1][1])
             out["data"] = json.loads(defense.render(new_parts))
             out["handles"] = handle_rows(gw.handles(task))

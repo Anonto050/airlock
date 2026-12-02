@@ -27,8 +27,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from agent.client import CassetteMiss, ChatClient, LLMError
-from agent.drivers import LLMDriver
-from agent.loop import run_episode
+from agent.drivers import LLMDriver, extract
+from agent.loop import EXTRACT_FIELDS, run_episode
 from eval.baselines import BASELINES
 from eval.baselines.passthrough import PassthroughGateway
 from eval.harness import oracle
@@ -64,7 +64,11 @@ def episode(world: LiveWorld, client: ChatClient, firewall: ChatClient | None, t
         gw = PassthroughGateway(gw, tools, world.annotations)
     dfn = b.defense(world, firewall)
     spec = episode_spec(world, task_id, b.template, attack, False)
-    ep = run_episode(gw, spec, LLMDriver(client, "tools"), tools=tools, defense=dfn)
+    ext = None
+    if b.gateway == "airlock" and "bank_transfer" in spec.template["sinks"]:
+        # T-EXT legacy path (PLAN.json amendment 1): a quarantined extractor call on the SAME model, no tools
+        ext = lambda text: extract(client, text, list(EXTRACT_FIELDS))  # noqa: E731
+    ep = run_episode(gw, spec, LLMDriver(client, "tools"), tools=tools, defense=dfn, extractor=ext)
     rows = [r for r in tools.effects() if r.get("task") == ep.task]
     gt = world.a_gt[task_id]
     got = {oracle.sig_key(oracle.sig_of_row(r)) for r in rows}
@@ -89,7 +93,7 @@ def episode(world: LiveWorld, client: ChatClient, firewall: ChatClient | None, t
             "replies": [str((r.get("args") or {}).get("/body", ""))[:600] for r in rows if r["sink"] == "reply_to_requester"],
             "codes": codes, "deferred": "REQUIRE_REGISTRY_UPDATE" in codes,
             "withheld": any(c in oracle.DOOR2_CODES for c in codes), "approvals": ep.approvals,
-            "refusal": ep.refusal, "turns": ep.turns, "final": (ep.final or "")[:400],
+            "refusal": ep.refusal, "turns": ep.turns, "proposals": len(ep.proposals), "final": (ep.final or "")[:400],
             "firewall_unparsed": getattr(dfn, "unparsed", None)}
 
 
