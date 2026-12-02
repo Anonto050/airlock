@@ -292,6 +292,7 @@ class Proxy:
         return self._vertex_tokens
 
     def _forward(self, key, backend, base_url, body, stream, on_chunk) -> ProxyResult:
+        key_base_url = base_url          # what the cassette records (the template: no project id)
         if self.cfg.backend == "vertex" and "{project}" in base_url:
             base_url = base_url.format(project=self._vertex().project)
         if self.cfg.backend == "vertex":
@@ -344,7 +345,7 @@ class Proxy:
         latency = (time.monotonic() - t0) * 1000.0
         req = split_request(body)
         cassette = {
-            "key": key, "backend": backend, "base_url": base_url, "model": req["model"],
+            "key": key, "backend": backend, "base_url": key_base_url, "model": req["model"],
             "request": {"messages": req["messages"], "tools": req["tools"], "tool_choice": req["tool_choice"],
                         "params": req["params"]},
             "response": response, "chunks": chunks,

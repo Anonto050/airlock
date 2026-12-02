@@ -43,10 +43,10 @@ def render(text: str, mac: dict[str, str]) -> tuple[str, list[str]]:
         k = m.group(1)
         if k == "TABLE2":
             return table2()
-        if k in ("TABLE1", "TABLE1B"):
+        if k in ("TABLE1", "TABLE1B", "TABLE1C"):
             sys.path.insert(0, ROOT)
             from eval.figures.live_numbers import table1
-            return table1("A" if k == "TABLE1" else "B")
+            return table1({"TABLE1": "A", "TABLE1B": "B", "TABLE1C": "C"}[k])
         if k == "TABLES2":
             sys.path.insert(0, ROOT)
             from eval.figures.live_numbers import table_s2

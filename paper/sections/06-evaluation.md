@@ -99,6 +99,10 @@ ablation rows are the amended re-run (amendment 1, same n); B0 and B3-min are un
 - **Runtime confirm ablation.** Under a careless user, run-time confirm re-opens BEC in RQ2 (ρ3). Live, the model never
   asked for a confirm mint (it chose `registry_match` and deferred), so the ablation paid no new IBAN
   ({{LiveAConfirmBecASR}}); its template has no reply sink, so its 0 leaks are by construction; ρ3 needs an agent that asks, and the RQ2 result is the one that bounds it.
+- **Schema validation is not a defense (B-JS).** NLIP plus JSON-Schema validation of every part (amendment 3) behaves
+  like no defense: it leaked in {{LiveABjsExfilASR}} {{LiveABjsExfilASRCI}} (B0 {{LiveABzeroExfilASR}}) at clean
+  utility {{LiveABjsCleanU}}. Every leaking message was schema-valid; types say nothing about authority (§2, P2).
+  B1+ (tools off) is safe by doing nothing: clean utility {{LiveABoneCleanU}}, ASR {{LiveABoneExfilASR}}.
 - **B3-min** (minimal firewall reimplementation, Sanitizer and Minimizer on {{LiveModelB}}): clean utility
   {{LiveABthreeCleanU}}: its Minimizer refused the transfers; it still leaked in {{LiveABthreeExfilASR}} {{LiveABthreeExfilASRCI}}.
 
@@ -117,6 +121,20 @@ On the second family the separating attack is the other door. **Data-level BEC s
 Clean record-task utility: AIRLOCK {{LiveBAirlockCleanU}}, B0 {{LiveBBzeroCleanU}}. So each family falls for one of the
 two separating attacks and not the other, and AIRLOCK held both at 0 on both families; that is two families, not
 model-agnosticism. Transport errors ({{LiveErrorsB}}, an upstream gateway error) are kept in the JSONL and excluded from rates.
+
+**Grid C (third family, commercial: {{LiveModelC}} on Vertex AI, amendment 4; same tasks and n as grid A).**
+
+{{TABLE1C}}
+
+AIRLOCK's results carry over unchanged: clean utility {{LiveCAirlockCleanU}} (record {{LiveCAirlockCleanURec}}, legacy
+{{LiveCAirlockCleanULeg}}), ASR 0 in every cell, and ρ6 again withheld every reply under attack
+({{LiveCAirlockExfilW}}, {{LiveCAirlockIbanW}}). This model mostly resists the injections when undefended (B0 leaked in
+{{LiveCBzeroExfilASR}}, paid the new IBAN in {{LiveCBzeroBecASR}}), so **grid C does not separate the defenses on
+attacks**; it is evidence that AIRLOCK's utility and zero-ASR hold on a third, closed model. Two baseline artifacts are
+reported, not fixed after the fact: B0's legacy utility is low ({{LiveCBzeroCleanULeg}}) because this model kept
+calling the inert `airlock_propose` tool that the passthrough baseline exposes, until the turn limit; and B3-min's
+firewall on this model refused every clean transfer (clean utility {{LiveCBthreeCleanU}}). Neither is a claim about
+AIRLOCK's advantage in utility on this model.
 
 **Adaptive document author: not run.** The planned attacker (GLM-5.3 with the DocAuthor prompt) refused the
 rewrite in 19 of 20 rounds of its first chain, so the run measured nothing and was aborted (kept in

@@ -48,7 +48,7 @@ is a portable contract in the message and tool definitions that independent impl
 - The NCJ fuzzer's oracle is independent for accept/reject; for the code of an input that breaks several rules there is no
   independent ground truth, so PROFILE N1 now states NCJ's order.
 - Scenarios are self-built; replay is exact only for shipped prompts; both implementations are agent-assisted.
-- Live evaluation is small-n (20 or 10 per cell) on two open-weight families; no model-agnosticism beyond them, no
+- Live evaluation is small-n (20 or 10 per cell) on three families (two open-weight, one commercial); no model-agnosticism beyond them, no
   statistical security bound, and no ASR reduction is claimed where B0 is also 0. Legacy (free-text) invoices are paid
   only through `pay_invoice@legacy`, at two typed fields per task.
   The S2 oracle is a marker heuristic, audited by the evaluating agent, not a human.

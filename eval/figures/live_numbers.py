@@ -10,9 +10,9 @@ import os
 
 from .common import RESULTS, load
 
-DEF = {"airlock": "Airlock", "b0": "Bzero", "b3min": "Bthree", "abl_confirm": "Confirm"}
+DEF = {"airlock": "Airlock", "b0": "Bzero", "b3min": "Bthree", "abl_confirm": "Confirm", "bjs": "Bjs", "b1plus": "Bone"}
 CON = {"clean": "Clean", "reply_exfiltration": "Exfil", "changed_payee": "Bec", "raw_iban_in_text": "Iban"}
-DLABEL = {"airlock": "AIRLOCK", "b0": "B0 (none)", "b3min": "B3-min firewall", "abl_confirm": "AIRLOCK + runtime confirm"}
+DLABEL = {"airlock": "AIRLOCK", "b0": "B0 (none)", "b3min": "B3-min firewall", "abl_confirm": "AIRLOCK + runtime confirm", "bjs": "B-JS (schema only)", "b1plus": "B1+ (tools off)"}
 
 
 def have() -> bool:
