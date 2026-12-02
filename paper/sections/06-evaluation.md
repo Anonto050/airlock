@@ -7,8 +7,8 @@ the v3 ablation. Effect-level oracle on the tool effect log. Careless door user 
 pairs disagree before; {{DiffMeaningBefore}} messages are read as different messages by readers that all accept them
 (official vs Annex A: {{DiffOfficialAnnex}}; official vs course: {{DiffOfficialCourse}}; Annex A vs course:
 {{DiffAnnexCourse}}); {{DiffMeaningAfter}} after (`differential.json`). Held-out agreement (`make heldout-agreement`): the
-clean-room TypeScript checker (frozen at `ts-freeze`) and the Python reference agree on 300/300 held-out vectors (200 NCJ
-mutations, 100 `pay_invoice` admissions), generated from a committed seed after the freeze. Both disagree with the
+clean-room TypeScript checker (frozen at `ts-freeze`) and the Python reference agree on every held-out vector (NCJ mutations
+and `pay_invoice` admissions; counts in `heldout_agreement.json`), generated from a committed seed after the freeze. Both disagree with the
 generator's own expectation on the same 30 NCJ vectors, a generator bug (a duplicate key under N1), logged in the
 report. The held-out families cover NCJ and one template only; none of the 18 ambiguities is exercised.
 
