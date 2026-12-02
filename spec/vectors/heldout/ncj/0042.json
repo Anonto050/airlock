@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 42: dup_case",
+  "wire": "json",
+  "input": "{\"formAt\": \"text\", \"subformat\": \"english\", \"contENT\": \"msg 42\", \"content\": {\"n\": -717, \"s\": \"xx\"}, \"CONTent\": \"x\"}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_DUP"
+    }
+  }
+}

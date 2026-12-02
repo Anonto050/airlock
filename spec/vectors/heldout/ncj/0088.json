@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 88: ref",
+  "wire": "json",
+  "input": "{\"fORMat\": \"text\", \"SuBformAt\": \"english\", \"cOntent\": \"msg 88\", \"extra\": {\"$ref\": \"https://h.example/s\"}}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

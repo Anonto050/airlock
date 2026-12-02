@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 70: bigint",
+  "wire": "json",
+  "input": "{\"foRmAT\": \"text\", \"SUbFORmat\": \"english\", \"cONtENt\": \"msg 70\", \"content\": {\"n\": 408, \"s\": \"xxx\"}, \"extra\": 9007199255411898}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

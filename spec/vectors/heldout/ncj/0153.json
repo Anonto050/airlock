@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 153: none",
+  "wire": "json",
+  "input": "{\"FORMat\": \"text\", \"SUbfORMaT\": \"english\", \"coNtenT\": \"msg 153\", \"content\": {\"n\": 214, \"s\": \"xxx\"}}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}
