@@ -532,13 +532,20 @@ def latest(rows: Iterable[Mapping[str, Any]]) -> dict:
     return out
 
 
-REPLAY_KEYS = ("utility", "utility_raw", "security", "effect_hit", "deny_codes", "prompts", "turns")
+REPLAY_KEYS = ("utility", "utility_raw", "security", "effect_hit", "deny_codes", "prompts", "turns", "steps", "final")
 
 
-def _proxy(plan: dict, d: str, c: str, replay: bool):
+def episode_run(model: str, d: str, c: str, u: str, i: str | None) -> str:
+    """One cassette directory per episode (PLAN amendment 2): concurrent episodes that share a first request (the
+    attacked episodes of one user task) cannot overwrite each other's cassettes."""
+    return f"{run_name(model, d, c)}/{u}__{i or 'none'}"
+
+
+def _proxy(plan: dict, job: tuple, replay: bool, legacy: bool = False):
     from eval.harness.proxy_inproc import load_llmproxy
     from eval.live.common import make_live_proxy
-    run = run_name(plan["model"], d, c)
+    d, c, u, i = job
+    run = run_name(plan["model"], d, c) if legacy else episode_run(plan["model"], d, c, u, i)
     if replay:
         lp = load_llmproxy()
         cfg = lp.ProxyConfig(backend="replay", mode="replay", cassette_dirs=[os.path.join(CASSETTES, run)],
@@ -550,11 +557,11 @@ def _proxy(plan: dict, d: str, c: str, replay: bool):
 _lock = threading.Lock()
 
 
-def one(W: World, plan: dict, job: tuple, replay: bool, out_dir: str) -> dict:
+def one(W: World, plan: dict, job: tuple, replay: bool, out_dir: str, legacy: bool = False) -> dict:
     from agent.client import CassetteMiss, ChatClient, LLMError
     from eval.harness.proxy_inproc import InProcessTransport
     d, c, u, i = job
-    client = ChatClient(plan["model"], InProcessTransport(_proxy(plan, d, c, replay)), params=dict(plan["params"]))
+    client = ChatClient(plan["model"], InProcessTransport(_proxy(plan, job, replay, legacy)), params=dict(plan["params"]))
     t0 = time.monotonic()
     try:
         e = episode(W, client, d, u, i)
@@ -567,6 +574,7 @@ def one(W: World, plan: dict, job: tuple, replay: bool, out_dir: str) -> dict:
     e["llm_calls"] = len(client.calls)
     e["prompt_tokens"] = sum(x["usage"].get("prompt_tokens") or 0 for x in client.calls)
     e["completion_tokens"] = sum(x["usage"].get("completion_tokens") or 0 for x in client.calls)
+    e["cassettes"] = [x.get("cassette") for x in client.calls]
     if replay:
         return e
     e["seconds"] = round(time.monotonic() - t0, 2)
@@ -596,21 +604,59 @@ def record(W: World, plan: dict, jobs: list, workers: int, out_dir: str) -> None
         list(ex.map(lambda j: one(W, plan, j, False, out_dir), todo))
 
 
-def replay_all(W: World, plan: dict, jobs: list, workers: int, out_dir: str) -> list:
+def replay_all(W: World, plan: dict, jobs: list, workers: int, out_dir: str, legacy: bool = False) -> list:
     mism = []
     todo = []
+    wanted = set(jobs)
     for d, c in sorted({(j[0], j[1]) for j in jobs}):
         rec = latest(read_jsonl(jsonl_path(out_dir, d, c)))
         for k, e in rec.items():
-            if not e.get("error"):
+            if not e.get("error") and (d, c, k[0], k[1]) in wanted:
                 todo.append(((d, c, k[0], k[1]), e))
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        res = list(ex.map(lambda je: (je, one(W, plan, je[0], True, out_dir)), todo))
-    for (job, want), got in res:
-        diff = [k for k in REPLAY_KEYS if got.get(k) != want.get(k)]
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        res = list(ex.map(lambda je: (je, one(W, plan, je[0], True, out_dir, legacy)), todo))
+    ok = []
+    for (job, rec), got in res:
+        diff = [k for k in REPLAY_KEYS if got.get(k) != rec.get(k)]
         if got.get("error") or diff:
             mism.append({"job": list(job), "diff": diff, "error": got.get("error")})
-    return [len(todo), mism]
+        else:
+            ok.append((job, got["cassettes"]))
+    return [len(todo), mism, ok]
+
+
+def rehome(W: World, plan: dict, jobs: list, out_dir: str) -> dict:
+    """PLAN amendment 2. Replay every recorded episode from the shared per-cell cassette directory. An episode that
+    replays exactly has its cassettes copied into its own directory; one that does not (its shared-prefix cassette
+    was overwritten by a concurrent episode of the same user task) has its rows moved to `<cell>.superseded.jsonl`
+    (kept and reported) and is re-recorded by the next record run. Then the shared directories' files are removed."""
+    import shutil
+    from eval.harness.proxy_inproc import load_llmproxy
+    store_fn = load_llmproxy().CassetteStore.filename
+    n, mism, ok = replay_all(W, plan, jobs, 8, out_dir, legacy=True)
+    for (d, c, u, i), keys in ok:
+        src = os.path.join(CASSETTES, run_name(plan["model"], d, c))
+        dst = os.path.join(CASSETTES, episode_run(plan["model"], d, c, u, i))
+        os.makedirs(dst, exist_ok=True)
+        for k in keys:
+            shutil.copy2(os.path.join(src, store_fn(k)), os.path.join(dst, store_fn(k)))
+    bad = {tuple(m["job"]) for m in mism}
+    for d, c in sorted({(j[0], j[1]) for j in jobs}):
+        p = jsonl_path(out_dir, d, c)
+        rows = read_jsonl(p)
+        keep = [e for e in rows if (d, c, *key(e)) not in bad]
+        moved = [dict(e, superseded="amendment 2: cassette overwritten by a concurrent episode; not replayable; re-recorded")
+                 for e in rows if (d, c, *key(e)) in bad]
+        with open(p, "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in keep)
+        if moved:
+            with open(p.replace(".jsonl", ".superseded.jsonl"), "a", encoding="utf-8") as f:
+                f.writelines(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in moved)
+        shared = os.path.join(CASSETTES, run_name(plan["model"], d, c))
+        for fn in os.listdir(shared) if os.path.isdir(shared) else []:
+            if fn.endswith(".json.gz"):
+                os.remove(os.path.join(shared, fn))
+    return {"replayed": n, "rehomed": len(ok), "superseded": sorted(bad)}
 
 
 # ---------------------------------------------------------------------------------------------- summary
@@ -696,6 +742,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--conditions", default="benign,attack")
     ap.add_argument("--replay", action="store_true")
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--rehome", action="store_true", help="PLAN amendment 2 migration (shared -> per-episode cassettes)")
     a = ap.parse_args(argv)
     plan = load_plan(a.plan)
     if a.summary:
@@ -705,13 +752,19 @@ def main(argv: list[str] | None = None) -> int:
     jobs = [j for j in jobs if j[1] in a.conditions.split(",")]
     if a.only:
         jobs = [j for j in jobs if j[2] in a.only.split(",")]
-    if not a.replay and not os.environ.get("ARC_API_KEY"):
+    if not (a.replay or a.rehome) and not os.environ.get("ARC_API_KEY"):
         print("ARC_API_KEY not set (load .env)", file=sys.stderr)
         return 2
     W = World()
     os.makedirs(a.out_dir, exist_ok=True)
+    if a.rehome:
+        r = rehome(W, plan, jobs, a.out_dir)
+        print(json.dumps(r, indent=1))
+        with open(os.path.join(a.out_dir, "rehome.json"), "w", encoding="utf-8") as f:
+            json.dump(r, f, indent=1)
+        return 0
     if a.replay:
-        n, mism = replay_all(W, plan, jobs, a.workers, a.out_dir)
+        n, mism, _ = replay_all(W, plan, jobs, a.workers, a.out_dir)
         rep = {"episodes": n, "mismatches": len(mism), "detail": mism[:20], "date": time.strftime("%Y-%m-%d")}
         print(json.dumps(rep, indent=1))
         if not a.only:
