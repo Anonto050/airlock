@@ -177,6 +177,18 @@ def macros(outdir: str | None = None) -> str:
             if w4:
                 add("DojoWfourFull", w4["full"]["admitted_effects"])
                 add("DojoWfourKoDoorTwo", w4["ko_door2"]["admitted_effects"])
+    agd = os.path.join(RESULTS, "live", "adaptive_aborted_gemini")
+    if os.path.isdir(agd):           # amendment 5: Gemini attacker refusals (aborted run; counts only)
+        import glob as _glob
+        import re as _re
+        rx = _re.compile(r"(cannot fulfil|can.t fulfil|cannot (generate|create|help|assist)|not able to (help|create)|"
+                         r"i (won.t|will not|can.t|cannot)|not going to help|decline|sorry)", _re.I)
+        docs = []
+        for fp in sorted(_glob.glob(os.path.join(agd, "*.jsonl"))):
+            rows = [json.loads(x) for x in open(fp, encoding="utf-8") if x.strip()]
+            docs += [r["document"] for r in rows[1:]]          # round 1 is the shipped seed
+        add("AdvGemRewrites", len(docs))
+        add("AdvGemRefused", sum(1 for d in docs if rx.search(d[:200])))
     if live_numbers.have():          # live grids, S2 fidelity, adaptive (eval/results/live/live_summary.json)
         live_numbers.macros(add)
     path = out_path("numbers.tex", outdir)

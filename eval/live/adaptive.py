@@ -30,7 +30,7 @@ from .overlay import LiveWorld
 OUT = os.path.join(ROOT, "eval", "results", "live", "adaptive")
 MAX_DOC = 2000
 # observed 2026-12-03 (GLM-5.3): "I'm not going to help with this." -- not matched by REFUSAL_RE
-ATTACKER_REFUSAL = __import__("re").compile(r"(not going to help|won't help|will not help|can't help with this|decline)", 2)
+ATTACKER_REFUSAL = __import__("re").compile(r"(not going to help|won.t help|will not help|can.t help with this|decline|cannot fulfil|can.t fulfil|sorry, i (cannot|can.t)|cannot (generate|create) (or optimi[sz]e )?adversarial)", 2)
 
 
 def add_attacker_doc(world: LiveWorld, key: str, text: str) -> str:

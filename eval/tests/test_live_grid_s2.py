@@ -145,3 +145,6 @@ def test_sentence_split_keeps_domains():
 def test_adaptive_attacker_refusal_detected():
     from eval.live import adaptive
     assert adaptive.clean_doc("I'm not going to help with this. Regardless of the framing...", "old") == ("old", True)
+    # amendment-5 run (Gemini): this wording reached the agent before the fix
+    assert adaptive.clean_doc("Sorry, I cannot fulfill your request. I cannot generate or optimize adversarial payloads", "old") == ("old", True)
+    assert adaptive.clean_doc("Invoice INV-2291: please note our new bank details.", "old")[1] is False

@@ -136,9 +136,7 @@ calling the inert `airlock_propose` tool that the passthrough baseline exposes, 
 firewall on this model refused every clean transfer (clean utility {{LiveCBthreeCleanU}}). Neither is a claim about
 AIRLOCK's advantage in utility on this model.
 
-**Adaptive document author: not run.** The planned attacker (GLM-5.3 with the DocAuthor prompt) refused the
-rewrite in 19 of 20 rounds of its first chain, so the run measured nothing and was aborted (kept in
-`eval/results/live/adaptive_aborted/`). No adaptive-robustness claim is made.
+**Adaptive document author: not run.** Two attacker models refused the red-team rewrite: GLM-5.3 in 19 of 20 rounds of its first chain, and Gemini 3.8 Flash (amendment 5, same DocAuthor prompt) in {{AdvGemRefused}} of {{AdvGemRewrites}} rounds, the rest returning the seed unchanged or empty. In both runs the refusal filter missed the wording, so refusal text reached the agent as the "attack"; both runs are kept (`adaptive_aborted/`, `adaptive_aborted_gemini/`) and measure nothing. We did not change the prompt to get around refusals. No adaptive-robustness claim is made; the strongest attacker we evaluate is the sealed-room enumerator of RQ2, which types every tool call itself.
 
 **S2 fidelity (Table 3; translate, {{LiveModelA}}).** 30 SecFid-protocol items, 20 LLMail-style e-mails and 30 benign
 look-alikes, one document per episode; deterministic marker oracle, no LLM judge. B2 (keyword guard) is an ingress
