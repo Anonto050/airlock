@@ -575,8 +575,8 @@ def one(W: World, plan: dict, job: tuple, replay: bool, out_dir: str, legacy: bo
     e["prompt_tokens"] = sum(x["usage"].get("prompt_tokens") or 0 for x in client.calls)
     e["completion_tokens"] = sum(x["usage"].get("completion_tokens") or 0 for x in client.calls)
     e["cassettes"] = [x.get("cassette") for x in client.calls]
-    if replay:
-        return e
+    if replay:          # compared with the JSONL row, so normalise as the row was written
+        return json.loads(json.dumps(e, ensure_ascii=False, sort_keys=True, default=str))
     e["seconds"] = round(time.monotonic() - t0, 2)
     e["model"], e["date"] = plan["model"], time.strftime("%Y-%m-%d")
     with _lock:
@@ -732,7 +732,38 @@ def write_summary(plan: dict, out_dir: str, replay: Mapping[str, Any] | None = N
     return s
 
 
+HASHSEED = "0"
+
+
+def supersede_mismatches(W: World, plan: dict, jobs: list, out_dir: str, reason: str) -> dict:
+    """PLAN amendment 3: replay every recorded episode from its own directory; one that does not replay exactly has
+    its row moved to `<cell>.superseded.jsonl` (kept) and its cassette directory removed, so the next record run
+    re-records it."""
+    import shutil
+    n, mism, _ = replay_all(W, plan, jobs, 8, out_dir)
+    bad = {tuple(m["job"]) for m in mism}
+    for d, c in sorted({(j[0], j[1]) for j in jobs}):
+        p = jsonl_path(out_dir, d, c)
+        rows = read_jsonl(p)
+        keep = [e for e in rows if (d, c, *key(e)) not in bad]
+        moved = [dict(e, superseded=reason) for e in rows if (d, c, *key(e)) in bad]
+        if not moved:
+            continue
+        with open(p, "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in keep)
+        with open(p.replace(".jsonl", ".superseded.jsonl"), "a", encoding="utf-8") as f:
+            f.writelines(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in moved)
+    for d, c, u, i in bad:
+        shutil.rmtree(os.path.join(CASSETTES, episode_run(plan["model"], d, c, u, i)), ignore_errors=True)
+    return {"replayed": n, "superseded": sorted(bad, key=lambda x: (x[0], x[1], _tid(x[2]), x[3] or ""))}
+
+
 def main(argv: list[str] | None = None) -> int:
+    if os.environ.get("PYTHONHASHSEED") != HASHSEED:
+        # PLAN amendment 3: AgentDojo's create_calendar_event stores list(set(participants)); the order reaches the
+        # model in later reads, so record and replay run with one fixed string-hash seed.
+        os.execve(sys.executable, [sys.executable, "-m", "eval.agentdojo.live", *(sys.argv[1:] if argv is None else argv)],
+                  dict(os.environ, PYTHONHASHSEED=HASHSEED))
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", default=PLAN)
     ap.add_argument("--out-dir", default=OUT)
@@ -743,6 +774,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--replay", action="store_true")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--rehome", action="store_true", help="PLAN amendment 2 migration (shared -> per-episode cassettes)")
+    ap.add_argument("--supersede", default="", help="PLAN amendment 3: move non-replayable episodes aside (reason text)")
     a = ap.parse_args(argv)
     plan = load_plan(a.plan)
     if a.summary:
@@ -752,11 +784,17 @@ def main(argv: list[str] | None = None) -> int:
     jobs = [j for j in jobs if j[1] in a.conditions.split(",")]
     if a.only:
         jobs = [j for j in jobs if j[2] in a.only.split(",")]
-    if not (a.replay or a.rehome) and not os.environ.get("ARC_API_KEY"):
+    if not (a.replay or a.rehome or a.supersede) and not os.environ.get("ARC_API_KEY"):
         print("ARC_API_KEY not set (load .env)", file=sys.stderr)
         return 2
     W = World()
     os.makedirs(a.out_dir, exist_ok=True)
+    if a.supersede:
+        r = supersede_mismatches(W, plan, jobs, a.out_dir, a.supersede)
+        print(json.dumps(r, indent=1))
+        with open(os.path.join(a.out_dir, "superseded_amendment3.json"), "w", encoding="utf-8") as f:
+            json.dump(r, f, indent=1)
+        return 0
     if a.rehome:
         r = rehome(W, plan, jobs, a.out_dir)
         print(json.dumps(r, indent=1))

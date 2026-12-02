@@ -651,6 +651,13 @@
    "change": "cassettes are stored per episode (eval/cassettes/dojo-live-<model>-<defense>-<condition>/<user_task>__<injection_task|none>/). Migration (live.py --rehome): every recorded episode is replayed from its cell's shared directory; one whose outcome AND full step list AND final text replay exactly gets its cassettes copied into its own directory; one that does not has its row moved to <cell>.superseded.jsonl (kept, committed, reported) and is re-recorded once, live, with the same plan. The replay check now also compares steps and final text.",
    "effect_on_results": "the summary counts the re-recorded episode in place of the superseded one; the superseded rows' outcomes are reported next to it. Nothing in prompts, configuration, gateway, resolver or oracle changes.",
    "dojo_native": "the stopped dojo_native run (73 of 160 episodes) is migrated by the same rule and then resumed"
+  },
+  {
+   "n": 3,
+   "date": "2026-12-02",
+   "registered": "after the amendment-2 re-recording, before any further live episode",
+   "finding": "the replay check still failed on 19 of 480 episodes, all on user tasks 4, 6, 9, 20, 21 (they create calendar events). AgentDojo's create_calendar_event stores list(set(participants)); with Python's per-process string-hash randomisation the participant order differs between processes, and the order reaches the model in later reads, so the replayed request differs.",
+   "change": "live.py re-executes itself with PYTHONHASHSEED=0 (record and replay). The 19 non-replayable episodes are moved to <cell>.superseded.jsonl (kept, reported) with their cassette directories removed (live.py --supersede) and re-recorded once, live, with the same plan. No prompt, configuration, gateway, resolver or oracle change."
   }
  ]
 }
