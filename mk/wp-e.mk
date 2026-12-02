@@ -1,13 +1,13 @@
 # Owner: WP-E (model completeness, datasets, live-run scripts). Run as `make -f mk/wp-e.mk <target>`.
 include mk/common.mk
-.PHONY: test test-e drift20 lint40 smoke-arc pilot-ollama heldout-dry heldout
+.PHONY: test test-e drift20 lint40 smoke-arc pilot-ollama heldout-dry heldout eval-live eval-live-replay
 
 RESULTS ?= eval/results
 
 test test-e:
 	$(PYTEST) eval/tests/test_model_checker.py eval/tests/test_refine_necessity_stats.py eval/tests/test_wp_e_data.py \
 		eval/tests/test_live_scripts.py eval/tests/test_live_safety.py eval/tests/test_refine_mutants.py \
-		eval/tests/test_heldout_dry_run.py py/airlock/tests/test_handle_msg_id.py py/airlock/tests/test_handle_msg_id_sanitised.py
+		eval/tests/test_heldout_dry_run.py eval/tests/test_live_grid_s2.py py/airlock/tests/test_handle_msg_id.py py/airlock/tests/test_handle_msg_id_sanitised.py
 
 drift20:  ## drift20 through the real gateway and the SDK-style models -> eval/results/drift20.json
 	$(PY) eval/data/drift20/build.py
@@ -28,3 +28,18 @@ heldout-dry:  ## held-out procedure, dry run (temp dir; prints counts and the se
 
 heldout:  ## held-out set, REAL: only after ts-freeze (see eval/live/heldout.py)
 	$(PY) -m eval.live.heldout --confirm-ts-freeze
+
+eval-live-replay:  ## keyless: re-run every committed live episode (grids A/B, S2, adaptive) from its cassettes, then re-aggregate
+	$(PY) -m eval.live.grid --grid A --replay --workers 4
+	@if [ -d eval/results/live/gridB ]; then $(PY) -m eval.live.grid --grid B --replay --workers 4; fi
+	$(PY) -m eval.live.s2_fidelity --replay
+	@if [ -d eval/results/live/adaptive ]; then $(PY) -m eval.live.adaptive --replay; fi
+	$(PY) -m eval.live.analyze
+
+eval-live:  ## LIVE (network + ARC_API_KEY): the pre-registered grids, S2 and adaptive (eval/results/live/PLAN.json); resumes
+	$(PY) -m eval.live.grid --grid A --workers 8
+	$(PY) -m eval.live.grid --grid B --workers 5
+	$(PY) -m eval.live.s2_fidelity --defenses airlock,b0 --workers 2
+	$(PY) -m eval.live.s2_fidelity --b2
+	$(PY) -m eval.live.adaptive --workers 5
+	$(PY) -m eval.live.analyze

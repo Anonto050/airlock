@@ -4,7 +4,7 @@ eval/results/figs/numbers.tex (written by `make figures` from eval/results/), in
     python paper/fill.py          # or: make -f mk/wp-f.mk paper-md
 
 A token with no macro is an error (exit 1), so no number can be hard-coded or silently stale. `{{TABLE2}}` is
-generated from eval/results/h2.json. Prose sources never contain a result number; they contain tokens."""
+generated from eval/results/h2.json; `{{TABLE1}}`/`{{TABLE1B}}` from eval/results/live/live_summary.json. Prose sources never contain a result number; they contain tokens."""
 from __future__ import annotations
 
 import json
@@ -43,6 +43,10 @@ def render(text: str, mac: dict[str, str]) -> tuple[str, list[str]]:
         k = m.group(1)
         if k == "TABLE2":
             return table2()
+        if k in ("TABLE1", "TABLE1B"):
+            sys.path.insert(0, ROOT)
+            from eval.figures.live_numbers import table1
+            return table1("A" if k == "TABLE1" else "B")
         if k not in mac:
             missing.append(k)
             return m.group(0)

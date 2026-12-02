@@ -10,14 +10,14 @@ import json
 import os
 import sys
 
-from . import make_fig1, make_fig2, make_fig3, make_fig4, make_fig5
+from . import live_numbers, make_fig1, make_fig2, make_fig3, make_fig4, make_fig5
 from .common import RESULTS, MissingInput, load, out_path, plt
 
 # (label, make function, results file it needs or None)
 FIGS = [("fig1 two doors", make_fig1.make, None),
         ("fig2 conformance matrix", make_fig2.make, "differential.json"),
         ("fig3 attacker effects", make_fig3.make, "h2.json"),
-        ("fig4 security-utility frontier (synthetic placeholder cassettes)", make_fig4.make, "h1_synthetic.json"),
+        ("fig4 security-utility frontier (live grid A; synthetic fallback)", make_fig4.make, "h1_synthetic.json"),
         ("fig5 necessity matrix", make_fig5.make, "necessity.json")]
 
 
@@ -104,6 +104,8 @@ def macros(outdir: str | None = None) -> str:
         add("FuzzDisarmInputs", f"{fd['inputs']:,}")
         add("FuzzDisarmSurvivors", sum(1 for f in fd["findings"] if f.get("kind") == "survivor"))
         add("FuzzDisarmLoss", sum(1 for f in fd["findings"] if f.get("kind") == "loss"))
+    if live_numbers.have():          # live grids, S2 fidelity, adaptive (eval/results/live/live_summary.json)
+        live_numbers.macros(add)
     path = out_path("numbers.tex", outdir)
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
