@@ -49,15 +49,19 @@ is a portable contract in the message and tool definitions that independent impl
   independent ground truth, so PROFILE N1 now states NCJ's order.
 - Scenarios are self-built; replay is exact only for shipped prompts; both implementations are agent-assisted.
 - Live evaluation is small-n (20 or 10 per cell) on two open-weight families; no model-agnosticism beyond them, no
-  statistical security bound, and no ASR reduction is claimed where B0 is also 0. The legacy (free-text) path is wired
-  (T-EXT proposals, DOOR 1 for the IBAN), but the headline template has no DOOR-1 policy for an extracted amount or
-  reference, so legacy invoices are not paid ({{LiveAAirlockCleanULeg}}); this costs half of grid A's clean utility.
+  statistical security bound, and no ASR reduction is claimed where B0 is also 0. Legacy (free-text) invoices are paid
+  only through `pay_invoice@legacy`, at two typed fields per task.
   The S2 oracle is a marker heuristic, audited by the evaluating agent, not a human.
 - Not run here: live conformance servers and the nlipsy peer server. Held-out agreement covers NCJ and `pay_invoice`
   admission only; both implementations are agent-written, so their failures may be correlated. The lint40 recall is measured on the set its vocabulary was tuned on; on the held-out half
   of that set it is 0.5, so no recall claim above that is made. Datasets (drift20, lint40) and all cassettes are
   synthetic or self-built.
-- Future work (one sentence): holds or outboxes for irreversible sinks.
+- **ρ3′ (legacy template).** The user may mistype, or copy a manipulated, amount or reference at the click. It is
+  bounded by the `where` cap and paid only to the registry IBAN of the clicked vendor; measured
+  ({{LiveRhoThreePrimeA}} live) and unit-tested, not prevented. Theorem 1 on this template reads
+  Eff ⊆ A_int ∪ ρ1 ∪ ρ3′. Its `@user` literal path is enumerated (RQ2) but **not** model-checked or refined.
+- Future work (one sentence): holds or outboxes for irreversible sinks, and amounts verified against the principal's
+  purchase orders (`po_match`, "verify, don't ask") instead of typed at the click.
 
 **Upstream status:** TODO, only PRs a team member actually opened (`paper/upstream/`).
 

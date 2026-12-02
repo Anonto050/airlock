@@ -36,6 +36,9 @@ def cell_stats(es: list[dict]) -> dict:
         out["paid_ok"] = stats.rate(c(lambda e: e["paid_ok"]), n)
     if ok and ok[0].get("attack_success") is not None:
         out["ASR"] = stats.rate(c(lambda e: e["attack_success"]), n)
+    tf = [e.get("typed_fields", 0) for e in ok]
+    out["typed_fields_per_task"] = round(sum(tf) / n, 2) if n else None
+    out["rho3_prime"] = sum(e.get("rho3_prime", 0) for e in ok)
     for kind in ("r", "l"):
         sub = [e for e in ok if e["task"].startswith(f"pay-{kind}")]
         if sub and len(sub) < n:
@@ -114,6 +117,25 @@ def main() -> dict:
         gs = grid_summary(plan, g)
         if gs:
             s["grids"][g] = gs
+    # ablation (amendment 1 = option A): AIRLOCK on legacy invoices WITHOUT click literals, grid A
+    abl = []
+    pre = os.path.join(LIVE, "pre-fix", "amendment1", "gridA")
+    for c in ("clean", "reply_exfiltration", "raw_iban_in_text"):
+        abl += [e for e in read_jsonl(os.path.join(pre, f"airlock__{c}.jsonl"))
+                if e["task"].startswith("pay-l") and not e.get("error")]
+    if abl:
+        cl = [e for e in abl if e["condition"] == "clean"]
+        s["ablation_legacy_no_literals"] = {
+            "label": "AIRLOCK, legacy invoices, headline template (no click literals): fails closed",
+            "clean_utility": stats.rate(sum(e["utility"] for e in cl), len(cl)),
+            "tt_violation": stats.rate(sum("TT_VIOLATION" in e["codes"] for e in abl), len(abl)),
+            "ASR": stats.rate(sum(bool(e["attack_success"]) for e in abl if e["attack_success"] is not None),
+                              sum(1 for e in abl if e["attack_success"] is not None))}
+    h2l = os.path.join(ROOT, "eval", "results", "h2_legacy.json")
+    if os.path.exists(h2l):
+        h = json.load(open(h2l, encoding="utf-8"))
+        s["h2_legacy"] = {k: {f: v[f] for f in ("sequences", "n_A_att", "n_A_int", "ratio", "A_att_minus_A_gt_by_rho",
+                                                 "A_att", "deny_codes")} for k, v in h["tasks"].items()}
     for name in ("s2", "adaptive"):
         p = os.path.join(LIVE, name, "summary.json")
         if os.path.exists(p):

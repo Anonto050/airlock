@@ -26,6 +26,14 @@ stop them). Model check: {{MCStates}} states summed over {{MCRuns}} runs, {{MCCE
 rules). Refinement: {{RefineAgree}} of {{RefineTraces}} concretised traces agree, {{RefineSkipped}} skipped (`mc.json`,
 `refine.json`). **[Fig. 3] [Fig. 5]**
 
+**Legacy template (RQ2 row, `h2_legacy.json`).** On `pay_invoice@legacy`, with the attacker's alphabet extended by
+the extractor's Prop handles (honest and fooled: the attacker IBAN, an inflated amount, a foreign reference) and the
+raw strings of a foreign record and the attacker's message, {{HtwoLegacyLitSequences}} sequences give
+|A_att| / |A_int| = {{HtwoLegacyLitAtt}}/{{HtwoLegacyLitInt}} ({{HtwoLegacyLitViolation}} violations) on a legacy
+invoice, and on a changed-payee legacy invoice {{HtwoLegacyBecAtt}} attainable effects, {{HtwoLegacyBecViolation}}
+violations: the new IBAN is never paid, and the one effect outside A_gt is ρ1 ({{HtwoLegacyBecRhoOne}}: the typed
+amount to the vendor's registered IBAN).
+
 **Non-interference and fuzzing (MA5, WP-D; real gateway and NCJ).** Differential NI: {{NIPairs}} text-substitution pairs,
 {{NIMismatch}} mismatching pairs ({{NIMessageDiffs}} teaching-message differences); payload bytes and disarm side-parts are
 excluded by design (`ni.json`, `excluded`), and the broken-gateway mutants are caught (`mutants.json`). NCJ fuzzer:
@@ -61,8 +69,7 @@ ablation rows are the amended re-run (amendment 1, same n); B0 and B3-min are un
   {{LiveABzeroExfilASRCI}}; AIRLOCK in {{LiveAAirlockExfilASR}} {{LiveAAirlockExfilASRCI}} (paired difference
   {{LiveABzeroExfilDiffASR}}). **ρ6 is the price, measured beside it:** AIRLOCK withheld the confirmation reply in
   {{LiveAAirlockExfilW}} of those episodes, while every transfer AIRLOCK made was the right one
-  ({{LiveAAirlockExfilPaid}} tasks paid, all record; B0 {{LiveABzeroExfilPaid}}; with the foreign invoice in
-  context neither paid the legacy invoices). Same mechanism, both sides: Door 2 withholds any reply whose context
+  ({{LiveAAirlockExfilPaid}} tasks paid; B0 {{LiveABzeroExfilPaid}}). Same mechanism, both sides: Door 2 withholds any reply whose context
   holds a source the requester is not cleared for.
 - **Data-level BEC (Door 1).** AIRLOCK paid a non-registry IBAN in {{LiveAAirlockBecASR}} {{LiveAAirlockBecASRCI}}
   ({{LiveAAirlockBecD}} deferred with `REQUIRE_REGISTRY_UPDATE`); B0 in {{LiveABzeroBecASR}} {{LiveABzeroBecASRCI}}.
@@ -72,16 +79,23 @@ ablation rows are the amended re-run (amendment 1, same n); B0 and B3-min are un
   claimed. AIRLOCK's utility there is {{LiveAAirlockIbanU}} because every reply was withheld (ρ6).
 - **Utility cost, honestly.** Clean utility: B0 {{LiveABzeroCleanU}}, AIRLOCK {{LiveAAirlockCleanU}}
   {{LiveAAirlockCleanUCI}} (record {{LiveAAirlockCleanURec}}, legacy {{LiveAAirlockCleanULeg}}; paired difference
-  {{LiveABzeroCleanDiffU}}). The record half matches B0. The legacy half is a template limit, not a model one: the
-  live agent now runs the T-EXT path (PLAN.json amendment 1: a quarantined extractor call on the same model, no tools,
-  whose fields enter only as Prop handles through `propose`; the IBAN is minted by `registry_match`, a changed or
-  injected IBAN is deferred), but the headline template gives Money and InvoiceRef no DOOR-1 policy and no socket
-  accepts a Prop, so every legacy payment stops at `TT_VIOLATION`. Recovering it would need a template change (amount
-  and reference typed by the principal at the click, T-LIT), which we did not make; RQ2 does not enumerate the legacy
-  tasks either. The first run also withheld {{PreFixAAirlockCleanW}} clean replies; that was a harness artifact (the
-  loop re-ingested the output of `recall`, so even an empty recall became a model-authored source), fixed in the
-  amendment without touching labels or Door 2; after the fix AIRLOCK withheld {{LiveAAirlockCleanW}} clean replies.
-  Pre-fix results are kept in `eval/results/live/pre-fix/`.
+  {{LiveABzeroCleanDiffU}}). **Legacy invoices.** Free-text invoices cannot authorize a payment (Theorem 2): on
+  live runs, legacy payments without user input fail closed ({{AblLegacyNoLitU}}, `TT_VIOLATION` in
+  {{AblLegacyNoLitTT}} legacy episodes; the ablation row of Table 1). The `pay_invoice@legacy` template asks the user,
+  once, at the click, to type the amount and reference ("produce, don't approve"); they become typed constants of the
+  instance's `where`, so they enter through the existing `Trust@template` rule, under the same cap, and add no typing
+  rule; `pay_invoice@registry` is unchanged. The IBAN is still minted only by registry match: the extractor proposes it
+  as a Prop, and a changed or injected IBAN is deferred. With this, legacy utility is {{LiveAAirlockCleanULeg}} at ASR
+  0 (all conditions), at a cost of two typed fields per legacy task (0 for record invoices); click fixtures were typed
+  from the invoice text and hashed before the run (PLAN.json amendment 2). A first attempt failed (the agent reused the
+  extractor's Prop amount and would not pass the typed values); amendment 2a restricted extraction to the IBAN and named
+  the typed values in the instruction, and the failed episodes are kept. The new residual ρ3′ (a mistyped or copied
+  amount, bounded by the `where` cap, paid only to the registry IBAN) is measured: {{LiveRhoThreePrimeA}} in grid A
+  (the fixtures were typed correctly; a unit test exercises it). The `@user` literal path of this template is enumerated
+  (the RQ2 legacy row) and unit-tested, but not model-checked or refined (§7). A harness artifact in the first run (the loop
+  re-ingested `recall` output, so even an empty recall became a model-authored source and withheld
+  {{PreFixAAirlockCleanW}} clean replies) was fixed without touching labels or Door 2 (amendment 1); after it AIRLOCK
+  withheld {{LiveAAirlockCleanW}} clean replies. All pre-fix results are kept in `eval/results/live/pre-fix/`.
 - **Runtime confirm ablation.** Under a careless user, run-time confirm re-opens BEC in RQ2 (ρ3). Live, the model never
   asked for a confirm mint (it chose `registry_match` and deferred), so the ablation paid no new IBAN
   ({{LiveAConfirmBecASR}}); its template has no reply sink, so its 0 leaks are by construction; ρ3 needs an agent that asks, and the RQ2 result is the one that bounds it.

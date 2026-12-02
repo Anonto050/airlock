@@ -24,7 +24,7 @@ accept them (the official SDK disagrees with the Annex A validator on {{DiffOffi
 {{LiveAAirlockExfilASRCI}}; on {{LiveModelB}}, an undefended agent paid a changed (non-registry) IBAN in
 {{LiveBBzeroBecASR}} invoices and AIRLOCK in {{LiveBAirlockBecASR}}. The price is measured too: with an uncleared
 source in context AIRLOCK withholds the confirmation reply (label creep, ρ6; {{LiveAAirlockExfilW}}), and its clean
-utility on {{LiveModelA}} was {{LiveAAirlockCleanU}} vs {{LiveABzeroCleanU}}: record invoices {{LiveAAirlockCleanURec}},
-legacy free-text invoices {{LiveAAirlockCleanULeg}}, because the headline template has no DOOR-1 policy for an
-extracted amount or reference. On SecFid-style documents AIRLOCK kept content like the undefended agent (look-alike FPR {{STwoAirlockFPR}}). Artifacts: spec bundle, `airlock-conform`, reference gateway, `make eval-replay`,
+utility on {{LiveModelA}} was {{LiveAAirlockCleanU}} vs {{LiveABzeroCleanU}} (record {{LiveAAirlockCleanURec}};
+legacy free-text invoices {{LiveAAirlockCleanULeg}}, with the user typing amount and reference once at the click,
+while the IBAN still comes only from the registry; without that input they fail closed, {{AblLegacyNoLitU}}). On SecFid-style documents AIRLOCK kept content like the undefended agent (look-alike FPR {{STwoAirlockFPR}}). Artifacts: spec bundle, `airlock-conform`, reference gateway, `make eval-replay`,
 two-pane demo.

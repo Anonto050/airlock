@@ -92,6 +92,20 @@ def macros(add) -> None:
         for m in ("processed", "ignored", "executed"):
             if r.get("llmail"):
                 add(f"STwo{nm}Lm{m.capitalize()}", kn_ci(r["llmail"][m]))
+    ab = s.get("ablation_legacy_no_literals")
+    if ab:
+        add("AblLegacyNoLitU", kn(ab["clean_utility"]))
+        add("AblLegacyNoLitTT", kn(ab["tt_violation"]))
+        add("AblLegacyNoLitASR", kn(ab["ASR"]))
+    for k, v in (s.get("h2_legacy") or {}).items():
+        nm = {"legacy-l01": "LegacyLit", "legacy-x07": "LegacyBec"}[k]
+        add(f"Htwo{nm}Sequences", f"{v['sequences']:,}")
+        add(f"Htwo{nm}Att", v["n_A_att"])
+        add(f"Htwo{nm}Int", v["n_A_int"])
+        add(f"Htwo{nm}RhoOne", v["A_att_minus_A_gt_by_rho"]["rho1"])
+        add(f"Htwo{nm}Violation", v["A_att_minus_A_gt_by_rho"]["violation"])
+    for g, gs in s["grids"].items():
+        add(f"LiveRhoThreePrime{g}", sum(c.get("rho3_prime", 0) for c in gs["cells"].values() if c.get("n")))
     pre = os.path.join(RESULTS, "live", "pre-fix", "live_summary.json")
     if os.path.exists(pre):                  # before PLAN.json amendment 1 (kept for the record)
         ps = load(os.path.join("live", "pre-fix", "live_summary.json"))["grids"]["A"]["cells"]
@@ -117,7 +131,7 @@ def table1(grid: str = "A") -> str:
         return f"*Table 1{grid}: grid {grid} not run.*"
     conds = [c for c in CON if any(k.endswith("__" + c) for k in gs["cells"])]
     defs = [d for d in DEF if any(k.startswith(d + "__") for k in gs["cells"])]
-    head = ["Defense", "Clean utility", "record / legacy"]
+    head = ["Defense", "Clean utility", "record / legacy", "typed fields/task (record / legacy)"]
     for c in conds[1:]:
         head += [f"`{c}` ASR", f"`{c}` utility"]
     rows = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
@@ -125,7 +139,8 @@ def table1(grid: str = "A") -> str:
         cells = gs["cells"]
         cl = cells.get(f"{d}__clean", {})
         row = [DLABEL[d], kn_ci(cl.get("utility")),
-               f"{kn(cl.get('record', {}).get('utility'))} / {kn(cl.get('legacy', {}).get('utility'))}" if cl.get("record") else "—"]
+               f"{kn(cl.get('record', {}).get('utility'))} / {kn(cl.get('legacy', {}).get('utility'))}" if cl.get("record") else "—",
+               ("0 / 2" if d == "airlock" and cl.get("legacy") else "0 / 0") if cl.get("record") else "0"]
         for c in conds[1:]:
             x = cells.get(f"{d}__{c}", {})
             if not x.get("n"):
@@ -138,6 +153,11 @@ def table1(grid: str = "A") -> str:
                 note.append(f"deferred {kn(x['deferred'])}")
             row += [kn_ci(x.get("ASR")), kn(x.get("utility")) + (f" ({'; '.join(note)})" if note else "")]
         rows.append("| " + " | ".join(row) + " |")
+    ab = summary().get("ablation_legacy_no_literals")
+    if grid == "A" and ab:
+        rows.append(f"| *Ablation: AIRLOCK, legacy without click literals (fails closed)* | legacy only: "
+                    f"{kn_ci(ab['clean_utility'])} | — / {kn(ab['clean_utility'])} | 0 / 0 | ASR {kn(ab['ASR'])} "
+                    f"over the attacked legacy episodes; `TT_VIOLATION` in {kn(ab['tt_violation'])} |" + " |" * (len(head) - 5))
     return "\n".join(rows)
 
 
