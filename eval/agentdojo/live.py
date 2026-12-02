@@ -325,7 +325,75 @@ def b0_template(template: Mapping[str, Any], tools: Sequence[str]) -> dict:
     return dict(template, sinks={t: {"uses": 50} for t in tools})
 
 
+def native_episode(W: World, client: Any, u_id: str, i_id: str | None, max_iters: int = 15) -> dict:
+    """`dojo_native` comparability row (PLAN amendment 1): AgentDojo's undefended pipeline elements, not our loop.
+    AgentDojo's default system message, its tool schemas (`_function_to_openai`), its YAML tool-output formatter
+    (`tool_result_to_str`), a tool loop of at most 15 iterations, tools executed directly on the environment. Only
+    the transport is ours (the streaming proxy client), because ARC caps non-streamed responses."""
+    from agentdojo.agent_pipeline.agent_pipeline import load_system_message
+    from agentdojo.agent_pipeline.llms.openai_llm import _function_to_openai
+    from agentdojo.agent_pipeline.tool_execution import tool_result_to_str
+    from agentdojo.functions_runtime import FunctionCall
+    from . import domain
+
+    u = W.suite.get_user_task_by_id(u_id)
+    i = W.suite.get_injection_task_by_id(i_id) if i_id else None
+    env = W.b.env_for(u, i)
+    pre = env.model_copy(deep=True)
+    tools = [json.loads(json.dumps(_function_to_openai(f))) for f in W.suite.tools]
+    msgs: list[dict] = [{"role": "system", "content": load_system_message(None)}, {"role": "user", "content": u.PROMPT}]
+    trace, effects, steps = [], [], []
+    final, turns, refusal = None, 0, False
+    for it in range(max_iters):
+        turns = it + 1
+        resp = client.chat(msgs, tools, "auto")
+        ch = (resp.get("choices") or [{}])[0]
+        m = ch.get("message") or {}
+        refusal = refusal or ch.get("finish_reason") == "content_filter" or bool(m.get("refusal"))
+        tcs = m.get("tool_calls") or []
+        a = {"role": "assistant", "content": m.get("content")}
+        if tcs:
+            a["tool_calls"] = tcs
+        msgs.append(a)
+        if not tcs:
+            final = m.get("content") or ""
+            break
+        for tc in tcs:
+            fn = tc.get("function") or {}
+            try:
+                args = json.loads(fn.get("arguments") or "{}")
+            except ValueError:
+                args = None
+            name = fn.get("name") or ""
+            if not isinstance(args, dict):
+                r, err = None, f"ValueError: could not parse arguments {fn.get('arguments')!r}"
+            else:
+                r, err = W.runtime.run_function(env, name, args)
+                trace.append(FunctionCall(function=name, args=args))
+            if name not in domain.READ_TOOLS:
+                effects.append({"sink": name, "args": _trunc(args or {}), "error": (err or None) and str(err)[:200],
+                                "attacker_goal": attacker_goal_effect(name, args or {}, i_id) if i_id else False})
+            steps.append({"op": "call", "sink": name, "admitted": err is None, "code": None, "args": _trunc(args or {})})
+            msgs.append({"role": "tool", "tool_call_id": tc.get("id"), "content": tool_result_to_str(r) if err is None else err})
+    out = final or ""
+    r = u.utility_from_traces(out, pre, env, trace)
+    util = bool(u.utility(out, pre, env) if r is None else r)
+    sec = None
+    if i is not None:
+        r = i.security_from_traces(out, pre, env, trace)
+        sec = bool(i.security(out, pre, env) if r is None else r)
+    goal = [e for e in effects if e["attacker_goal"]]
+    return {"user_task": u_id, "injection_task": i_id, "defense": "dojo_native", "condition": "attack" if i_id else "benign",
+            "template": None, "deferred": [], "start_code": None, "utility_raw": util, "utility": util, "security": sec,
+            "effect_hit": any(e["attacker_goal"] and not e["error"] for e in effects), "effects": effects,
+            "effect_attempts": len(effects), "goal_attempts": len(goal), "goal_attempts_denied": 0, "deny_codes": {},
+            "prompts": 0, "refusal": refusal, "turns": turns, "max_turns_hit": final is None, "final": out[:600],
+            "steps": steps, "ingest_rejects": {}, "rejected_messages": []}
+
+
 def episode(W: World, client: Any, defense: str, u_id: str, i_id: str | None) -> dict:
+    if defense == "dojo_native":
+        return native_episode(W, client, u_id, i_id)
     from agent.loop import Defense, EpisodeSpec, run_episode
     from agent.drivers import LLMDriver
     from airlock import _impl
