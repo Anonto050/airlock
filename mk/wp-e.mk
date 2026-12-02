@@ -1,6 +1,6 @@
 # Owner: WP-E (model completeness, datasets, live-run scripts). Run as `make -f mk/wp-e.mk <target>`.
 include mk/common.mk
-.PHONY: test test-e drift20 lint40 smoke-arc pilot-ollama heldout-dry heldout eval-live eval-live-replay
+.PHONY: test test-e drift20 lint40 smoke-arc pilot-ollama heldout-dry heldout heldout-agreement eval-live eval-live-replay
 
 RESULTS ?= eval/results
 
@@ -28,6 +28,9 @@ heldout-dry:  ## held-out procedure, dry run (temp dir; prints counts and the se
 
 heldout:  ## held-out set, REAL: only after ts-freeze (see eval/live/heldout.py)
 	$(PY) -m eval.live.heldout --confirm-ts-freeze
+
+heldout-agreement:  ## frozen TS checker (ts-freeze, Node 22) vs Python reference on spec/vectors/heldout -> eval/results/heldout_agreement.json
+	$(PY) -m eval.live.heldout_agreement
 
 eval-live-replay:  ## keyless: re-run every committed live episode (grids A/B, S2, adaptive) from its cassettes, then re-aggregate
 	$(PY) -m eval.live.grid --grid A --replay --workers 4
