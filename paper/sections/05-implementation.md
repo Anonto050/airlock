@@ -7,7 +7,7 @@ reference monitor: complete (every sink call goes through it), tamper-evident (l
 (not run), adoption LOC for the course framework (stretch).
 
 Independent implementations: a clean-room TypeScript checker, written only from the frozen spec bundle (no runtime
-dependencies, its own RFC 8785 JCS) and frozen before the held-out set existed, passes all public vectors and agrees with
+dependencies, its own JCS implementation) and frozen before the held-out set existed, passes all public vectors and agrees with
 the Python reference on all held-out vectors (§6). It surfaced 18 spec ambiguities, now listed for a PROFILE revision.
 The Rust nlipsy peer server was not built (Rust unavailable).
 
