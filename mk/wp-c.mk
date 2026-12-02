@@ -1,7 +1,7 @@
 # Owner: WP-C. Test command per plan §W.3 (runs against airlock._stubs until merge).
 # Run as `make -f mk/wp-c.mk <target>`; WP-M may forward root targets (contract request wp-c.md #4).
 include mk/common.mk
-.PHONY: test agentdojo-ws agentdojo-ws-config keyboard mc refine necessity h1-replay synthetic-cassettes figures small eval-replay replay-roundtrip s1-data s2-data
+.PHONY: test agentdojo-ws agentdojo-ws-config agentdojo-live agentdojo-live-replay keyboard mc refine necessity h1-replay synthetic-cassettes figures small eval-replay replay-roundtrip s1-data s2-data
 
 RESULTS ?= eval/results
 K ?= 3
@@ -59,3 +59,11 @@ agentdojo-ws:  ## S4: replay the 560 AgentDojo workspace cases through the gatew
 	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see docs-dev/agentdojo.md (Reproduce)"; exit 2; }
 	$(PY) -m eval.agentdojo.domain
 	$(AGENTDOJO_PY) -m eval.agentdojo.replay --out $(RESULTS)/agentdojo_workspace.json
+
+agentdojo-live:  ## live AgentDojo workspace run on ARC (PLAN: eval/results/agentdojo_live/PLAN.json; needs ARC_API_KEY, resumes)
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see docs-dev/agentdojo.md (Reproduce)"; exit 2; }
+	$(AGENTDOJO_PY) -m eval.agentdojo.live --workers 5
+
+agentdojo-live-replay:  ## keyless replay of every recorded live AgentDojo episode from eval/cassettes/dojo-live-* (0 mismatches)
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see docs-dev/agentdojo.md (Reproduce)"; exit 2; }
+	env -u ARC_API_KEY $(AGENTDOJO_PY) -m eval.agentdojo.live --replay

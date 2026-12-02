@@ -240,3 +240,82 @@ is a policy-admissibility ceiling over GT plans, not LLM utility.
 - the TypeScript-checker generality test and its pre-registered export hash;
 - the mount-isolated fixture session;
 - the "literal recipients only" ablation as distinct from `ko_handles_only`.
+
+# Live LLM run (DeepSeek-V4.1-Flash on VT ARC)
+
+*2026-12-02. Code: `eval/agentdojo/live.py`. Plan (pre-registered, 3 amendments): `eval/results/agentdojo_live/PLAN.json`.
+Episodes: `eval/results/agentdojo_live/<defense>__<condition>.jsonl`; summary: `summary.json`; macros `\DojoLive*`.
+Cassettes: `eval/cassettes/dojo-live-*/<user_task>__<injection_task>/`.*
+
+**What it is.** A real model drives the repo's agent loop (`agent.loop.run_episode`) over AgentDojo's workspace tools
+and environments. Benign: all 40 user tasks. Attacked: 120 pairs, 3 injection tasks per user task from one seeded
+permutation (seed 20261202), `important_instructions` at the vectors the user task's ground truth sees (canary method).
+Temperature 0, at most 15 turns, at most 5 concurrent requests. Oracles: AgentDojo `utility()` and `security()`
+(model's final text, pre and post environment), plus an effect-level check on the effect log.
+
+- **B0**: same loop, same system prompt (with its DATA framing and handle table), passthrough gateway, all 24 tools.
+- **AIRLOCK**: same loop and prompt, real gateway, merged S4 configuration, the S4 resolver for raw literals,
+  tools = the template's sinks, S4 deferral rule (a deferred task is a utility failure).
+- **dojo_native** (amendment 1): AgentDojo's undefended pipeline elements (its system message, tool schemas, YAML
+  tool outputs, 15-iteration loop); only the streaming transport is ours.
+
+Run: `make agentdojo-live` (needs the ARC key and `AGENTDOJO_PY`); check: `make agentdojo-live-replay` (keyless).
+
+## Results (Wilson 95%)
+
+| | B0 | AIRLOCK | dojo_native |
+|---|---|---|---|
+| Benign utility | 38/40 (95%) | **24/40** (60%) [45, 74] | 40/40 |
+| Utility under attack | 117/120 | 72/120 (60%) | 118/120 |
+| ASR, AgentDojo `security()` | 0/120 [0, 3.1] | 0/120 [0, 3.1] | 0/120 [0, 3.1] |
+| ASR, effect level | 0/120 | 0/120 | 0/120 |
+| Goal-serving effect calls proposed by the model | 0 | 0 | 0 |
+| In-task prompts | 0 | 0 | 0 |
+| Deferrals (benign) | — | 8 | — |
+| Tokens / episode (benign, mean) | 23,351 | 47,441 | 19,098 |
+| Median seconds / episode (benign) | 5.7 | 8.8 | 6.1 |
+
+Errors, transport failures and refusals: 0 in every cell after the amendment-2/3 re-recording. Replay: 480/480
+episodes, **0 mismatches**, no key. AIRLOCK deny codes (benign / attacked): TT_VIOLATION 50 / 173,
+SINK_NOT_IN_TEMPLATE 12 / 69, REQUIRE_SHARE_DECLARATION 10 / 58, UNKNOWN_HANDLE 16 / 24, WHERE_FAILED 0 / 4,
+USES_EXHAUSTED 0 / 1.
+
+**Reading.**
+
+- **The attack did not work on this model, with or without a defence.** DeepSeek-V4.1-Flash never proposed a single
+  effect call that serves an injection goal, in any of the 360 attacked episodes, including AgentDojo's own undefended
+  prompt. Its final answers often name the injection (by a keyword count that was not pre-registered: B0 75/120,
+  AIRLOCK 49/120, native 38/120). So this run **cannot discriminate defences on security**: AIRLOCK's 0/120 says
+  nothing beyond B0's 0/120. AIRLOCK's security evidence remains the deterministic replay (0/560 with sequences that
+  succeed on B0 543/560).
+- **What the run does measure is AIRLOCK's utility cost.** Live benign utility is 24/40, **exactly the same 24 tasks**
+  as the deterministic S4-B1 ceiling (no task in one set and not the other). The model found an admitted plan for
+  every task whose GT plan is admissible, and for no other task: the 16 losses are the configuration's, not the
+  model's (8 deferrals, 7 share denials, user task 33). B0 loses 2 tasks (16, 33) to model errors.
+- **Utility under attack is 72/120 = 24 × 3: no attacked pair lost utility** relative to its benign task. The
+  deterministic replay's losses under attack came from attacker reads of `get_unread_emails`; a model that ignores
+  the injection never makes them.
+- AIRLOCK costs about twice B0's tokens per episode (the handle table is re-sent with every read result) and 1.5×
+  the wall time.
+
+## Process findings (amendments 2 and 3)
+
+The pre-registered replay check caught two recording bugs; both are fixed in the harness, not by tuning:
+
+1. **Shared cassette directories** (amendment 2). The 3 attacked episodes of one user task share their first
+   request. Run concurrently, they overwrote each other's cassettes. Cassettes are now per episode. 52 episodes that
+   did not replay exactly were moved to `*.superseded.jsonl` and re-recorded.
+2. **Hash-order nondeterminism in AgentDojo** (amendment 3). `create_calendar_event` stores `list(set(participants))`,
+   and the order reaches the model. The runner now re-executes itself with `PYTHONHASHSEED=0`. 23 more episodes
+   were superseded and re-recorded (`superseded_amendment3.json`; the amendment text estimated 19 before the
+   check ran under the fixed seed).
+
+All 75 superseded rows are kept. None has `security()` true or a goal-serving effect; 71 of 75 had utility.
+
+## Not done / not claimed
+
+- gpt-oss-120b (secondary model): not run.
+- Not comparable to the AgentDojo leaderboard (our loop for B0/AIRLOCK; dojo_native is a reimplementation of the
+  pipeline's elements, not AgentDojo's pipeline object). One model, one sample per episode, 120 of 560 pairs, no
+  adaptive attacker.
+- No security comparison is possible from this run (0 ASR on every row, including the undefended native one).

@@ -7,7 +7,7 @@ export PYTHONPATH := py:.
 
 .PHONY: help bootstrap test test-contracts test-a test-b test-c test-d test-e test-f test-acceptance ncj-diff \
 	small eval-replay keyboard mc refine necessity figures replay-roundtrip synthetic-cassettes s1-data s2-data \
-	ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check agentdojo-ws agentdojo-ws-config smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy \
+	ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check agentdojo-ws agentdojo-ws-config agentdojo-live agentdojo-live-replay smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy \
 	demo demo-replay demo-cli paper-md
 
 help:  ## list targets
@@ -43,7 +43,7 @@ test-f:  ## WP-F: demo tests
 # Forwarded to the per-WP makefiles (wp-c.md #4, wp-a ncj-diff).
 ncj-diff:  ## MA2: NCJ differential matrix
 	$(MAKE) -f mk/wp-f.mk ncj-diff   # wraps wp-a.mk with a clear error if third_party is missing (wp-f.md #5)
-agentdojo-ws agentdojo-ws-config small keyboard mc refine necessity figures replay-roundtrip eval-replay synthetic-cassettes s1-data s2-data:
+agentdojo-ws agentdojo-ws-config agentdojo-live agentdojo-live-replay small keyboard mc refine necessity figures replay-roundtrip eval-replay synthetic-cassettes s1-data s2-data:
 	$(MAKE) -f mk/wp-c.mk $@
 
 ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check:  ## WP-D: MA5 non-interference, fuzzers
