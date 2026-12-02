@@ -52,7 +52,8 @@ is a portable contract in the message and tool definitions that independent impl
   statistical security bound, and no ASR reduction is claimed where B0 is also 0. The legacy (free-text) payment path
   is not wired into the live agent (no extraction entry point), which costs AIRLOCK half of grid A's clean utility.
   The S2 oracle is a marker heuristic, audited by the evaluating agent, not a human.
-- Not run here: the held-out set (not generated), the clean-room TS checker, live conformance servers. The lint40 recall is measured on the set its vocabulary was tuned on; on the held-out half
+- Not run here: live conformance servers and the nlipsy peer server. Held-out agreement covers NCJ and `pay_invoice`
+  admission only; both implementations are agent-written, so their failures may be correlated. The lint40 recall is measured on the set its vocabulary was tuned on; on the held-out half
   of that set it is 0.5, so no recall claim above that is made. Datasets (drift20, lint40) and all cassettes are
   synthetic or self-built.
 - Future work (one sentence): holds or outboxes for irreversible sinks.
