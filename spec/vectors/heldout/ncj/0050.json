@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 50: depth",
+  "wire": "json",
+  "input": "{\"fOrMAT\": \"text\", \"sUBfoRmaT\": \"english\", \"CoNteNt\": \"msg 50\", \"content\": {\"n\": -726, \"s\": \"\"}, \"extra\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 35: dup_exact",
+  "wire": "json",
+  "input": "{\"FOrmAt\": \"text\", \"SUBForMat\": \"english\", \"conteNT\": \"msg 35\", \"FOrmAt\": \"x\"}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_DUP"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 103: surrogate",
+  "wire": "json",
+  "input": "{\"foRmat\": \"text\", \"suBformAt\": \"english\", \"ContenT\": \"msg 103\", \"content\": {\"n\": -289, \"s\": \"\"}, \"extra\": \"\\udbff\"}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

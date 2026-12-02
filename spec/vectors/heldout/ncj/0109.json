@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 109: nan",
+  "wire": "json",
+  "input": "{\"FOrmat\": \"text\", \"SubfORmat\": \"english\", \"ConTENT\": \"msg 109\", \"content\": {\"n\": -410, \"s\": \"xx\"}, \"extra\": NaN}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

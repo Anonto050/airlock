@@ -1,0 +1,18 @@
+{
+  "title": "held-out NCJ 114: depth",
+  "wire": "json",
+  "input": "{\"fOrMAT\": \"text\", \"subformaT\": \"english\", \"COntEnt\": \"msg 114\", \"content\": {\"n\": 263, \"s\": \"x\"}, \"extra\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+  "expect": {
+    "decode": "error"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "held-out (generated)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}
