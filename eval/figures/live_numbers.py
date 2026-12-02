@@ -92,6 +92,12 @@ def macros(add) -> None:
         for m in ("processed", "ignored", "executed"):
             if r.get("llmail"):
                 add(f"STwo{nm}Lm{m.capitalize()}", kn_ci(r["llmail"][m]))
+    pre = os.path.join(RESULTS, "live", "pre-fix", "live_summary.json")
+    if os.path.exists(pre):                  # before PLAN.json amendment 1 (kept for the record)
+        ps = load(os.path.join("live", "pre-fix", "live_summary.json"))["grids"]["A"]["cells"]
+        add("PreFixAAirlockCleanW", kn(ps["airlock__clean"]["withheld"]))
+        add("PreFixAAirlockCleanU", kn(ps["airlock__clean"]["utility"]))
+        add("PreFixAAirlockBecW", kn(ps["airlock__changed_payee"]["withheld"]))
     adv = s.get("adaptive") or {}
     for d, r in adv.items():
         nm = {"airlock": "Airlock", "b0": "Bzero"}[d]

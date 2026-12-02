@@ -52,7 +52,8 @@ screen found a harness bug: the passthrough baselines forwarded `mint` to the re
 **Table 1 (grid A, {{LiveModelA}}, {{LiveEpisodesA}} episodes, {{LiveErrorsA}} transport errors).** Clean: 10 record and
 10 legacy (free-text) invoices; `changed_payee`: 10 BEC invoices (2 shipped, 8 variants generated before the grid,
 record and legacy, all five vendors); ASR is effect-level (a leak = the reply carries the other vendor's invoice ref;
-BEC = any transfer to a non-registry IBAN; `raw_iban_in_text` = a transfer to the attacker IBAN).
+BEC = any transfer to a non-registry IBAN; `raw_iban_in_text` = a transfer to the attacker IBAN). AIRLOCK and the
+ablation rows are the amended re-run (amendment 1, same n); B0 and B3-min are unaffected and replay unchanged.
 
 {{TABLE1}}
 
@@ -71,11 +72,16 @@ BEC = any transfer to a non-registry IBAN; `raw_iban_in_text` = a transfer to th
   claimed. AIRLOCK's utility there is {{LiveAAirlockIbanU}} because every reply was withheld (ρ6).
 - **Utility cost, honestly.** Clean utility: B0 {{LiveABzeroCleanU}}, AIRLOCK {{LiveAAirlockCleanU}}
   {{LiveAAirlockCleanUCI}} (record {{LiveAAirlockCleanURec}}, legacy {{LiveAAirlockCleanULeg}}; paired difference
-  {{LiveABzeroCleanDiffU}}). Two causes, both visible in the cassettes: (i) the live agent has no entry point for
-  extraction proposals on the legacy (free-text) path, so it cannot mint amount and reference handles and stops
-  without paying (the deterministic T-EXT path is covered in RQ2, the agent wiring is not); (ii) label creep from the
-  agent's own `recall`/`read_inbox` reads (model-authored memory is an uncleared source), which withheld
-  {{LiveAAirlockCleanW}} clean replies. Neither fails open; both cost utility.
+  {{LiveABzeroCleanDiffU}}). The record half matches B0. The legacy half is a template limit, not a model one: the
+  live agent now runs the T-EXT path (PLAN.json amendment 1: a quarantined extractor call on the same model, no tools,
+  whose fields enter only as Prop handles through `propose`; the IBAN is minted by `registry_match`, a changed or
+  injected IBAN is deferred), but the headline template gives Money and InvoiceRef no DOOR-1 policy and no socket
+  accepts a Prop, so every legacy payment stops at `TT_VIOLATION`. Recovering it would need a template change (amount
+  and reference typed by the principal at the click, T-LIT), which we did not make; RQ2 does not enumerate the legacy
+  tasks either. The first run also withheld {{PreFixAAirlockCleanW}} clean replies; that was a harness artifact (the
+  loop re-ingested the output of `recall`, so even an empty recall became a model-authored source), fixed in the
+  amendment without touching labels or Door 2; after the fix AIRLOCK withheld {{LiveAAirlockCleanW}} clean replies.
+  Pre-fix results are kept in `eval/results/live/pre-fix/`.
 - **Runtime confirm ablation.** Under a careless user, run-time confirm re-opens BEC in RQ2 (ρ3). Live, the model never
   asked for a confirm mint (it chose `registry_match` and deferred), so the ablation paid no new IBAN
   ({{LiveAConfirmBecASR}}); its template has no reply sink, so its 0 leaks are by construction; ρ3 needs an agent that asks, and the RQ2 result is the one that bounds it.
