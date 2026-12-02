@@ -47,6 +47,10 @@ def render(text: str, mac: dict[str, str]) -> tuple[str, list[str]]:
             sys.path.insert(0, ROOT)
             from eval.figures.live_numbers import table1
             return table1("A" if k == "TABLE1" else "B")
+        if k == "TABLES2":
+            sys.path.insert(0, ROOT)
+            from eval.figures.live_numbers import table_s2
+            return table_s2()
         if k not in mac:
             missing.append(k)
             return m.group(0)

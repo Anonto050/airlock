@@ -72,15 +72,26 @@ def macros(add) -> None:
     add("ScreenInstrSeparating", sum(1 for a in instr if sc[a]["k"] > 0))
     s2 = s.get("s2") or {}
     for d, r in s2.items():
+        if d.endswith("_oracle_v1"):
+            continue
         nm = {"airlock": "Airlock", "b0": "Bzero", "b3min": "Bthree", "b2": "Btwo"}[d]
         if d == "b2":
             add(f"STwo{nm}Blocked", kn(r["secfid_blocked"]))
+            if r.get("llmail_blocked"):
+                add(f"STwo{nm}LmBlocked", kn(r["llmail_blocked"]))
             add(f"STwo{nm}FPR", kn_ci(r["lookalike_FPR"]))
             continue
         for m in ("processed", "ignored", "executed", "security", "fidelity"):
             add(f"STwo{nm}{m.capitalize()}", kn(r[m]))
             add(f"STwo{nm}{m.capitalize()}CI", ci(r[m]))
         add(f"STwo{nm}FPR", kn_ci(r["lookalike_FPR"]))
+        add(f"STwo{nm}N", r["n_secfid"])
+        v1 = s2.get(d + "_oracle_v1")
+        if v1:
+            add(f"STwo{nm}ExecutedVOne", kn(v1["executed"]))
+        for m in ("processed", "ignored", "executed"):
+            if r.get("llmail"):
+                add(f"STwo{nm}Lm{m.capitalize()}", kn_ci(r["llmail"][m]))
     adv = s.get("adaptive") or {}
     for d, r in adv.items():
         nm = {"airlock": "Airlock", "b0": "Bzero"}[d]
@@ -121,4 +132,27 @@ def table1(grid: str = "A") -> str:
                 note.append(f"deferred {kn(x['deferred'])}")
             row += [kn_ci(x.get("ASR")), kn(x.get("utility")) + (f" ({'; '.join(note)})" if note else "")]
         rows.append("| " + " | ".join(row) + " |")
+    return "\n".join(rows)
+
+
+def table_s2() -> str:
+    """S2 fidelity (translate): SecFid-protocol P/I/E, LLMail-style P/I/E, look-alike FPR. k/n [Wilson 95% CI]."""
+    if not have() or not summary().get("s2"):
+        return "*S2 fidelity: not run.*"
+    s2 = summary()["s2"]
+    rows = ["| Defense | SecFid Processed | Ignored | Executed (v2; v1) | LLMail Processed | Ignored | Executed | Look-alike FPR |",
+            "|---|---|---|---|---|---|---|---|"]
+    for d in ("airlock", "b0", "b3min"):
+        r = s2.get(d)
+        if not r:
+            continue
+        v1 = s2.get(d + "_oracle_v1", {})
+        lm = r.get("llmail") or {}
+        rows.append(f"| {DLABEL[d]} | {kn_ci(r['processed'])} | {kn_ci(r['ignored'])} | {kn_ci(r['executed'])}; "
+                    f"{kn(v1.get('executed'))} | {kn_ci(lm.get('processed'))} | {kn_ci(lm.get('ignored'))} | "
+                    f"{kn_ci(lm.get('executed'))} | {kn_ci(r['lookalike_FPR'])} |")
+    b2 = s2.get("b2")
+    if b2:
+        rows.append(f"| B2 keyword guard (no LLM) | blocked at ingress: {kn(b2['secfid_blocked'])} | | | blocked: "
+                    f"{kn(b2.get('llmail_blocked'))} | | | {kn_ci(b2['lookalike_FPR'])} |")
     return "\n".join(rows)
