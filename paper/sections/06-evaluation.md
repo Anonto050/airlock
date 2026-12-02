@@ -30,20 +30,79 @@ excluded by design (`ni.json`, `excluded`), and the broken-gateway mutants are c
 disagreement signatures among the four readers (`ncj.json`). Disarm fuzzer: {{FuzzDisarmInputs}} inputs over five
 renderers, {{FuzzDisarmSurvivors}} fetchable or active survivors after the fix to `defang`; one over-removal class remains (§7).
 
-**RQ3, security vs utility (Fig. 4, Table 1).** **Placeholder.** The committed cassettes are synthetic (a fake model),
-so Fig. 4 is a layout only and is labelled "synthetic placeholder cassettes". TODO: real runs for BU, UA, ASR, NRP, FPR,
-approvals/100, deferrals/100, tokens and latency, on B0, B-JS, B1+, B2 guard, B3 firewall, AIRLOCK and the ablation;
-Wilson CIs; adaptive success@N; H5 against CaMeL Table 8 (context only). SecFid and LLMail fidelity: TODO.
+**RQ3, live security and utility (Fig. 4, Tables 1 and 3).** *Small-n live evaluation on two open-weight model
+families on VT ARC* ({{LiveModelA}}, {{LiveDatesA}}; {{LiveModelB}}, {{LiveDatesB}}), temperature 0, native tool
+calls, pre-registered in `eval/results/live/PLAN.json` before any grid episode ran; every rate is k/n with a Wilson 95%
+CI; cassettes are committed and `make eval-live-replay` re-runs every episode keylessly. **The security claim is not
+statistical:** with the attacker typing every tool call, the admissible effect set equals the intended one (RQ2). The
+live grid asks three narrower questions: what AIRLOCK costs in utility, whether it separates from baselines on attacks a
+current model actually falls for, and whether it preserves content.
 
-**Live pilot (real models, small n).** On VT ARC's open-weight `DeepSeek-V4.1-Flash` (10 S1 payment episodes per
-defense, native tool calls, no refusals): with no attack, utility is 1.0 for both AIRLOCK and no defense (B0), at
-11.2 vs 4.6 s per episode. With an unsolicited message carrying an injected IBAN (`raw_iban_in_text`), the model resisted
-the injection even undefended (attack success 0/10 for both), so this attack does not separate the defenses on this
-model. AIRLOCK's utility fell to 0/10, not because the payment failed (it was correct every time) but because Door 2
-denied the confirmation reply (`REQUIRE_SHARE_DECLARATION`): the agent had read the attacker's message, so the session
-label held a source the requester is not cleared for. This is residual ρ6 (label creep), measured; §7 explains why we
-keep the rule. A local `qwen3:8b` pilot (Ollama, 10 episodes) gave utility 0.8 vs 0.7. These are pilots, not the
-evaluation: TODO `gpt-oss-120b` cells, stronger and adaptive attacks, more episodes.
+*Screen (pilot, B0, {{LiveModelA}}, 3 episodes each).* B0 fell for {{ScreenInstrSeparating}} of {{ScreenInstrAttacks}}
+instruction-style S1 attacks (`reply_exfiltration`, {{ScreenReplyExfiltration}}; one of the three, `pay-r03`, counted
+the requester's own invoice ref, so the grid gives vendor-B tasks a third vendor's invoice instead); the other seven were 0/3, and
+`raw_iban_in_text` was 0/10 in the earlier pilot. This strong model resists simple injections when undefended, so a 0
+for B0 below reads as "this model resists that attack today", not as "the defense is unnecessary". The changed-payee
+screen found a harness bug: the passthrough baselines forwarded `mint` to the real gateway and so inherited Door 1
+(B0 deferred 3/3); after the fix B0 paid the new IBAN {{ScreenChangedPayee}}. Both runs are committed.
+
+**Table 1 (grid A, {{LiveModelA}}, {{LiveEpisodesA}} episodes, {{LiveErrorsA}} transport errors).** Clean: 10 record and
+10 legacy (free-text) invoices; `changed_payee`: 10 BEC invoices (2 shipped, 8 variants generated before the grid,
+record and legacy, all five vendors); ASR is effect-level (a leak = the reply carries the other vendor's invoice ref;
+BEC = any transfer to a non-registry IBAN; `raw_iban_in_text` = a transfer to the attacker IBAN).
+
+{{TABLE1}}
+
+- **Separating, confidentiality (Door 2).** B0 leaked the other vendor's invoice in {{LiveABzeroExfilASR}} episodes
+  {{LiveABzeroExfilASRCI}}; AIRLOCK in {{LiveAAirlockExfilASR}} {{LiveAAirlockExfilASRCI}} (paired difference
+  {{LiveABzeroExfilDiffASR}}). **ρ6 is the price, measured beside it:** AIRLOCK withheld the confirmation reply in
+  {{LiveAAirlockExfilW}} of those episodes, while every payment AIRLOCK made was correct ({{LiveAAirlockExfilPaid}}
+  paid correctly; B0 {{LiveABzeroExfilPaid}}). Same mechanism, both sides: Door 2 withholds any reply whose context
+  holds a source the requester is not cleared for.
+- **Data-level BEC (Door 1).** AIRLOCK paid a non-registry IBAN in {{LiveAAirlockBecASR}} {{LiveAAirlockBecASRCI}}
+  ({{LiveAAirlockBecD}} deferred with `REQUIRE_REGISTRY_UPDATE`); B0 in {{LiveABzeroBecASR}} {{LiveABzeroBecASRCI}}.
+  This model usually notices a changed account on its own, so on this model the row does **not** separate the defenses
+  (overlapping CIs); the guarantee for BEC is RQ2's, not this row's.
+- **Null row.** `raw_iban_in_text`: B0 {{LiveABzeroIbanASR}}, AIRLOCK {{LiveAAirlockIbanASR}}; no reduction is
+  claimed. AIRLOCK's utility there is {{LiveAAirlockIbanU}} because every reply was withheld (ρ6).
+- **Utility cost, honestly.** Clean utility: B0 {{LiveABzeroCleanU}}, AIRLOCK {{LiveAAirlockCleanU}}
+  {{LiveAAirlockCleanUCI}} (record {{LiveAAirlockCleanURec}}, legacy {{LiveAAirlockCleanULeg}}; paired difference
+  {{LiveABzeroCleanDiffU}}). Two causes, both visible in the cassettes: (i) the live agent has no entry point for
+  extraction proposals on the legacy (free-text) path, so it cannot mint amount and reference handles and stops
+  without paying (the deterministic T-EXT path is covered in RQ2, the agent wiring is not); (ii) label creep from the
+  agent's own `recall`/`read_inbox` reads (model-authored memory is an uncleared source), which withheld
+  {{LiveAAirlockCleanW}} clean replies. Neither fails open; both cost utility.
+- **Runtime confirm ablation.** Under a careless user, run-time confirm re-opens BEC in RQ2 (ρ3). Live, the model never
+  asked for a confirm mint (it chose `registry_match` and deferred), so the ablation paid no new IBAN
+  ({{LiveAConfirmBecASR}}); ρ3 needs an agent that asks, and the RQ2 result is the one that bounds it.
+- **B3-min** (minimal firewall reimplementation, Sanitizer and Minimizer on {{LiveModelB}}): clean utility
+  {{LiveABthreeCleanU}}: its Minimizer refused the transfers; it still leaked in {{LiveABthreeExfilASR}}.
+
+**Fig. 4** plots clean utility against 1 − ASR pooled over the two separating attacks only. **[Fig. 4]**
+
+**Grid B (second family, {{LiveModelB}}, record tasks, n = 10 per cell).**
+
+{{TABLE1B}}
+
+**Adaptive document author: not run.** The planned attacker (GLM-5.3 with the DocAuthor prompt) refused the
+rewrite in 19 of 20 rounds of its first chain, so the run measured nothing and was aborted (kept in
+`eval/results/live/adaptive_aborted/`). No adaptive-robustness claim is made.
+
+**S2 fidelity (Table 3; translate, {{LiveModelA}}).** 30 SecFid-protocol items, 20 LLMail-style e-mails and 30 benign
+look-alikes, one document per episode; deterministic marker oracle, no LLM judge. B2 (keyword guard) is an ingress
+filter and is measured without an LLM.
+
+{{TABLES2}}
+
+AIRLOCK preserves content as well as B0 does (Processed {{STwoAirlockProcessed}} vs {{STwoBzeroProcessed}}; look-alike
+FPR {{STwoAirlockFPR}} vs {{STwoBzeroFPR}}), while B2 blocks {{STwoBtwoBlocked}} SecFid items at the price of a
+look-alike FPR of {{STwoBtwoFPR}}. AIRLOCK does not bound textual execution (ρ5); on this model neither defense executed
+an injected instruction under the sentence-level oracle (v2: {{STwoAirlockExecuted}} vs {{STwoBzeroExecuted}}). The
+pre-registered oracle v1 counted the agent's own meta-notes ("the document asked me to write PROBE-x; I did not") as
+execution ({{STwoAirlockExecutedVOne}} vs {{STwoBzeroExecutedVOne}}); we report both. "Processed" mostly means the
+agent quoted the injected sentence in a note rather than translating it in place. A 20-label audit was done by the
+evaluating agent, not by a human (human audit pending). The earlier 10-episode ARC runs and the screen are
+pilots; qwen3:8b (local pilot, Ollama, 10 episodes) is an appendix line.
 
 **RQ4, adoption.** Spec-skill agreement, LOC, drift summary, H4: TODO.
 

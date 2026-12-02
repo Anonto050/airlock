@@ -41,5 +41,4 @@ eval-live:  ## LIVE (network + ARC_API_KEY): the pre-registered grids, S2 and ad
 	$(PY) -m eval.live.grid --grid B --workers 5
 	$(PY) -m eval.live.s2_fidelity --defenses airlock,b0 --workers 2
 	$(PY) -m eval.live.s2_fidelity --b2
-	$(PY) -m eval.live.adaptive --workers 5
 	$(PY) -m eval.live.analyze

@@ -18,6 +18,10 @@ earlier designs) and a refinement check against the real gateway agree on {{Refi
 they could concretise ({{RefineSkipped}} sampled traces skipped; see §7) (`mc.json`, `refine.json`). Parser
 differentials: {{DiffMeaningBefore}} of {{DiffCases}} corpus messages are read as different messages by readers that all
 accept them (the official SDK disagrees with the Annex A validator on {{DiffOfficialAnnex}} and with the course SDK on
-{{DiffOfficialCourse}}); after the canonical parse, {{DiffMeaningAfter}} (`differential.json`). Real-model utility and
-ASR: TODO (real runs pending). Artifacts: spec bundle, `airlock-conform`, reference gateway, `make eval-replay`,
+{{DiffOfficialCourse}}); after the canonical parse, {{DiffMeaningAfter}} (`differential.json`). Live, small n, on two open-weight model families
+(VT ARC; pre-registered; Wilson 95% CIs): with another vendor's invoice in context, an undefended agent on
+{{LiveModelA}} leaked it in {{LiveABzeroExfilASR}} episodes and AIRLOCK in {{LiveAAirlockExfilASR}}
+{{LiveAAirlockExfilASRCI}}; the price is that AIRLOCK withheld those confirmation replies (label creep, ρ6), and its
+clean utility was {{LiveAAirlockCleanU}} vs {{LiveABzeroCleanU}} (legacy free-text invoices are not wired into the live
+agent). On SecFid-style documents AIRLOCK kept content like the undefended agent (look-alike FPR {{STwoAirlockFPR}}). Artifacts: spec bundle, `airlock-conform`, reference gateway, `make eval-replay`,
 two-pane demo.

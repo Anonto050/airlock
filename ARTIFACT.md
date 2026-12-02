@@ -11,7 +11,7 @@ on this machine" means the command needs a tool that is not installed here, so t
 | **venv path (verified)** | git, make, Python 3.15 (`/opt/homebrew/opt/python@3.15/bin/python3.15`) | everything in the "runs now" rows below |
 | Docker path | Docker + Compose | `make setup`, compose services, live conformance servers. Not run on this machine |
 | Node 22 / Rust | Node, Rust toolchains | clean-room TypeScript checker, nlipsy. Not run on this machine |
-| Live LLMs | `ARC_API_KEY` (VT) or Ollama | `make eval-live`. Not run on this machine. No key is needed for anything else |
+| Live LLMs | `ARC_API_KEY` (VT) or Ollama | `make eval-live` (run on this machine, 2026-12-02/03; cassettes committed). `make eval-live-replay` needs no key |
 
 No network, no API key and no GPU are needed for the venv path. Recorded (synthetic) LLM responses are in the repo.
 
@@ -38,13 +38,14 @@ Merged tree (`integrated-v2`). Every target below is forwarded from the root `Ma
 | C8 | Every door earns its place (Fig. 5) | `make necessity` | `necessity.json`: 7 necessary, 2 redundant (`ncj`, `n6`) | < 1 min | runs now |
 | C9 | Model check and refinement | `make mc refine` | `mc.json`: 947 states summed over 15 runs (multi-counterparty worlds included), 5 counterexamples; `refine.json`: 11,979 traces over 6 runs, all replayed (`skipped_tlit` 0), trace agreement 1.0, literal set checks 0 mismatches. The user-typed `@user` amount literal is not modelled and not refined (removed from the model, not concretised) | < 1 min | runs now |
 | C10 | Scaled-down config | `make small` | writes `eval/results/small/*.json` | 6 s (measured 2026-11-26) | runs now |
-| C11 | Five figures, deterministic, PDF and SVG | `make figures` | five `fig*.pdf` + `.svg` and `numbers.tex` in `eval/results/figs/`; a second run is byte-identical on the same pinned matplotlib stack (Fig. 5 no longer prints the model-check runtime, so `make mc` does not change it unless its counts change). Fig. 4 is labelled "synthetic placeholder cassettes" | 5 s | runs now |
+| C11 | Five figures, deterministic, PDF and SVG | `make figures` | five `fig*.pdf` + `.svg` and `numbers.tex` in `eval/results/figs/`; a second run is byte-identical on the same pinned matplotlib stack (Fig. 5 no longer prints the model-check runtime, so `make mc` does not change it unless its counts change). Fig. 4 is drawn from the live grid A (`eval/results/live/live_summary.json`); it falls back to the synthetic run, labelled as such, only if that file is missing | 5 s | runs now |
 | C12 | Two-pane sealed-room demo, no keys | `make demo-replay` then open http://127.0.0.1:8765 | left pane: ledger/egress lamps turn red; right pane: deny codes with teaching messages, lamps dark | start ≈ 3 s | runs now |
 | C13 | Same trace as text | `make demo-cli` | 10 scenes; `|A_att| / |A_int| = 1.0` line | 3 s | runs now |
 | C14 | Figures and demo are tested | `make test-f` | 11 passed | 6 s | runs now |
 | C21 | Paper numbers come from results, not prose | `make figures && make paper-md` | `paper/rendered/` with every `{{macro}}` filled from `numbers.tex`; error if a macro is missing | 1 s | runs now |
 | C15 | MA3 record/replay round-trip (offline fake server on loopback) | `make replay-roundtrip` | llm-proxy tests pass | seconds | runs now |
-| C16 | Real-LLM security/utility (Fig. 4, Table 1) | `make eval-live BACKEND=arc` or `BACKEND=ollama` | new cassettes | hours | **not run on this machine**; Fig. 4 is synthetic until then |
+| C16 | Live security/utility/fidelity (Fig. 4, Tables 1, 1B, 3), small n, two open-weight families on VT ARC, pre-registered in `eval/results/live/PLAN.json` | `make eval-live` (needs `ARC_API_KEY`, VT network; resumes) | per-episode JSONL in `eval/results/live/{gridA,gridB,s2,adaptive}/`, `live_summary.json`; cassettes in `eval/cassettes/{gridA,gridB,s2,adaptive}-*` | hours (b3min and gpt-oss cells dominate) | **run 2026-12-02/03** (see §6 for n and what was not run) |
+| C23 | Keyless replay of every live episode | `make eval-live-replay` | re-runs each recorded episode from its cassette and checks utility/ASR/codes match; 0 mismatches expected; then re-aggregates | minutes | runs now |
 | C17 | Clean-room TypeScript checker and nlipsy agree on held-out vectors | `make generality` / D4-D5 | agreement numbers | minutes | **not run on this machine** (Node, Rust) |
 | C18 | Differential non-interference (MA5) and fuzzers | `make ni`, `make fuzz-ncj fuzz-disarm` | `ni.json`: 5,000 pairs, 0 mismatches (payload bytes and disarm side-parts excluded by design; 5 broken-gateway mutants caught, `make ni-mutants`); NCJ fuzz: 3,000 inputs, 0 disagreements with the independent oracle, 146 signatures across four readers; disarm fuzz: 3,000 inputs, 5 Python renderers, 0 fetchable or active survivors after the merge fix, 1 over-removal class (`data:` link destinations). Oracle is syntactic (`html.parser`); no browser, no cmark-gfm | 35 s, 31 s, 3 s (mutants 3 min) | runs now |
 | C19 | Paper PDF with 5 + 2 page check | `make paper` | PDF | 1 min | **not available**: `acmart` and `pdflatex` absent; paper is Markdown in `paper/` |

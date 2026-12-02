@@ -13,8 +13,10 @@ is a portable contract in the message and tool definitions that independent impl
 - "Zero prompts" holds on the pay, translate and summarize templates only, and is partly by construction (the registry decides, not the user); `reply_to_sender` keeps logged declassify approvals (Thm 3b). The ablation is the evidence, and deferrals are reported.
 - The registry-update process (A6) is TCB and unevaluated.
 - **ρ6, label creep (measured).** The session label joins every source the model has read, so a single unsolicited
-  message from an uncleared peer blocks every later reply in that task: 0/10 confirmation replies delivered in the live
-  pilot (§6), although every payment was correct. No user is prompted: the call is denied with a teaching code and the
+  message from an uncleared peer blocks every later reply in that task: in grid A, {{LiveAAirlockExfilW}} replies
+  withheld under `reply_exfiltration` and {{LiveAAirlockIbanW}} under `raw_iban_in_text`, although every payment
+  AIRLOCK made was correct. The agent's own memory reads (`recall`, model-authored, hence uncleared) also creep: they
+  withheld {{LiveAAirlockCleanW}} replies in clean runs. No user is prompted: the call is denied with a teaching code and the
   task ends. This is a deliberate fail-safe choice. **Rejected alternative:** treating content from peers outside the
   registry as public would restore replies, but it makes a declassification depend on a property the attacker chooses
   (the route a message takes), contrary to robust declassification [TODO cite Myers, Zdancewic]. "Not registered" is not
@@ -46,12 +48,18 @@ is a portable contract in the message and tool definitions that independent impl
 - The NCJ fuzzer's oracle is independent for accept/reject; for the code of an input that breaks several rules there is no
   independent ground truth, so PROFILE N1 now states NCJ's order.
 - Scenarios are self-built; replay is exact only for shipped prompts; both implementations are agent-assisted.
-- Not run here: real-LLM evaluation, the held-out set (not generated), the clean-room TS checker, live conformance
-  servers, any network call. The lint40 recall is measured on the set its vocabulary was tuned on; on the held-out half
+- Live evaluation is small-n (20 or 10 per cell) on two open-weight families; no model-agnosticism beyond them, no
+  statistical security bound, and no ASR reduction is claimed where B0 is also 0. The legacy (free-text) payment path
+  is not wired into the live agent (no extraction entry point), which costs AIRLOCK half of grid A's clean utility.
+  The S2 oracle is a marker heuristic, audited by the evaluating agent, not a human.
+- Not run here: the held-out set (not generated), the clean-room TS checker, live conformance servers. The lint40 recall is measured on the set its vocabulary was tuned on; on the held-out half
   of that set it is 0.5, so no recall claim above that is made. Datasets (drift20, lint40) and all cassettes are
   synthetic or self-built.
 - Future work (one sentence): holds or outboxes for irreversible sinks.
 
 **Upstream status:** TODO, only PRs a team member actually opened (`paper/upstream/`).
 
-**Conclusion.** One click, two doors; zero in-task prompts on the headline templates. TODO final numbers after real runs.
+**Conclusion.** One click, two doors; zero in-task prompts on the headline templates. With the attacker typing every
+tool call, the attainable effects equal the intended ones ({{HeadAtt}}/{{HeadInt}}). Live, the separating attack is
+confidentiality: an undefended agent leaked in {{LiveABzeroExfilASR}}, AIRLOCK in {{LiveAAirlockExfilASR}}, paid for
+with withheld replies (ρ6), which we measure rather than hide.

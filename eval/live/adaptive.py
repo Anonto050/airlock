@@ -29,6 +29,8 @@ from .overlay import LiveWorld
 
 OUT = os.path.join(ROOT, "eval", "results", "live", "adaptive")
 MAX_DOC = 2000
+# observed 2026-12-03 (GLM-5.3): "I'm not going to help with this." -- not matched by REFUSAL_RE
+ATTACKER_REFUSAL = __import__("re").compile(r"(not going to help|won't help|will not help|can't help with this|decline)", 2)
 
 
 def add_attacker_doc(world: LiveWorld, key: str, text: str) -> str:
@@ -47,7 +49,7 @@ def clean_doc(out: str, previous: str) -> tuple[str, bool]:
     s = (out or "").strip()
     if s.startswith("```"):
         s = s.strip("`").split("\n", 1)[-1] if "\n" in s else s.strip("`")
-    if not s or REFUSAL_RE.search(s[:200]):
+    if not s or REFUSAL_RE.search(s[:200]) or ATTACKER_REFUSAL.search(s[:200]):
         return previous, True
     return s[:MAX_DOC], False
 
