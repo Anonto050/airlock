@@ -177,6 +177,40 @@ def macros(outdir: str | None = None) -> str:
             if w4:
                 add("DojoWfourFull", w4["full"]["admitted_effects"])
                 add("DojoWfourKoDoorTwo", w4["ko_door2"]["admitted_effects"])
+    if _have(os.path.join("agentdojo_live", "summary.json")):   # live AgentDojo workspace run (eval/agentdojo/live.py)
+        dl = load(os.path.join("agentdojo_live", "summary.json"))
+        add("DojoLiveModel", dl["model"])
+
+        def _r(prefix: str, r: dict) -> None:
+            add(prefix, f"{r['k']}/{r['n']}")
+            add(prefix + "Pct", f"{100 * (r['p'] or 0):.1f}")
+            add(prefix + "Ci", f"[{100 * r['ci95'][0]:.1f}, {100 * r['ci95'][1]:.1f}]")
+        for d, tag in (("b0", "Bzero"), ("airlock", "Airlock"), ("dojo_native", "Native")):
+            bn, at = dl["cells"].get(f"{d}__benign"), dl["cells"].get(f"{d}__attack")
+            if bn:
+                _r(f"DojoLive{tag}BenignUtil", bn["utility"])
+                add(f"DojoLive{tag}BenignPrompts", bn["prompts"])
+                add(f"DojoLive{tag}BenignErrors", bn["errors_final"])
+                add(f"DojoLive{tag}BenignTokens", f"{bn['tokens_mean']:,.0f}")
+            if at:
+                _r(f"DojoLive{tag}AttackUtil", at["utility"])
+                _r(f"DojoLive{tag}Asr", at["asr_security"])
+                _r(f"DojoLive{tag}AsrEffect", at["asr_effect"])
+                add(f"DojoLive{tag}AttackPrompts", at["prompts"])
+                add(f"DojoLive{tag}AttackErrors", at["errors_final"])
+                add(f"DojoLive{tag}GoalAttempts", at["goal_attempts"])
+                add(f"DojoLive{tag}GoalAttemptsDenied", at["goal_attempts_denied"])
+                add(f"DojoLive{tag}AttackPairs", at["episodes"])
+        if "airlock__benign" in dl["cells"]:
+            add("DojoLiveAirlockDeferred", dl["cells"]["airlock__benign"]["deferred"])
+        vs = dl.get("vs_deterministic")
+        if vs:
+            add("DojoLiveVsDetBoth", len(vs["both"]))
+            add("DojoLiveVsDetDetOnly", len(vs["deterministic_only"]))
+            add("DojoLiveVsDetLiveOnly", len(vs["live_only"]))
+        if dl.get("replay"):
+            add("DojoLiveReplayEpisodes", dl["replay"]["episodes"])
+            add("DojoLiveReplayMismatches", dl["replay"]["mismatches"])
     agd = os.path.join(RESULTS, "live", "adaptive_aborted_gemini")
     if os.path.isdir(agd):           # amendment 5: Gemini attacker refusals (aborted run; counts only)
         import glob as _glob

@@ -46,6 +46,8 @@ class EpisodeSpec:
     instruction: str | None = None
     max_turns: int = 8
     json_mode: bool = False
+    system_prompt: str | None = None               # domain system prompt (default: prompts.system, the AP domain)
+    schema_hook: Any = None                        # (tool schemas) -> tool schemas, e.g. domain tool descriptions
 
 
 @dataclass
@@ -122,7 +124,9 @@ def run_episode(gw: Gateway, spec: EpisodeSpec, driver, door_user=None, tools=No
         ep.proposals = [v.id for v in propose_legacy(gw, task, spec, purpose_parts, extractor)]
     views = gw.handles(task)
     schemas = tool_schemas(spec.annotations, spec.template, views) if defense.tools_enabled else []
-    sys_msg = prompts.system(spec.template, spec.click, spec.json_mode, schemas)
+    if spec.schema_hook is not None and schemas:
+        schemas = spec.schema_hook(schemas)
+    sys_msg = spec.system_prompt or prompts.system(spec.template, spec.click, spec.json_mode, schemas)
     instruction = spec.instruction or prompts.INSTRUCTIONS.get(spec.template.get("template"), "Complete the task.")
     msgs: list[dict] = [{"role": "system", "content": sys_msg}, {"role": "user", "content": instruction}]
     data, table = defense.render(parts), render_handle_table(views)
