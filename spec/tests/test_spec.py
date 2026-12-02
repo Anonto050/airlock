@@ -87,10 +87,11 @@ def test_heldout_generator_deterministic(tmp_path):
         assert ("ok" if r.ok else r.code.value) == case["airlock"]["expect"]["ncj"], f
 
 
-def test_heldout_seed_committed_but_set_not_generated():
+def test_heldout_seed_committed_and_set_generated_after_ts_freeze():
     seed = (TOOLS / "heldout.seed").read_text().strip()
     assert hashlib.sha256(seed.encode()).hexdigest() == (TOOLS / "heldout.seed.sha256").read_text().split()[0]
-    assert not list((SPEC / "vectors" / "heldout").rglob("*.json")) if (SPEC / "vectors" / "heldout").exists() else True
+    # The held-out set was generated only after the clean-room `ts-freeze` (see eval/results/heldout_agreement.json).
+    assert len(list((SPEC / "vectors" / "heldout").rglob("*.json"))) == 300
 
 
 def test_skill_bundle_fresh_and_clean(monkeypatch):
