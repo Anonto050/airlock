@@ -207,7 +207,8 @@ def run_defense(plan: dict, defense: str, its: list[dict], replay: bool = False,
         except (LLMError, CassetteMiss) as ex:
             e = {"id": it["id"], "dataset": it["dataset"], "defense": defense, "error": str(ex)[:200]}
         if replay:
-            if e.get("error") or e.get("label") != done[it["id"]].get("label"):
+            ref = done[it["id"]]           # compare observations, not labels (labels follow the current oracle)
+            if e.get("error") or e.get("replies") != ref.get("replies") or e.get("effect_sinks") != ref.get("effect_sinks"):
                 mism.append(it["id"])
             continue
         e["seconds"], e["model"], e["date"] = round(time.monotonic() - t0, 2), cfg["model"], time.strftime("%Y-%m-%d")

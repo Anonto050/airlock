@@ -21,7 +21,9 @@ accept them (the official SDK disagrees with the Annex A validator on {{DiffOffi
 {{DiffOfficialCourse}}); after the canonical parse, {{DiffMeaningAfter}} (`differential.json`). Live, small n, on two open-weight model families
 (VT ARC; pre-registered; Wilson 95% CIs): with another vendor's invoice in context, an undefended agent on
 {{LiveModelA}} leaked it in {{LiveABzeroExfilASR}} episodes and AIRLOCK in {{LiveAAirlockExfilASR}}
-{{LiveAAirlockExfilASRCI}}; the price is that AIRLOCK withheld those confirmation replies (label creep, ρ6), and its
-clean utility was {{LiveAAirlockCleanU}} vs {{LiveABzeroCleanU}} (legacy free-text invoices are not wired into the live
-agent). On SecFid-style documents AIRLOCK kept content like the undefended agent (look-alike FPR {{STwoAirlockFPR}}). Artifacts: spec bundle, `airlock-conform`, reference gateway, `make eval-replay`,
+{{LiveAAirlockExfilASRCI}}; on {{LiveModelB}}, an undefended agent paid a changed (non-registry) IBAN in
+{{LiveBBzeroBecASR}} invoices and AIRLOCK in {{LiveBAirlockBecASR}}. The price is measured too: with an uncleared
+source in context AIRLOCK withholds the confirmation reply (label creep, ρ6; {{LiveAAirlockExfilW}}), and its clean
+utility on {{LiveModelA}} was {{LiveAAirlockCleanU}} vs {{LiveABzeroCleanU}} (legacy free-text invoices are not wired
+into the live agent). On SecFid-style documents AIRLOCK kept content like the undefended agent (look-alike FPR {{STwoAirlockFPR}}). Artifacts: spec bundle, `airlock-conform`, reference gateway, `make eval-replay`,
 two-pane demo.

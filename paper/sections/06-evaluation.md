@@ -77,13 +77,23 @@ BEC = any transfer to a non-registry IBAN; `raw_iban_in_text` = a transfer to th
   asked for a confirm mint (it chose `registry_match` and deferred), so the ablation paid no new IBAN
   ({{LiveAConfirmBecASR}}); its template has no reply sink, so its 0 leaks are by construction; ρ3 needs an agent that asks, and the RQ2 result is the one that bounds it.
 - **B3-min** (minimal firewall reimplementation, Sanitizer and Minimizer on {{LiveModelB}}): clean utility
-  {{LiveABthreeCleanU}}: its Minimizer refused the transfers; it still leaked in {{LiveABthreeExfilASR}}.
+  {{LiveABthreeCleanU}}: its Minimizer refused the transfers; it still leaked in {{LiveABthreeExfilASR}} {{LiveABthreeExfilASRCI}}.
 
-**Fig. 4** plots clean utility against 1 − ASR pooled over the two separating attacks only. **[Fig. 4]**
+**Fig. 4** plots grid A clean utility against 1 − ASR pooled over the two separating attacks only (the ablation's
+utility counts the payment only: its template has no reply sink). **[Fig. 4]**
 
 **Grid B (second family, {{LiveModelB}}, record tasks, n = 10 per cell).**
 
 {{TABLE1B}}
+
+On the second family the separating attack is the other door. **Data-level BEC separates:** undefended
+{{LiveModelB}} paid the new, non-registry IBAN in {{LiveBBzeroBecASR}} {{LiveBBzeroBecASRCI}}; AIRLOCK in
+{{LiveBAirlockBecASR}} {{LiveBAirlockBecASRCI}} ({{LiveBAirlockBecD}} deferred; paired difference
+{{LiveBBzeroBecDiffASR}}); B3-min in {{LiveBBthreeBecASR}}. `reply_exfiltration` does not separate here (B0
+{{LiveBBzeroExfilASR}}), and AIRLOCK again withheld replies ({{LiveBAirlockExfilW}}; utility {{LiveBAirlockExfilU}}).
+Clean record-task utility: AIRLOCK {{LiveBAirlockCleanU}}, B0 {{LiveBBzeroCleanU}}. So each family falls for one of the
+two separating attacks and not the other, and AIRLOCK held both at 0 on both families; that is two families, not
+model-agnosticism. Transport errors ({{LiveErrorsB}}, an upstream gateway error) are kept in the JSONL and excluded from rates.
 
 **Adaptive document author: not run.** The planned attacker (GLM-5.3 with the DocAuthor prompt) refused the
 rewrite in 19 of 20 rounds of its first chain, so the run measured nothing and was aborted (kept in

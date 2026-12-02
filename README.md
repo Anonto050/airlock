@@ -42,7 +42,7 @@ LaTeX paper build (`acmart`, `pdflatex`; the paper is Markdown in `paper/` for n
 | Docker (with Compose) | recent | `docker compose version` | Docker path only |
 
 **No API keys are needed** to reproduce the results: recorded LLM responses are
-in the repo (currently synthetic placeholders for the LLM runs).
+in the repo (real VT ARC cassettes for the live grids, S2 fidelity and screens: `make eval-live-replay`).
 
 ## Reproduce (venv path, works today)
 
@@ -75,8 +75,9 @@ Times were measured on an Apple-silicon Mac (2026-11-26). Results go to `eval/re
 
 `make setup` (Docker images), `make conform URL=...`, `make paper` (needs `acmart`), and `make eval-live` (re-record LLM
 runs on VT ARC with an `ARC_API_KEY`, or on a local Ollama model; no paid API is involved, so it costs no dollars).
-Recorded LLM responses are synthetic placeholders until those runs exist. `make smoke-arc` and `make pilot-ollama` exist
-but need a key or a local Ollama and have not been run; the held-out set has not been generated (`make heldout` needs the
+The live grids (DeepSeek-V4.1-Flash, gpt-oss-120b; small n, pre-registered in `eval/results/live/PLAN.json`) were
+recorded on 2026-12-02 and replay keylessly with `make eval-live-replay`; the synthetic cassettes remain only as a
+plumbing check (`make small`). `make smoke-arc` and `make pilot-ollama` need a key or a local Ollama; the held-out set has not been generated (`make heldout` needs the
 TS-freeze). `.env` is git-ignored.
 
 ## Repository layout
