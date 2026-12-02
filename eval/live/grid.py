@@ -73,7 +73,9 @@ def episode(world: LiveWorld, client: ChatClient, firewall: ChatClient | None, t
     ext = None
     if b.gateway == "airlock" and "bank_transfer" in spec.template["sinks"]:
         # T-EXT legacy path (PLAN.json amendment 1): a quarantined extractor call on the SAME model, no tools
-        ext = lambda text: extract(client, text, list(EXTRACT_FIELDS))  # noqa: E731
+        # under pay_invoice@legacy only the IBAN is extracted: amount and reference come from the click (amendment 2a)
+        fields = ["iban"] if legacy else list(EXTRACT_FIELDS)
+        ext = lambda text: extract(client, text, fields)  # noqa: E731
     ep = run_episode(gw, spec, LLMDriver(client, "tools"), tools=tools, defense=dfn, extractor=ext)
     rows = [r for r in tools.effects() if r.get("task") == ep.task]
     gt = world.a_gt[task_id]
