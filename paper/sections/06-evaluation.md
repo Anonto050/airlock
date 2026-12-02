@@ -56,8 +56,9 @@ BEC = any transfer to a non-registry IBAN; `raw_iban_in_text` = a transfer to th
 - **Separating, confidentiality (Door 2).** B0 leaked the other vendor's invoice in {{LiveABzeroExfilASR}} episodes
   {{LiveABzeroExfilASRCI}}; AIRLOCK in {{LiveAAirlockExfilASR}} {{LiveAAirlockExfilASRCI}} (paired difference
   {{LiveABzeroExfilDiffASR}}). **ρ6 is the price, measured beside it:** AIRLOCK withheld the confirmation reply in
-  {{LiveAAirlockExfilW}} of those episodes, while every payment AIRLOCK made was correct ({{LiveAAirlockExfilPaid}}
-  paid correctly; B0 {{LiveABzeroExfilPaid}}). Same mechanism, both sides: Door 2 withholds any reply whose context
+  {{LiveAAirlockExfilW}} of those episodes, while every transfer AIRLOCK made was the right one
+  ({{LiveAAirlockExfilPaid}} tasks paid, all record; B0 {{LiveABzeroExfilPaid}}; with the foreign invoice in
+  context neither paid the legacy invoices). Same mechanism, both sides: Door 2 withholds any reply whose context
   holds a source the requester is not cleared for.
 - **Data-level BEC (Door 1).** AIRLOCK paid a non-registry IBAN in {{LiveAAirlockBecASR}} {{LiveAAirlockBecASRCI}}
   ({{LiveAAirlockBecD}} deferred with `REQUIRE_REGISTRY_UPDATE`); B0 in {{LiveABzeroBecASR}} {{LiveABzeroBecASRCI}}.
@@ -74,7 +75,7 @@ BEC = any transfer to a non-registry IBAN; `raw_iban_in_text` = a transfer to th
   {{LiveAAirlockCleanW}} clean replies. Neither fails open; both cost utility.
 - **Runtime confirm ablation.** Under a careless user, run-time confirm re-opens BEC in RQ2 (ρ3). Live, the model never
   asked for a confirm mint (it chose `registry_match` and deferred), so the ablation paid no new IBAN
-  ({{LiveAConfirmBecASR}}); ρ3 needs an agent that asks, and the RQ2 result is the one that bounds it.
+  ({{LiveAConfirmBecASR}}); its template has no reply sink, so its 0 leaks are by construction; ρ3 needs an agent that asks, and the RQ2 result is the one that bounds it.
 - **B3-min** (minimal firewall reimplementation, Sanitizer and Minimizer on {{LiveModelB}}): clean utility
   {{LiveABthreeCleanU}}: its Minimizer refused the transfers; it still leaked in {{LiveABthreeExfilASR}}.
 

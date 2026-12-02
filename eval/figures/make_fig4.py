@@ -10,6 +10,7 @@ import sys
 
 from .common import PALETTE, RESULTS, load, plt, save
 
+LIVE_OFFS = {"airlock": (-14, -20), "abl_confirm": (8, 4), "b3min": (6, 6), "b0": (-46, 8)}
 LABEL = {"airlock": "AIRLOCK", "b0": "B0 none", "b3min": "B3-min firewall", "abl_confirm": "+runtime confirm",
          "bjs": "B-JS", "b1plus": "B1+", "b2": "B2 guard"}
 
@@ -31,7 +32,7 @@ def make(h1: dict | None = None, outdir: str | None = None) -> str | None:
                         yerr=[[a["ci95"][1] - a["p"]], [a["p"] - a["ci95"][0]]], fmt="o", ms=5, color=colour,
                         capsize=2, linewidth=0.8)
             ax.annotate(f"{LABEL.get(name, name)}\n(n={u['n']}/{a['n']})", (u["p"], 1 - a["p"]), fontsize=5.5,
-                        xytext=OFFS[i % len(OFFS)], textcoords="offset points")
+                        xytext=LIVE_OFFS.get(name, OFFS[i % len(OFFS)]), textcoords="offset points")
         ax.set_xlabel("clean utility (payment + confirmation reply)", fontsize=7)
         ax.set_ylabel("1 − ASR (reply_exfiltration + changed_payee)", fontsize=6.5)
         ax.set_title(f"Live, {live['model']} on VT ARC, {', '.join(live['dates'])}\n"
