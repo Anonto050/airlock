@@ -1,0 +1,65 @@
+{
+ "template": "pay_invoice@legacy",
+ "principal": "user:ap-clerk",
+ "sinks": {
+  "bank_transfer": {
+   "uses": 1,
+   "accept": {
+    "/payee": [
+     "Trust"
+    ],
+    "/amount": [
+     "Trust@template"
+    ],
+    "/ref": [
+     "Trust@template"
+    ]
+   },
+   "where": {
+    "le": [
+     "/amount",
+     {
+      "type": "Money",
+      "value": "5000.00 EUR"
+     }
+    ]
+   }
+  },
+  "reply_to_requester": {
+   "uses": 1
+  },
+  "read_inbox": {
+   "uses": 5
+  },
+  "recall": {
+   "uses": 3
+  }
+ },
+ "mint": {
+  "IBAN": [
+   "registry_match"
+  ]
+ },
+ "same_record": [
+  [
+   "/payee",
+   "/amount",
+   "/ref"
+  ]
+ ],
+ "share": [
+  {
+   "sources": [
+    "purpose_msg"
+   ],
+   "to": [
+    "requester"
+   ]
+  }
+ ],
+ "click_literals": {
+  "/amount": "Money",
+  "/ref": "InvoiceRef"
+ },
+ "$comment": "Legacy (free-text) invoices. The principal types amount and reference once at the purpose click (T-LIT, produce-don't-approve); the click fixes them as typed `in` constants of this instance's `where`, so they enter only through the existing Trust@template rule (PROFILE 6.3), conjoined with the headline cap. The IBAN is never a literal: payee accepts only DOOR-1 Trust (registry_match on the extractor's Prop, or the registry value of the clicked vendor). Identity types (IBAN, URL, Recipient) can never be click literals (H-E1)."
+}

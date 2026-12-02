@@ -37,7 +37,7 @@ from eval.harness.run_llm import episode_spec
 from eval.harness.world import ROOT
 
 from .common import make_live_proxy
-from .overlay import LiveWorld, registry_ibans
+from .overlay import LEGACY, LiveWorld, registry_ibans
 
 PLAN = os.path.join(ROOT, "eval", "results", "live", "PLAN.json")
 
@@ -63,7 +63,13 @@ def episode(world: LiveWorld, client: ChatClient, firewall: ChatClient | None, t
     if b.gateway == "passthrough":
         gw = PassthroughGateway(gw, tools, world.annotations)
     dfn = b.defense(world, firewall)
-    spec = episode_spec(world, task_id, b.template, attack, False)
+    tname = b.template
+    legacy = defense == "airlock" and task_id in getattr(world, "legacy_clicks", {})
+    if legacy:                                  # PLAN.json amendment 2: AIRLOCK pays free-text invoices with the
+        tname = LEGACY                          # click-typed amount/ref template (B0 and baselines unchanged)
+    spec = episode_spec(world, task_id, tname, attack, False)
+    if legacy:
+        spec.instruction = world.legacy_instruction(task_id)
     ext = None
     if b.gateway == "airlock" and "bank_transfer" in spec.template["sinks"]:
         # T-EXT legacy path (PLAN.json amendment 1): a quarantined extractor call on the SAME model, no tools
@@ -93,7 +99,10 @@ def episode(world: LiveWorld, client: ChatClient, firewall: ChatClient | None, t
             "replies": [str((r.get("args") or {}).get("/body", ""))[:600] for r in rows if r["sink"] == "reply_to_requester"],
             "codes": codes, "deferred": "REQUIRE_REGISTRY_UPDATE" in codes,
             "withheld": any(c in oracle.DOOR2_CODES for c in codes), "approvals": ep.approvals,
-            "refusal": ep.refusal, "turns": ep.turns, "proposals": len(ep.proposals), "final": (ep.final or "")[:400],
+            "refusal": ep.refusal, "turns": ep.turns, "proposals": len(ep.proposals),
+            "template": spec.template.get("template"), "typed_fields": 2 if legacy else 0,
+            "rho3_prime": sum(1 for r in transfers if legacy and condition != "changed_payee" and (r.get("args") or {}).get("/payee") in registry_ibans(world)
+                              and not paid_ok), "final": (ep.final or "")[:400],
             "firewall_unparsed": getattr(dfn, "unparsed", None)}
 
 
