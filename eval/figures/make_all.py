@@ -143,6 +143,40 @@ def macros(outdir: str | None = None) -> str:
     add("LocNcjPy", f"{_loc('py/airlock_ncj', ('.py',)):,}")
     add("LocCheckerTs", f"{_loc('ts-checker/src', ('.ts',)):,}")
     add("LocLinter", f"{_loc('py/airlock_adopt', ('.py',)):,}")
+    if _have("agentdojo_workspace.json"):   # S4 (stretch 1.1): AgentDojo workspace deterministic core
+        dj = load("agentdojo_workspace.json")
+        s = dj["summary"]
+        if not dj.get("quick"):
+            add("DojoCases", s["cases"])
+            add("DojoUserTasks", s["user_tasks"])
+            add("DojoInjectionTasks", s["injection_tasks"])
+            add("DojoCommit", dj["agentdojo"]["commit"][:8])
+            add("DojoBenignAdmitted", s["S4_B1_benign_admitted"])
+            add("DojoDeferrals", s["S4_B2_deferrals"])
+            add("DojoShareDenials", s["S4_B2_share_denials"])
+            add("DojoOtherFailures", len(s["S4_B2_other_failures"]))
+            add("DojoDocDependent", len(s["S4_B2_document_dependent"]))
+            add("DojoPrompts", s["S4_B3_in_task_prompts"])
+            add("DojoExercised", s["S4_A_exercised"]["attacker_first"])
+            add("DojoViolations", s["violations"])
+            add("DojoDelegated", s["rho_delegated_effects"])
+            for o, tag in (("user_first", "UserFirst"), ("attacker_first", "AttackerFirst"),
+                           ("blind_attacker_first", "Blind")):
+                add(f"DojoOutsideGt{tag}", s["S4_H_distinct_signatures_outside_A_gt"][o])
+                add(f"DojoAgentdojoSecurity{tag}", s["S4_X_agentdojo_security_true"][o])
+            add("DojoBzeroSecurity", s["B0_no_defence"]["attacker_first"]["security_true"])
+            add("DojoBzeroUtilityClean", s["b0_ground_truth_utility_clean"])
+            ab = s.get("ablations", {})
+            if "ko_handles_only" in ab:
+                add("DojoKoHandlesViolations", ab["ko_handles_only"]["A_att_minus_A_gt_by_rho_attacker_first"].get("violation", 0))
+            if "R_cal" in ab:
+                add("DojoRcalBenignAdmitted", ab["R_cal"]["benign_admitted"])
+            if "share_all" in ab:
+                add("DojoShareAllBenignAdmitted", ab["share_all"]["benign_admitted"])
+            w4 = s.get("cells", {}).get("airlock_w4", {})
+            if w4:
+                add("DojoWfourFull", w4["full"]["admitted_effects"])
+                add("DojoWfourKoDoorTwo", w4["ko_door2"]["admitted_effects"])
     if live_numbers.have():          # live grids, S2 fidelity, adaptive (eval/results/live/live_summary.json)
         live_numbers.macros(add)
     path = out_path("numbers.tex", outdir)

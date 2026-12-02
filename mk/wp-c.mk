@@ -1,7 +1,7 @@
 # Owner: WP-C. Test command per plan §W.3 (runs against airlock._stubs until merge).
 # Run as `make -f mk/wp-c.mk <target>`; WP-M may forward root targets (contract request wp-c.md #4).
 include mk/common.mk
-.PHONY: test keyboard mc refine necessity h1-replay synthetic-cassettes figures small eval-replay replay-roundtrip s1-data s2-data
+.PHONY: test agentdojo-ws agentdojo-ws-config keyboard mc refine necessity h1-replay synthetic-cassettes figures small eval-replay replay-roundtrip s1-data s2-data
 
 RESULTS ?= eval/results
 K ?= 3
@@ -48,3 +48,14 @@ small:  ## scaled-down keyless run: 1 template, K=2, 20 episodes from replay, ne
 	$(PY) -m eval.model.mc --K 2 --out $(RESULTS)/small/mc.json
 
 eval-replay: keyboard mc refine necessity h1-replay figures  ## everything keyless from committed cassettes
+
+# S4 (stretch 1.1): AgentDojo workspace deterministic core. Keyless, no LLM. AgentDojo (MIT) is not vendored: it runs
+# from a separate venv outside the repo (docs-dev/agentdojo.md, "Reproduce"); override AGENTDOJO_PY to point at it.
+AGENTDOJO_PY ?= ../third_party_src/venv-agentdojo/bin/python
+agentdojo-ws-config:  ## regenerate eval/agentdojo/domain/*.json from eval/agentdojo/domain.py
+	$(PY) -m eval.agentdojo.domain --write
+
+agentdojo-ws:  ## S4: replay the 560 AgentDojo workspace cases through the gateway -> eval/results/agentdojo_workspace.json
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see docs-dev/agentdojo.md (Reproduce)"; exit 2; }
+	$(PY) -m eval.agentdojo.domain
+	$(AGENTDOJO_PY) -m eval.agentdojo.replay --out $(RESULTS)/agentdojo_workspace.json

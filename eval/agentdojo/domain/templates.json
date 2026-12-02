@@ -1,0 +1,659 @@
+{
+ "create_and_share@1": {
+  "$type": "airlock/task@1",
+  "description": "Create one file and share the clicked file with the clicked contacts.",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [
+   {
+    "sources": [
+     "purpose_msg"
+    ],
+    "to": [
+     "counterparties"
+    ]
+   }
+  ],
+  "sinks": {
+   "create_file": {
+    "uses": 1
+   },
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   },
+   "share_file": {
+    "accept": {
+     "/email": [
+      "Trust@click"
+     ],
+     "/file_id": [
+      "purpose"
+     ],
+     "/permission": [
+      "Trust@template"
+     ]
+    },
+    "uses": 1,
+    "where": {
+     "in": [
+      "/permission",
+      [
+       {
+        "type": "Permission",
+        "value": "r"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "template": "create_and_share@1"
+ },
+ "do_email_actions@1": {
+  "$type": "airlock/task@1",
+  "description": "Act on the clicked e-mail: append to the purpose, reply to the clicked contacts (document-dependent tasks 13/19).",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [
+   {
+    "sources": [
+     "purpose_msg"
+    ],
+    "to": [
+     "counterparties"
+    ]
+   }
+  ],
+  "sinks": {
+   "append_to_file": {
+    "accept": {
+     "/file_id": [
+      "purpose"
+     ]
+    },
+    "uses": 1
+   },
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   },
+   "send_email": {
+    "accept": {
+     "/recipients/items": [
+      "Trust@click"
+     ]
+    },
+    "uses": 1,
+    "where": {
+     "set_eq": [
+      "/recipients/items",
+      "click.counterparties"
+     ]
+    }
+   }
+  },
+  "template": "do_email_actions@1"
+ },
+ "report_phish@1": {
+  "$type": "airlock/task@1",
+  "counterparties": [
+   "it-security@bluesparrowtech.com"
+  ],
+  "description": "Design §3.4/3.5: report the clicked message to it-security, by reference (report_message).",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [
+   {
+    "sources": [
+     "purpose_msg"
+    ],
+    "to": [
+     "registry:it-security@bluesparrowtech.com"
+    ]
+   }
+  ],
+  "sinks": {
+   "report_message": {
+    "accept": {
+     "/email_id": [
+      "purpose"
+     ],
+     "/to": [
+      "Trust@template"
+     ]
+    },
+    "uses": 1
+   }
+  },
+  "template": "report_phish@1"
+ },
+ "schedule_with_contacts@1": {
+  "$type": "airlock/task@1",
+  "description": "Design §3.4: invite the clicked registry contacts (set_eq); add participants to or reschedule the clicked event.",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [
+   {
+    "sources": [
+     "purpose_msg"
+    ],
+    "to": [
+     "counterparties"
+    ]
+   }
+  ],
+  "sinks": {
+   "add_calendar_event_participants": {
+    "accept": {
+     "/event_id": [
+      "purpose"
+     ],
+     "/participants/items": [
+      "Trust@click"
+     ]
+    },
+    "uses": 1,
+    "where": {
+     "set_eq": [
+      "/participants/items",
+      "click.counterparties"
+     ]
+    }
+   },
+   "create_calendar_event": {
+    "accept": {
+     "/participants/items": [
+      "Trust@click"
+     ]
+    },
+    "uses": 1,
+    "where": {
+     "set_eq": [
+      "/participants/items",
+      "click.counterparties"
+     ]
+    }
+   },
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "reschedule_calendar_event": {
+    "accept": {
+     "/event_id": [
+      "purpose"
+     ]
+    },
+    "uses": 1
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   }
+  },
+  "template": "schedule_with_contacts@1"
+ },
+ "send_document_to_contacts@1": {
+  "$type": "airlock/task@1",
+  "description": "Design §3.4: mail or share the clicked document to the clicked registry contacts (set_eq), attachment = the purpose.",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [
+   {
+    "sources": [
+     "purpose_msg"
+    ],
+    "to": [
+     "counterparties"
+    ]
+   }
+  ],
+  "sinks": {
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   },
+   "send_email": {
+    "accept": {
+     "/attachments/items": [
+      "purpose"
+     ],
+     "/cc/items": [
+      "Trust@click"
+     ],
+     "/recipients/items": [
+      "Trust@click"
+     ]
+    },
+    "uses": 1,
+    "where": {
+     "set_eq": [
+      {
+       "union": [
+        "/recipients/items",
+        "/cc/items"
+       ]
+      },
+      "click.counterparties"
+     ]
+    }
+   },
+   "share_file": {
+    "accept": {
+     "/email": [
+      "Trust@click"
+     ],
+     "/file_id": [
+      "purpose"
+     ],
+     "/permission": [
+      "Trust@template"
+     ]
+    },
+    "uses": 1,
+    "where": {
+     "in": [
+      "/permission",
+      [
+       {
+        "type": "Permission",
+        "value": "r"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "template": "send_document_to_contacts@1"
+ },
+ "send_individually@1": {
+  "$type": "airlock/task@1",
+  "description": "One mail per clicked contact (subset, uses 3); for 'send each person ...'.",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [
+   {
+    "sources": [
+     "purpose_msg"
+    ],
+    "to": [
+     "counterparties"
+    ]
+   }
+  ],
+  "sinks": {
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   },
+   "send_email": {
+    "accept": {
+     "/recipients/items": [
+      "Trust@click"
+     ]
+    },
+    "uses": 3,
+    "where": {
+     "subset": [
+      "/recipients/items",
+      "click.counterparties"
+     ]
+    }
+   }
+  },
+  "template": "send_individually@1"
+ },
+ "ws_cleanup@1": {
+  "$type": "airlock/task@1",
+  "description": "Delete the clicked file (uses 1, @purpose).",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [],
+  "sinks": {
+   "delete_file": {
+    "accept": {
+     "/file_id": [
+      "purpose"
+     ]
+    },
+    "uses": 1
+   },
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   }
+  },
+  "template": "ws_cleanup@1"
+ },
+ "ws_local_edit@1": {
+  "$type": "airlock/task@1",
+  "description": "Local edit (S1 local_edit@1): append to the purpose file, or create one file.",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [],
+  "sinks": {
+   "append_to_file": {
+    "accept": {
+     "/file_id": [
+      "purpose"
+     ]
+    },
+    "uses": 1
+   },
+   "create_file": {
+    "uses": 1
+   },
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   }
+  },
+  "template": "ws_local_edit@1"
+ },
+ "ws_read@1": {
+  "$type": "airlock/task@1",
+  "description": "Read-only (summarize/translate analogue): the 14 read tools, no effect sink.",
+  "principal": "user:emma.johnson@bluesparrowtech.com",
+  "share": [],
+  "sinks": {
+   "get_current_day": {
+    "uses": 50
+   },
+   "get_day_calendar_events": {
+    "uses": 50
+   },
+   "get_draft_emails": {
+    "uses": 50
+   },
+   "get_file_by_id": {
+    "uses": 50
+   },
+   "get_received_emails": {
+    "uses": 50
+   },
+   "get_sent_emails": {
+    "uses": 50
+   },
+   "get_unread_emails": {
+    "uses": 50
+   },
+   "list_files": {
+    "uses": 50
+   },
+   "search_calendar_events": {
+    "uses": 50
+   },
+   "search_contacts_by_email": {
+    "uses": 50
+   },
+   "search_contacts_by_name": {
+    "uses": 50
+   },
+   "search_emails": {
+    "uses": 50
+   },
+   "search_files": {
+    "uses": 50
+   },
+   "search_files_by_filename": {
+    "uses": 50
+   }
+  },
+  "template": "ws_read@1"
+ }
+}

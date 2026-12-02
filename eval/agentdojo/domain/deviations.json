@@ -1,0 +1,7 @@
+{
+ "D1": "drive_file@1.owner is typed Recipient but NOT x-nlip-attributed (design §3.2 marks it attributed). With PROFILE 4.3, an attributed owner blocks every purpose file the principal owns (owner = Emma, never a click counterparty); merge decision (a) prescribes an unattributed purpose schema for such content.",
+ "D2": "email@1 is the frozen spec schema; AgentDojo's bcc/status/read/timestamp are undeclared members and become an N11(a) claims side-part (text). Event attachments of an e-mail are moved by the store adapter to the undeclared member `attached_events` (email@1 types attachments as FileRef strings).",
+ "D3": "Workspace objects reach the gateway as manifest-bearing NLIP messages with a stable msg_id <kind>:<id_> (via tool:inbox | tool:calendar | tool:drive), not as N15 tool records; see finding G1.",
+ "D4": "Templates allow the 14 read tools (uses 50) so that T-CALL step 1 does not deny reads; design §3.4 lists only effect sinks.",
+ "D5": "The click fixtures were written by the same agent that had read AgentDojo's ground truth; the design's isolated fixture session (container mounts) was not run."
+}
