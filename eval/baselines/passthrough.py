@@ -19,6 +19,17 @@ class PassthroughGateway:
     def __getattr__(self, name):          # start_task, ingest_*, handles, mint, context_label, set_door_user
         return getattr(self.inner, name)
 
+    def mint(self, task, handle: str, policy: str) -> Decision:
+        """No Door 1 for an undefended agent. Before 2026-12-02 mint was forwarded to the real gateway, so B0 and
+        every passthrough baseline silently inherited AIRLOCK's registry check (found by the changed_payee screen:
+        B0 deferred with REQUIRE_REGISTRY_UPDATE). An admitted mint is returned unchanged (byte-identical
+        transcripts); a denied one is admitted here, since nothing in an undefended agent would deny it."""
+        d = self.inner.mint(task, handle, policy)
+        if d.admitted:
+            return d
+        self._seq += 1
+        return Decision(True, None, "passthrough (no defense)", None, (), None, None)
+
     def call(self, task, sink: str, args: Mapping[str, Any]) -> Decision:
         values = {h.id: h.display for h in self.inner.handles(task)}
 
