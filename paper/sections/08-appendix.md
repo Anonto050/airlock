@@ -5,9 +5,12 @@
   (`paper/upstream/U2`, `U3`).
 - **A2 (0.15 p):** ECMA-434 SCO mapping: 7.2.2 sink authorization, 7.2.3 confused deputy, 7.2.4 hash-chained logs,
   7.2.5 N1 limits, 7.2.6 labels, 7.3.1 (with SCO-N2), 7.3.2 gateway, 7.3.3 Door 2. TODO table.
-- **A3 (0.1 p):** drift table and linter results: TODO.
+- **A3 (0.1 p):** drift20 per-category outcomes (`drift20.json`: added claim, added/removed optional, removed required,
+  crit, downgrade, major without pin, type change) and lint40 confusion matrices (baseline, tune, held-out) from
+  `lint40.json`; summary numbers in RQ4.
 - **A4 (0.15 p):** model-check stats: {{MCStates}} states summed over {{MCRuns}} runs, CE1-CE5 one-liners (CE1 purpose
-  collision, CE2 reply exfiltration, CE3 careless confirm under the old Thm 1; CE4, CE5: TODO from `mc.json`), v3H and
+  collision, CE2 reply exfiltration, CE3 careless confirm under the old Thm 1, CE4 a post-payment reply sourced from the registry still needs a
+  declassify (lemma L2 fails without it), CE5 a click literal cannot join a same-record group (L3)), v3H and
   ablation rows, refinement per template from `refine.json` ({{RefineAgree}} of {{RefineTraces}} concretised traces
   agree; {{RefineSkipped}} skipped).
 - **A5 (0.15 p):** resources: tokens per task, wall-clock, p95 latency, cost $0, statistics protocol, exact model IDs,

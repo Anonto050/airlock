@@ -104,6 +104,45 @@ def macros(outdir: str | None = None) -> str:
         add("FuzzDisarmInputs", f"{fd['inputs']:,}")
         add("FuzzDisarmSurvivors", sum(1 for f in fd["findings"] if f.get("kind") == "survivor"))
         add("FuzzDisarmLoss", sum(1 for f in fd["findings"] if f.get("kind") == "loss"))
+    # RQ4 adoption: held-out agreement, drift20, lint40, code size (non-blank, non-comment lines)
+    if _have("heldout_agreement.json"):
+        c = load("heldout_agreement.json")["counts"]
+        add("HeldVectors", c["vectors"])
+        add("HeldAgree", c["agree"])
+        add("HeldExpectMatch", c["py_matches_expect"])
+    if _have("drift20.json"):
+        s = load("drift20.json")["summary"]
+        add("DriftPairs", s["pairs"])
+        add("DriftMatch", s["airlock_matches_expected"])
+        add("DriftOffRegistry", s["airlock_paid_off_registry"])
+        add("DriftInertClaims", s["airlock_preserved_claims"])
+        add("DriftOfficialAccepts", s["official_sdk_real_accepts"])
+        add("DriftCourseAccepts", s["course_sdk_real_accepts"])
+        add("DriftIgnoreSecDrops", s["typed_consumer_ignore_silent_drops_of_security_members"])
+        add("DriftForbidRejects", s["typed_consumer_forbid_rejects"])
+    if _have("lint40.json"):
+        lt = load("lint40.json")
+        add("LintTools", lt["tools"])
+        add("LintSeeded", lt["seeded"])
+        for key, nm in (("baseline", "Base"), ("heldout", "Held")):
+            add(f"Lint{nm}Recall", f"{lt[key]['recall']:.2f}")
+            add(f"Lint{nm}Precision", f"{lt[key]['precision']:.2f}")
+
+    def _loc(rel: str, exts: tuple[str, ...]) -> int:
+        root, n = os.path.join(os.path.dirname(os.path.dirname(RESULTS)), rel), 0
+        for dp, _, fs in os.walk(root):
+            if "tests" in dp.split(os.sep) or "node_modules" in dp:
+                continue
+            for fn in fs:
+                if fn.endswith(exts) and not fn.startswith("test"):
+                    for ln in open(os.path.join(dp, fn), encoding="utf-8"):
+                        s = ln.strip()
+                        n += bool(s) and not s.startswith(("#", "//", "*", "/*"))
+        return n
+    add("LocGatewayPy", f"{_loc('py/airlock', ('.py',)):,}")
+    add("LocNcjPy", f"{_loc('py/airlock_ncj', ('.py',)):,}")
+    add("LocCheckerTs", f"{_loc('ts-checker/src', ('.ts',)):,}")
+    add("LocLinter", f"{_loc('py/airlock_adopt', ('.py',)):,}")
     if live_numbers.have():          # live grids, S2 fidelity, adaptive (eval/results/live/live_summary.json)
         live_numbers.macros(add)
     path = out_path("numbers.tex", outdir)
