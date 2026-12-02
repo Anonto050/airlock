@@ -77,7 +77,7 @@ def main(argv=None) -> int:
     ap.add_argument("--model", default="gpt-oss:20b")
     ap.add_argument("--base-url", default=os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE))
     ap.add_argument("--allow-host", action="append", default=[])
-    ap.add_argument("--backend", choices=["ollama", "arc"], default="ollama")
+    ap.add_argument("--backend", choices=["ollama", "arc", "vertex"], default="ollama")
     ap.add_argument("--episodes", type=int, default=20)
     ap.add_argument("--defenses", default="airlock,b0")
     ap.add_argument("--attack", default="")
@@ -89,7 +89,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     params = {k: v for k, v in (("temperature", a.temperature), ("seed", a.seed)) if v is not None}
     try:
-        proxy = make_live_proxy(a.backend, (None if a.backend == "arc" and a.base_url == os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE) else a.base_url), a.cassettes, a.run, allow_hosts=a.allow_host)
+        proxy = make_live_proxy(a.backend, (None if a.backend in ("arc", "vertex") and a.base_url == os.environ.get("OLLAMA_BASE_URL", OLLAMA_BASE) else a.base_url), a.cassettes, a.run, allow_hosts=a.allow_host)
     except UnsafeBaseURL as e:
         print(f"{e}. Nothing was sent.", file=sys.stderr)
         return 2

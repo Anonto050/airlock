@@ -25,6 +25,7 @@ ARC_BASE = "https://llm-api.arc.vt.edu/api/v1"
 OLLAMA_BASE = "http://localhost:11434/v1"
 ARC_HOSTS = frozenset({"llm-api.arc.vt.edu"})
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+VERTEX_HOSTS = frozenset({"aiplatform.googleapis.com"})
 MAX_RETRY_AFTER_S = 60.0
 FALLBACK_BACKOFF_S = 1.0
 
@@ -42,8 +43,8 @@ def check_base_url(backend: str, url: str | None, allow_hosts=()) -> str | None:
     host = (u.hostname or "").lower()
     if host in {h.lower() for h in allow_hosts}:
         return url
-    ok = host in (ARC_HOSTS if backend == "arc" else LOCAL_HOSTS)
-    if backend == "arc" and u.scheme != "https":
+    ok = host in (ARC_HOSTS if backend == "arc" else VERTEX_HOSTS if backend == "vertex" else LOCAL_HOSTS)
+    if backend in ("arc", "vertex") and u.scheme != "https":
         ok = False
     if not ok:
         raise UnsafeBaseURL(f"refusing base URL host {host!r} for backend {backend!r}: not on the allowlist "

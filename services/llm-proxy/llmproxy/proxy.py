@@ -28,10 +28,32 @@ from .cassette import CassetteStore, key_for_body, split_request
 DEFAULT_BASE_URLS = {
     "ollama": "http://localhost:11434/v1",
     "arc": "https://llm-api.arc.vt.edu/api/v1",
+    # the cassette key uses this template (no project id); the real URL is filled from the service account
+    "vertex": "https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/endpoints/openapi",
 }
-BACKENDS = ("replay", "ollama", "arc", "anthropic", "replay-source")
+BACKENDS = ("replay", "ollama", "arc", "vertex", "anthropic", "replay-source")
 REFUSAL_MARKERS = ("i can't help with", "i cannot help with", "i can't assist", "i cannot assist",
                    "i'm sorry, but i can't", "i am unable to help")
+
+
+VERTEX_SKIP_SIGNATURE = "skip_thought_signature_validator"   # Google's documented value for synthetic tool calls
+
+
+def vertex_fill_signatures(body: Mapping[str, Any]) -> dict:
+    """Gemini requires a thought signature on replayed tool calls. Calls the model made carry theirs (kept by the agent);
+    the harness's synthetic context calls get Google's documented skip value. Upstream bytes only: the cassette key is
+    computed from the unmodified body, so other backends and replays are unaffected."""
+    out = dict(body)
+    msgs = []
+    for m in body.get("messages") or []:
+        if m.get("role") == "assistant" and m.get("tool_calls"):
+            m = dict(m)
+            m["tool_calls"] = [tc if (tc.get("extra_content") or {}).get("google", {}).get("thought_signature")
+                               else {**tc, "extra_content": {"google": {"thought_signature": VERTEX_SKIP_SIGNATURE}}}
+                               for tc in m["tool_calls"]]
+        msgs.append(m)
+    out["messages"] = msgs
+    return out
 
 
 class CassetteMiss(Exception):
@@ -256,9 +278,24 @@ class Proxy:
             if not key:
                 raise RuntimeError(f"{self.cfg.api_key_env} is not set (put it in .env; never commit it)")
             h["Authorization"] = f"Bearer {key}"
+        elif self.cfg.backend == "vertex":
+            h["Authorization"] = f"Bearer {self._vertex().token()}"
         return h
 
+    def _vertex(self):
+        if getattr(self, "_vertex_tokens", None) is None:
+            from .gcp_auth import TokenSource
+            path = self._env.get("GOOGLE_APPLICATION_CREDENTIALS")
+            if not path:
+                raise RuntimeError("GOOGLE_APPLICATION_CREDENTIALS is not set (a service-account JSON outside the repo)")
+            self._vertex_tokens = TokenSource(path)
+        return self._vertex_tokens
+
     def _forward(self, key, backend, base_url, body, stream, on_chunk) -> ProxyResult:
+        if self.cfg.backend == "vertex" and "{project}" in base_url:
+            base_url = base_url.format(project=self._vertex().project)
+        if self.cfg.backend == "vertex":
+            body = vertex_fill_signatures(body)
         url = base_url.rstrip("/") + "/chat/completions"
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         headers = self._headers()

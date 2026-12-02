@@ -207,3 +207,33 @@ def test_connection_reset_gives_up_after_a_few_tries():
     p = Proxy(cfg, upstream=upstream, env={}, sleep=lambda d: None)
     with pytest.raises(ConnectionResetError):
         p.complete(dict(BODY))
+
+
+def test_vertex_fill_signatures_keeps_real_and_fills_synthetic():
+    from llmproxy.proxy import VERTEX_SKIP_SIGNATURE, vertex_fill_signatures
+    real = {"id": "a", "type": "function", "function": {"name": "f", "arguments": "{}"},
+            "extra_content": {"google": {"thought_signature": "SIG"}}}
+    synth = {"id": "ctx", "type": "function", "function": {"name": "airlock_context", "arguments": "{}"}}
+    body = {"model": "m", "messages": [{"role": "assistant", "content": None, "tool_calls": [real, synth]}]}
+    out = vertex_fill_signatures(body)
+    tcs = out["messages"][0]["tool_calls"]
+    assert tcs[0]["extra_content"]["google"]["thought_signature"] == "SIG"
+    assert tcs[1]["extra_content"]["google"]["thought_signature"] == VERTEX_SKIP_SIGNATURE
+    assert "extra_content" not in body["messages"][0]["tool_calls"][1]      # input untouched (cassette key)
+
+
+def test_gcp_token_source_caches_and_never_sees_key_in_assertion(tmp_path):
+    import json as _json
+    from llmproxy.gcp_auth import TokenSource
+    sa = {"type": "service_account", "project_id": "p", "private_key": "PRIVATE", "client_email": "x@p.iam",
+          "token_uri": "https://oauth2.example/token"}
+    f = tmp_path / "sa.json"
+    f.write_text(_json.dumps(sa))
+    posts, t = [], [1000.0]
+    ts = TokenSource(str(f), post=lambda url, form: posts.append(form) or {"access_token": "T%d" % len(posts), "expires_in": 3600},
+                     sign=lambda msg, key: b"sig", clock=lambda: t[0])
+    assert ts.token() == "T1" and ts.token() == "T1"
+    t[0] += 3400                                     # inside the 5-minute refresh window
+    assert ts.token() == "T2"
+    assert all("PRIVATE" not in v for p in posts for v in p.values())
+    assert ts.base_url().endswith("/projects/p/locations/global/endpoints/openapi")

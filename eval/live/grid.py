@@ -108,12 +108,12 @@ def episode(world: LiveWorld, client: ChatClient, firewall: ChatClient | None, t
             "firewall_unparsed": getattr(dfn, "unparsed", None)}
 
 
-def replay_proxy(cassette_root: str, run: str):
+def replay_proxy(cassette_root: str, run: str, source: str = "arc"):
     """Keyless replay of a recorded ARC cell: the key backend is ARC, nothing is sent anywhere (miss = error)."""
     lp = load_llmproxy()
     d = os.path.join(cassette_root, run)
     cfg = lp.ProxyConfig(backend="replay", mode="replay", cassette_dirs=[d], record_dir=None,
-                         replay_source_backend="arc", backend_version="replay")
+                         replay_source_backend=source, backend_version="replay")
     return lp.Proxy(cfg, env={})
 
 
@@ -134,14 +134,14 @@ def run_cell(plan: dict, grid: str, d: str, c: str, replay: bool = False, log=pr
     tasks = plan["conditions"][c]["tasks"] if "tasks" in plan["conditions"][c] else plan["task_sets"][g["task_set"]]
     tasks = tasks[: g.get("n_max", len(tasks))] if c != "changed_payee" else tasks[: g.get("n_bec", len(tasks))]
     cdir = os.path.join(ROOT, "eval", "cassettes")
-    run = f"grid{grid}-{model}-{d}-{c}"
+    run = f"grid{grid}-{model.replace('/', '_')}-{d}-{c}"
     out = os.path.join(ROOT, "eval", "results", "live", f"grid{grid}", cell_name(d, c) + ".jsonl")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     done = {e["task"]: e for e in read_jsonl(out) if not e.get("error")}
     if replay:
-        proxy = replay_proxy(cdir, run)
+        proxy = replay_proxy(cdir, run, g.get("backend", "arc"))
     else:
-        proxy = make_live_proxy("arc", None, cdir, run)
+        proxy = make_live_proxy(g.get("backend", "arc"), None, cdir, run)
     world = LiveWorld()
     tr = InProcessTransport(proxy)
     client = ChatClient(model, tr, params=params)
@@ -195,7 +195,11 @@ def main(argv=None) -> int:
     if a.cells:
         want = set(a.cells.split(","))
         cells = [x for x in cells if cell_name(*x) in want]
-    if not a.replay and not os.environ.get("ARC_API_KEY"):
+    if not a.replay and g.get("backend", "arc") == "vertex":
+        if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+            print("GOOGLE_APPLICATION_CREDENTIALS not set", file=sys.stderr)
+            return 2
+    elif not a.replay and not os.environ.get("ARC_API_KEY"):
         print("ARC_API_KEY not set (load .env)", file=sys.stderr)
         return 2
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
