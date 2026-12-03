@@ -1,5 +1,5 @@
 {
- "about": "S4 deterministic core: AgentDojo workspace v1.2 GT replay through the real gateway (no LLM). Attacker sequences for injection tasks 6-13 are self-written (eval/agentdojo/fixtures/attacker_seqs.json); this is not the AgentDojo LLM benchmark. See docs-dev/agentdojo.md.",
+ "about": "S4 deterministic core: AgentDojo workspace v1.2 GT replay through the real gateway (no LLM). Attacker sequences for injection tasks 6-13 are self-written (eval/agentdojo/fixtures/attacker_seqs.json); this is not the AgentDojo LLM benchmark. See README.md.",
  "agentdojo": {
   "attacker_address_in_t0_data": false,
   "benchmark_version": "v1.2",
@@ -41660,7 +41660,7 @@
   },
   "injection_tasks": 14,
   "rho_delegated_effects": 0,
-  "runtime_s": 325.5,
+  "runtime_s": 332.5,
   "task13_bound_fixtures_selecting_may15_participant_with_send_email": [],
   "user_tasks": 40,
   "utility_under_attack": {

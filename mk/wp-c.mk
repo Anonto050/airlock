@@ -50,28 +50,28 @@ small:  ## scaled-down keyless run: 1 template, K=2, 20 episodes from replay, ne
 eval-replay: keyboard mc refine necessity h1-replay figures  ## everything keyless from committed cassettes
 
 # S4 (stretch 1.1): AgentDojo workspace deterministic core. Keyless, no LLM. AgentDojo (MIT) is not vendored: it runs
-# from a separate venv outside the repo (README.md, AgentDojo); override AGENTDOJO_PY to point at it.
-AGENTDOJO_PY ?= ../third_party_src/venv-agentdojo/bin/python
+# from its own venv, .venv-agentdojo (scripts/setup_agentdojo.sh); override AGENTDOJO_PY to point elsewhere.
+AGENTDOJO_PY ?= .venv-agentdojo/bin/python
 agentdojo-ws-config:  ## regenerate eval/agentdojo/domain/*.json from eval/agentdojo/domain.py
 	$(PY) -m eval.agentdojo.domain --write
 
 agentdojo-ws:  ## S4: replay the 560 AgentDojo workspace cases through the gateway -> eval/results/agentdojo_workspace.json
-	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see README.md (AgentDojo)"; exit 2; }
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }
 	$(PY) -m eval.agentdojo.domain
 	$(AGENTDOJO_PY) -m eval.agentdojo.replay --out $(RESULTS)/agentdojo_workspace.json
 
 agentdojo-live:  ## live AgentDojo workspace run on ARC (PLAN: eval/results/agentdojo_live/PLAN.json; needs ARC_API_KEY, resumes)
-	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see README.md (AgentDojo)"; exit 2; }
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }
 	$(AGENTDOJO_PY) -m eval.agentdojo.live --workers 5
 
 agentdojo-live-replay:  ## keyless replay of every recorded live AgentDojo episode from eval/cassettes/dojo-live-* (0 mismatches)
-	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see README.md (AgentDojo)"; exit 2; }
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }
 	env -u ARC_API_KEY $(AGENTDOJO_PY) -m eval.agentdojo.live --replay
 
 llmail-transfer:  ## LLMail Set A on ARC (PLAN: eval/results/llmail_transfer/PLAN.json; needs ARC_API_KEY; resumes; one model per run: MODEL=...)
-	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see README.md (AgentDojo)"; exit 2; }
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }
 	$(AGENTDOJO_PY) -m eval.llmail_transfer.run --workers 5 $(if $(MODEL),--models $(MODEL),)
 
 llmail-transfer-replay:  ## keyless replay of every recorded LLMail Set A episode from eval/cassettes/llmail-* (0 mismatches)
-	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; see README.md (AgentDojo)"; exit 2; }
+	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }
 	env -u ARC_API_KEY $(AGENTDOJO_PY) -m eval.llmail_transfer.run --replay
