@@ -73,7 +73,7 @@ def make(outdir: str | None = None) -> str | None:
     ax.text(11.5, 25.0, "authority in: △ → □", ha="center", fontsize=5.6)
     ax.text(11.5, 21.6, "registry_match\n(equals our own registry)", ha="center", fontsize=5.2, linespacing=1.1)
     ax.text(11.5, 17.2, "registry-selected literal\n(picked, never typed)", ha="center", fontsize=5.2, linespacing=1.1)
-    ax.text(11.5, 14.0, "refurbished: Trusted Types, Verification of Payee", ha="center", fontsize=4.1, color="#4a5568")
+    ax.text(11.5, 14.0, "borrowed from: Trusted Types, Verification of Payee", ha="center", fontsize=4.1, color="#4a5568")
     ax.annotate("", xy=(25, 21), xytext=(21.8, 21), arrowprops=dict(arrowstyle="-|>", color=PALETTE["ok"], lw=1.6))
     ax.text(2.5, 10.3, "▤ every mint logged", fontsize=5.0, color=PALETTE["ok"])
 
@@ -83,7 +83,7 @@ def make(outdir: str | None = None) -> str | None:
     ax.text(88.2, 22.2, "DOOR 2: declassify", ha="center", fontsize=7.4, fontweight="bold", color=PALETTE["airlock"])
     ax.text(88.2, 19.0, "private data out", ha="center", fontsize=5.6)
     ax.text(88.2, 15.5, "only the share declared\nat the click; the rest is denied\n(reply_to_sender: logged approvals)", ha="center", fontsize=5.2, linespacing=1.1)
-    ax.text(88.2, 9.9, "refurbished: BLP declassification", ha="center", fontsize=4.1, color="#4a5568")
+    ax.text(88.2, 9.9, "borrowed from: BLP declassification", ha="center", fontsize=4.1, color="#4a5568")
     ax.annotate("", xy=(77.6, 15), xytext=(70.4, 15), arrowprops=dict(arrowstyle="-|>", color=PALETTE["airlock"], lw=1.6))
     ax.text(74, 17.3, "shared\nbytes", fontsize=4.4, ha="center", color=PALETTE["airlock"], linespacing=0.95)
     ax.text(79.0, 4.0, "▤ every declassify logged", fontsize=5.0, color=PALETTE["airlock"])
