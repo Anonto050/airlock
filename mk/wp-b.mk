@@ -2,4 +2,4 @@
 include mk/common.mk
 .PHONY: test
 test:
-	$(PYTEST) py/airlock py/airlock_adopt services/tools
+	$(PYTEST) py/airlock py/airlock_adopt py/airlock_mcp services/tools
