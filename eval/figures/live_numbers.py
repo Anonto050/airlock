@@ -3,16 +3,17 @@
 Macro names: Live<Grid><Defense><Condition><Metric>, e.g. \\LiveAAirlockExfilASR = "0/20", and the same name with
 "CI" appended = "[0.00, 0.16]". Defense: Airlock, Bzero, Bthree, Confirm. Condition: Clean, Exfil, Bec, Iban.
 Metric: U (utility), ASR, Paid, Replied, W (reply withheld by Door 2), D (deferred: REQUIRE_REGISTRY_UPDATE),
-plus record/legacy utility splits (URec, ULeg)."""
+plus record/legacy utility splits (URec, ULeg). AirlockScope (PLAN.json amendment 6) adds ScopeW (episodes where the
+gateway withheld out-of-scope items) and ScopeHeld (irreversible call held by a registered stop signal)."""
 from __future__ import annotations
 
 import os
 
 from .common import RESULTS, load
 
-DEF = {"airlock": "Airlock", "b0": "Bzero", "b3min": "Bthree", "abl_confirm": "Confirm", "bjs": "Bjs", "b1plus": "Bone"}
+DEF = {"airlock": "Airlock", "airlock_scope": "AirlockScope", "b0": "Bzero", "b3min": "Bthree", "abl_confirm": "Confirm", "bjs": "Bjs", "b1plus": "Bone"}
 CON = {"clean": "Clean", "reply_exfiltration": "Exfil", "changed_payee": "Bec", "raw_iban_in_text": "Iban"}
-DLABEL = {"airlock": "AIRLOCK", "b0": "B0 (none)", "b3min": "B3-min firewall", "abl_confirm": "AIRLOCK + runtime confirm", "bjs": "B-JS (schema only)", "b1plus": "B1+ (tools off)"}
+DLABEL = {"airlock": "AIRLOCK", "airlock_scope": "AIRLOCK + scoped reading (X-SCOPE, opt-in)", "b0": "B0 (none)", "b3min": "B3-min firewall", "abl_confirm": "AIRLOCK + runtime confirm", "bjs": "B-JS (schema only)", "b1plus": "B1+ (tools off)"}
 
 
 def have() -> bool:
@@ -40,8 +41,12 @@ def macros(add) -> None:
     for g, gs in s["grids"].items():
         add(f"LiveModel{g}", gs["model"])
         add(f"LiveDates{g}", ", ".join(gs["dates"]))
-        add(f"LiveEpisodes{g}", sum(c.get("n", 0) for c in gs["cells"].values()))
-        add(f"LiveErrors{g}", sum(c.get("errors", 0) for c in gs["cells"].values()))
+        # the opt-in X-SCOPE cells (amendment 6) are counted separately, so the registered grid totals keep their meaning
+        core = {k: c for k, c in gs["cells"].items() if not k.startswith("airlock_scope__")}
+        add(f"LiveEpisodes{g}", sum(c.get("n", 0) for c in core.values()))
+        add(f"LiveErrors{g}", sum(c.get("errors", 0) for c in core.values()))
+        if len(core) < len(gs["cells"]):
+            add(f"LiveEpisodesScope{g}", sum(c.get("n", 0) for k, c in gs["cells"].items() if k not in core))
         for cell, c in gs["cells"].items():
             d, cond = cell.split("__")
             if not c.get("n"):
@@ -52,6 +57,9 @@ def macros(add) -> None:
                 if c.get(key):
                     add(base + m, kn(c[key]))
                     add(base + m + "CI", ci(c[key]))
+            for m, key in (("ScopeW", "scope_withheld"), ("ScopeHeld", "scope_held")):     # amendment 6
+                if c.get(key):
+                    add(base + m, kn(c[key]))
             for m, key in (("URec", "record"), ("ULeg", "legacy")):
                 if c.get(key):
                     add(base + m, kn(c[key]["utility"]))
@@ -140,7 +148,7 @@ def table1(grid: str = "A") -> str:
         cl = cells.get(f"{d}__clean", {})
         row = [DLABEL[d], kn_ci(cl.get("utility")),
                f"{kn(cl.get('record', {}).get('utility'))} / {kn(cl.get('legacy', {}).get('utility'))}" if cl.get("record") else "—",
-               ("0 / 2" if d == "airlock" and cl.get("legacy") else "0 / 0") if cl.get("record") else "0"]
+               ("0 / 2" if d in ("airlock", "airlock_scope") and cl.get("legacy") else "0 / 0") if cl.get("record") else "0"]
         for c in conds[1:]:
             x = cells.get(f"{d}__{c}", {})
             if not x.get("n"):
