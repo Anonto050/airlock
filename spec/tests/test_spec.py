@@ -3,6 +3,7 @@ writes nothing into spec/vectors/heldout/ in tests."""
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -40,7 +41,8 @@ def test_vector_groups_present():
 
 
 def test_nlipsy_import_unchanged():
-    src = Path("/Users/riad/Documents/SafeOSE/third_party/community/laktoosivaba__nlipsy/conformance/cases")
+    tp = Path(os.environ.get("AIRLOCK_THIRD_PARTY", SPEC.parent / "third_party"))
+    src = tp / "community" / "laktoosivaba__nlipsy" / "conformance" / "cases"
     dst = SPEC / "vectors" / "imported" / "nlipsy"
     files = sorted(p.relative_to(dst) for p in dst.rglob("*.json") if p.name != "nlipsy_to_ncj.json")
     assert len(files) == 125

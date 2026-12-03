@@ -2,6 +2,7 @@
 import asyncio
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,10 +14,10 @@ from airlock.gateway import make_gateway
 from services.tools import make_tools
 
 C = make_canon_parser()
-COURSE = Path(__file__).resolve().parents[4].parent / "third_party" / "uiuc" / "NLIP-security-extensions"
 ROOT = Path(__file__).resolve().parents[3]
-COURSE = next((p for p in (ROOT.parent / "third_party" / "uiuc" / "NLIP-security-extensions",
-                           Path("/Users/riad/Documents/SafeOSE/third_party/uiuc/NLIP-security-extensions"))
+_TP = Path(os.environ.get("AIRLOCK_THIRD_PARTY", ROOT / "third_party"))
+COURSE = next((p for p in (_TP / "uiuc" / "NLIP-security-extensions",
+                           ROOT.parent / "third_party" / "uiuc" / "NLIP-security-extensions")
                if p.is_dir()), None)
 
 

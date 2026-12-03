@@ -10,6 +10,10 @@ from eval.fuzz import ncj_fuzz, ratchet, spec_oracle
 
 ROOT = Path(__file__).resolve().parents[3]
 FOUND = ROOT / "eval" / "fuzz" / "found"
+# The disagreement signatures come from the third-party readers (AIRLOCK_THIRD_PARTY, not vendored).
+needs_third_party = pytest.mark.skipif(
+    sum(a.available for a in ncj_fuzz.default_adapters()) < 4,
+    reason="third-party NLIP readers not available (set AIRLOCK_THIRD_PARTY)")
 
 
 @pytest.fixture(scope="module")
@@ -57,6 +61,7 @@ def test_oracle_precedence_cases():
     assert spec_oracle.verdict(b'{"a":1}\n{}') == "AIRLOCK_CANON_INVALID"
 
 
+@needs_third_party
 def test_disagreement_signatures_found(tmp_found):
     _, res = tmp_found
     assert res["signatures"] >= 20 and {"key_case", "dup_key", "lookalike_key"} <= set(res["classes"])
@@ -69,6 +74,7 @@ def test_oracle_can_disagree_with_a_broken_parser():
     assert spec_oracle.verdict(dup) == "AIRLOCK_CANON_DUP"
 
 
+@needs_third_party
 def test_ratchet_is_one_way(tmp_found):
     d, _ = tmp_found
     assert ratchet.verify(d) == []

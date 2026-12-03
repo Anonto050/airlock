@@ -50,3 +50,7 @@ tmp/
 
 # Note: eval/cassettes/ and eval/results/ ARE committed on purpose,
 # so every number can be reproduced without API keys.
+
+# ---- Optional external pieces (not vendored) ----
+third_party/
+.venv-agentdojo/

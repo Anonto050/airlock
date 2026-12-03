@@ -7,7 +7,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
-THIRD_PARTY = Path(os.environ.get("AIRLOCK_THIRD_PARTY", "/Users/riad/Documents/SafeOSE/third_party"))
+THIRD_PARTY = Path(os.environ.get("AIRLOCK_THIRD_PARTY", ROOT / "third_party"))
 NLIPSY_CASES = THIRD_PARTY / "community" / "laktoosivaba__nlipsy" / "conformance" / "cases"
 
 

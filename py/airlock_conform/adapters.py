@@ -12,7 +12,7 @@ consumer would read it, projected onto {messagetype, format, subformat, content,
 
 Both SDKs import as `nlip_sdk`; we never import them by package name. Each model file is loaded by path under a
 private module name (each is a single self-contained module that needs only pydantic), so they coexist in one
-interpreter. Third-party code is read from the absolute third_party paths below (override with
+interpreter. Third-party code is read from the repo-local third_party/ folder (git-ignored; override with
 AIRLOCK_THIRD_PARTY). An adapter whose dependency is missing reports `available = False` and is skipped.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-THIRD_PARTY = Path(os.environ.get("AIRLOCK_THIRD_PARTY", "/Users/riad/Documents/SafeOSE/third_party"))
+THIRD_PARTY = Path(os.environ.get("AIRLOCK_THIRD_PARTY", Path(__file__).resolve().parents[2] / "third_party"))
 OFFICIAL_MODEL = THIRD_PARTY / "nlip_sdk" / "nlip_sdk" / "nlip.py"
 COURSE_MODEL = THIRD_PARTY / "uiuc" / "NLIP-security-extensions" / "nlip_sdk" / "nlip.py"
 ANNEX_A = THIRD_PARTY / "documents" / "specification" / "nlip.json"
