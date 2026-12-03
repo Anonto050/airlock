@@ -419,17 +419,23 @@ class AirlockGateway:
         return {r for r in out if r}
 
     @staticmethod
+    def _refers_typed(w: Mapping[str, Any], refs: set[str]) -> bool:
+        return any(r in refs for r in w["refs"])
+
+    @staticmethod
     def _refers(w: Mapping[str, Any], refs: set[str]) -> bool:
+        """For the TCB notice only (never for a decision): typed match, or the reference as a token in text."""
         if any(r in refs for r in w["refs"]):
             return True
         return any(re.search(r"(?<![\w-])" + re.escape(r) + r"(?![\w-])", x) for r in refs for x in w["texts"])
 
     def _scope_hold(self, t: _Task) -> bool:
-        """Stop signal (D6): a withheld message from a REGISTERED party's authenticated via that refers to the
-        clicked invoice (typed InvoiceRef, or the reference as a token in its text) holds every irreversible
-        sink. One from an unregistered via never holds (no free denial of payment); it is only listed."""
+        """Stop signal (D6): a withheld message from a REGISTERED party's authenticated via with a TYPED
+        InvoiceRef field equal to a reference of the clicked invoice holds every irreversible sink. Typed only:
+        free Text never decides (Theorem 2a; the MA5 differential found the text-token variant flips a decision).
+        One from an unregistered via never holds (no free denial of payment); it is only listed."""
         refs = self._purpose_refs(t)
-        return bool(refs) and any(w["party"] is not None and self._refers(w, refs) for w in t.withheld)
+        return bool(refs) and any(w["party"] is not None and self._refers_typed(w, refs) for w in t.withheld)
 
     def withheld(self, task: TaskId) -> list[dict]:
         """X-SCOPE notice for the TCB UI only (never for the model): typed, escaped, capped fields; no content,
@@ -443,7 +449,7 @@ class AirlockGateway:
                         "sender": self.registry.display(party) if party else "unregistered",
                         "registered": party is not None, "units": w["units"], "time": w["time"],
                         "refers_to_purpose": bool(refs) and self._refers(w, refs),
-                        "holds": party is not None and bool(refs) and self._refers(w, refs)})
+                        "holds": party is not None and bool(refs) and self._refers_typed(w, refs)})
         return out
 
     def withheld_notice(self, task: TaskId) -> str:
@@ -455,7 +461,9 @@ class AirlockGateway:
         unreg = {w["via"] for w in ws if not w["registered"]}
         held = any(w["holds"] for w in ws)
         return (f"{len(ws)} item(s) from {len(senders)} sender(s) were not read ({len(unreg)} unregistered)"
-                + ("; an irreversible action is held: a registered sender referred to the selected invoice" if held else ""))
+                + ("; an irreversible action is held: a registered sender referred to the selected invoice" if held else "")
+                + ("; a registered sender's text mentions the selected invoice (not held: text never decides)"
+                   if not held and any(w["registered"] and w["refers_to_purpose"] for w in ws) else ""))
 
     def _src_in_scope(self, t: _Task, s: Source) -> bool:
         if s == PUBLIC or s.via == "public":

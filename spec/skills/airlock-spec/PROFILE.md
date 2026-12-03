@@ -431,11 +431,11 @@ is withheld instead of rejected. Under scope a read sink's raw tool output is no
 clicked part; model-authored text always carries a `model` source and is withheld. Deny and teaching text can name
 only released handles. Since ℓ(Σ) is still the join of what was released, 6.4/6.5 and Theorems 1–3 apply unchanged.
 
-C.4 **Stop signals.** If a withheld message from a via that is a pinned `Peer` of some registry party refers to the
-clicked invoice (a field typed `InvoiceRef` equal to a purpose reference, or that reference as a token in its text;
-purpose references are the `InvoiceRef` handles at the clicked address and the instance's `InvoiceRef` `where`
-constants), every call to an `irreversible` sink is denied `AMBIGUOUS_PURPOSE` ("held for the user") after step 7
-of 6.3. A withheld message from an unregistered via never holds (it would be a free denial of payment); like every
+C.4 **Stop signals.** If a withheld message from a via that is a pinned `Peer` of some registry party carries a
+field typed `InvoiceRef` equal to a purpose reference (the `InvoiceRef` handles at the clicked address and the
+instance's `InvoiceRef` `where` constants), every call to an `irreversible` sink is denied `AMBIGUOUS_PURPOSE`
+("held for the user") after step 7 of 6.3. Typed fields only: free Text never decides (N9/Theorem 2(a)); a
+registered sender's text that mentions the reference is only flagged in the notice. A withheld message from an unregistered via never holds (it would be a free denial of payment); like every
 withheld item it is only listed for the user.
 
 C.5 **Notice.** The TCB UI MAY show the withheld items as typed, escaped, capped fields only (via, registered party

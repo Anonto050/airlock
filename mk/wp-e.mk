@@ -1,6 +1,6 @@
 # Owner: WP-E (model completeness, datasets, live-run scripts). Run as `make -f mk/wp-e.mk <target>`.
 include mk/common.mk
-.PHONY: test test-e drift20 lint40 smoke-arc pilot-ollama heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy
+.PHONY: test test-e drift20 lint40 smoke-arc pilot-ollama heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy scope-eval
 
 RESULTS ?= eval/results
 
@@ -48,3 +48,6 @@ eval-live:  ## LIVE (network + ARC_API_KEY): the pre-registered grids, S2 and ad
 
 h2-legacy:  ## keyless: H2 enumerator rows for pay_invoice@legacy -> eval/results/h2_legacy.json (~3 min)
 	$(PY) -m eval.live.h2_legacy
+
+scope-eval:  ## keyless: X-SCOPE deterministic rows (enumerator, rho6, stop signals, canary, scope differential, MA5 on scoped world) -> eval/results/scope.json
+	$(PY) -m eval.harness.scope_eval

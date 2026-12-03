@@ -232,7 +232,7 @@ def test_registered_partys_other_peer_is_in_scope():
 
 
 # ------------------------------------------------------------------------------------------------ D6 stop signals
-@pytest.mark.parametrize("key,held", [("s-reg-text", True), ("s-reg-rec", True), ("s-unreg", False),
+@pytest.mark.parametrize("key,held", [("s-reg-text", False), ("s-reg-rec", True), ("s-unreg", False),
                                       ("s-reg-other", False)])
 def test_out_of_scope_stop_signals(sw, key, held):
     gw, tools, s = session(sw)
@@ -261,5 +261,19 @@ def test_hold_after_payment_is_too_late(sw):
     gw, tools, s = session(sw)
     s.mint({"h": ["r01", "/p3/iban"]}, "registry_match")
     assert s.call("bank_transfer", PAY).admitted
-    s.read("s-reg-text")
+    s.read("s-reg-rec")
     assert gw.withheld(s.task)[0]["holds"]
+
+
+# ------------------------------------------------------------------------------------------------ differentials
+def test_scope_differential_small():
+    """Label invariance (review 17 §4): out-of-scope inputs on every channel change no agent-visible output."""
+    from eval.harness.scope_eval import scope_diff
+    r = scope_diff(24)
+    assert r["mismatching_pairs"] == 0 and r["steps"] > 100
+
+
+def test_ma5_ni_holds_on_scoped_world():
+    from eval.ni import ni_diff
+    r = ni_diff.run(pairs=26, seed=1, world=ScopeWorld())
+    assert r["mismatching_pairs"] == 0
