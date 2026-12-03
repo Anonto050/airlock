@@ -8,7 +8,7 @@ export PYTHONPATH := py:.
 .PHONY: help bootstrap test test-contracts test-a test-b test-c test-d test-e test-f test-acceptance ncj-diff \
 	small eval-replay keyboard mc refine necessity figures replay-roundtrip synthetic-cassettes s1-data s2-data \
 	ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check agentdojo-ws agentdojo-ws-config agentdojo-live agentdojo-live-replay llmail-transfer llmail-transfer-replay smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy scope-eval untrusted-eval \
-	demo demo-replay demo-cli paper-md
+	demo demo-replay demo-cli paper-md mcp-eval mcp-live-replay
 
 help:  ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -54,5 +54,11 @@ demo-cli paper-md:  ## WP-F
 	$(MAKE) -f mk/wp-f.mk $@
 demo demo-replay:  ## WP-F: two-pane replay demo on 127.0.0.1:8765
 	$(MAKE) -f mk/wp-f.mk demo-replay
+
+mcp-eval:  ## keyless: AIRLOCK in front of MCP servers (benign + 5 malicious behaviours) vs B0 -> eval/results/mcp_adapter.json
+	$(PY) -m airlock_mcp.harness --out eval/results/mcp_adapter.json
+
+mcp-live-replay:  ## keyless: replay the 6 recorded live MCP episodes (DeepSeek on ARC) from eval/cassettes/mcp-live-*
+	$(PY) -m airlock_mcp.live --replay
 
 test: test-contracts test-a test-b test-c test-d test-e test-f test-acceptance  ## everything (plan §W.4)

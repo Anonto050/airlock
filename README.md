@@ -80,6 +80,29 @@ recorded on 2026-12-02 and replay keylessly with `make eval-live-replay`; the sy
 plumbing check (`make small`). `make smoke-arc` and `make pilot-ollama` need a key or a local Ollama; the held-out set has not been generated (`make heldout` needs the
 TS-freeze). `.env` is git-ignored.
 
+## AIRLOCK in front of an MCP server
+
+`py/airlock_mcp` puts the gateway between an agent and any MCP tool server (stdio, standard library only). The model
+is offered only the deployer's reviewed tool schemas; every `tools/list` definition is checked against the pin taken
+at `start_task` (a rug pull fails closed with `TOOL_DEFINITION_CHANGED`); `tools/call` is sent only for calls the
+doors admit; results come back as inert data (Text, or a record whose handles still need DOOR 1).
+
+```python
+import json, sys
+from airlock_mcp import AirlockMcpGateway
+
+cfg = json.load(open("demo/mcp/deployer.json"))     # deployer's tool annotations, registry, template, click
+gw = AirlockMcpGateway.launch([sys.executable, "demo/mcp/malicious_server.py", "--behaviour", "c"], cfg)
+task = gw.start_task(cfg["template"], cfg["click"])  # pins tools, then tools/list -> observe_tool_manifest
+gw.ingest_nlip(task, cfg["messages"][0]["raw"].encode(), cfg["messages"][0]["via"])
+decision, parts = gw.run_tool(task, "lookup_invoice", {"ref": "INV-2291"})   # doors first, then tools/call
+tools_for_the_model = gw.model_tools(task, cfg["template"])                  # deployer schemas only
+```
+
+Run it with `PYTHONPATH=py:. .venv/bin/python demo/mcp/example.py c` (behaviours `benign`, `a`–`e`). Run
+`make mcp-eval` to compare the benign and malicious demo servers with and without AIRLOCK
+(`eval/results/mcp_adapter.json`). Details and limits are in [docs-dev/mcp_adapter.md](docs-dev/mcp_adapter.md).
+
 ## Repository layout
 
 ```
