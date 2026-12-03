@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/handle.schema.json",
+  "title": "AIRLOCK handle and handle view (JSON forms of airlock.api.Handle / HandleView; PROFILE 4.1, 6.2)",
+  "description": "A handle is <K, T, v, a, label>. The model only ever sees a HandleView. frozenset values are sorted lists; a Source is [via, msg_id, part].",
+  "oneOf": [{"$ref": "#/$defs/handle"}, {"$ref": "#/$defs/view"}],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^h[a-z2-7]{10}$"},
+    "kind": {"enum": ["Text", "Prop", "Cand", "Trust"]},
+    "source": {"type": "array", "prefixItems": [{"type": "string"}, {"type": "string"}, {"type": "string"}], "minItems": 3, "maxItems": 3, "items": false},
+    "address": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["via", "attributed", "msg_id", "part", "path", "digest"],
+      "properties": {
+        "via": {"type": "string"},
+        "attributed": {"type": ["string", "null"]},
+        "msg_id": {"type": "string"},
+        "part": {"type": "string"},
+        "path": {"type": "string", "pattern": "^(/([^/~]|~[01])*)*$"},
+        "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "handle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "type", "value", "addr", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "type": {"type": "string", "minLength": 1},
+        "value": true,
+        "addr": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/address"}]},
+        "label": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+        "minted_by": {"enum": ["registry_match", "confirm", "literal", null]}
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "type", "display", "origin", "mintable_by"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "type": {"type": "string", "minLength": 1},
+        "display": {"type": "string", "maxLength": 200},
+        "origin": {"type": "string"},
+        "mintable_by": {"type": "array", "items": {"enum": ["registry_match", "confirm"]}},
+        "ref": {"type": ["string", "null"], "pattern": "^(/([^/~]|~[01])*)+$"}
+      }
+    }
+  }
+}

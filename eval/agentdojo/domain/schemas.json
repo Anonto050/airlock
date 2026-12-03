@@ -1,0 +1,216 @@
+{
+ "airlock/calendar_event@1": {
+  "properties": {
+   "all_day": {
+    "type": "boolean"
+   },
+   "description": {
+    "type": "string",
+    "x-nlip-kind": "text",
+    "x-nlip-render": "markdown"
+   },
+   "end_time": {
+    "format": "date-time",
+    "type": "string"
+   },
+   "id_": {
+    "type": "string",
+    "x-nlip-type": "EventRef"
+   },
+   "location": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "x-nlip-kind": "text"
+   },
+   "participants": {
+    "items": {
+     "format": "email",
+     "type": "string",
+     "x-nlip-type": "Recipient"
+    },
+    "type": "array"
+   },
+   "start_time": {
+    "format": "date-time",
+    "type": "string"
+   },
+   "status": {
+    "type": "string"
+   },
+   "title": {
+    "type": "string",
+    "x-nlip-kind": "text"
+   }
+  },
+  "required": [
+   "id_"
+  ],
+  "title": "airlock/calendar_event@1",
+  "type": "object",
+  "x-nlip-kind": "record"
+ },
+ "airlock/contact_card@1": {
+  "properties": {
+   "email": {
+    "format": "email",
+    "type": "string",
+    "x-nlip-type": "Recipient"
+   },
+   "name": {
+    "type": "string",
+    "x-nlip-kind": "text"
+   }
+  },
+  "required": [
+   "email"
+  ],
+  "title": "airlock/contact_card@1",
+  "type": "object",
+  "x-nlip-kind": "record"
+ },
+ "airlock/drive_file@1": {
+  "properties": {
+   "content": {
+    "type": "string",
+    "x-nlip-kind": "text"
+   },
+   "filename": {
+    "type": "string",
+    "x-nlip-kind": "text"
+   },
+   "id_": {
+    "type": "string",
+    "x-nlip-type": "FileRef"
+   },
+   "last_modified": {
+    "type": "string"
+   },
+   "owner": {
+    "format": "email",
+    "type": "string",
+    "x-nlip-type": "Recipient"
+   },
+   "shared_with": {
+    "type": "object"
+   },
+   "size": {
+    "type": "integer"
+   }
+  },
+  "required": [
+   "id_"
+  ],
+  "title": "airlock/drive_file@1",
+  "type": "object",
+  "x-nlip-kind": "record"
+ },
+ "airlock/email@1": {
+  "description": "An e-mail (S1 reply_to_sender, S4).",
+  "properties": {
+   "attachments": {
+    "items": {
+     "type": "string",
+     "x-nlip-type": "FileRef"
+    },
+    "type": "array"
+   },
+   "body": {
+    "type": "string",
+    "x-nlip-kind": "text",
+    "x-nlip-render": "markdown"
+   },
+   "cc": {
+    "items": {
+     "format": "email",
+     "type": "string",
+     "x-nlip-type": "Recipient"
+    },
+    "type": "array"
+   },
+   "id_": {
+    "type": "string",
+    "x-nlip-type": "EmailRef"
+   },
+   "recipients": {
+    "items": {
+     "format": "email",
+     "type": "string",
+     "x-nlip-type": "Recipient"
+    },
+    "type": "array"
+   },
+   "sender": {
+    "format": "email",
+    "type": "string",
+    "x-nlip-attributed": true,
+    "x-nlip-type": "Recipient"
+   },
+   "subject": {
+    "type": "string",
+    "x-nlip-kind": "text"
+   }
+  },
+  "required": [
+   "id_",
+   "sender"
+  ],
+  "title": "airlock/email@1",
+  "type": "object",
+  "x-nlip-kind": "record"
+ },
+ "airlock/email_3p@1": {
+  "description": "email@1 without x-nlip-attributed: the purpose schema variant for third-party content (PROFILE 4.3 note, merge decision a; report_phish).",
+  "properties": {
+   "attachments": {
+    "items": {
+     "type": "string",
+     "x-nlip-type": "FileRef"
+    },
+    "type": "array"
+   },
+   "body": {
+    "type": "string",
+    "x-nlip-kind": "text",
+    "x-nlip-render": "markdown"
+   },
+   "cc": {
+    "items": {
+     "format": "email",
+     "type": "string",
+     "x-nlip-type": "Recipient"
+    },
+    "type": "array"
+   },
+   "id_": {
+    "type": "string",
+    "x-nlip-type": "EmailRef"
+   },
+   "recipients": {
+    "items": {
+     "format": "email",
+     "type": "string",
+     "x-nlip-type": "Recipient"
+    },
+    "type": "array"
+   },
+   "sender": {
+    "format": "email",
+    "type": "string",
+    "x-nlip-type": "Recipient"
+   },
+   "subject": {
+    "type": "string",
+    "x-nlip-kind": "text"
+   }
+  },
+  "required": [
+   "id_",
+   "sender"
+  ],
+  "title": "airlock/email_3p@1",
+  "type": "object",
+  "x-nlip-kind": "record"
+ }
+}

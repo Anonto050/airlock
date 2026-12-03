@@ -1,0 +1,18 @@
+{
+  "title": "fuzz-found (ncj): surrogate [annex_a|course|ncj|official:RRRA:same:oracle=AIRLOCK_CANON_DUP]",
+  "wire": "json",
+  "expect": {
+    "decode": "reject"
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "N1/N2",
+    "note": "minimised fuzz input; parsers accept={'annex_a': False, 'official': True, 'course': False, 'ncj': False}; meaning_agree=True; NCJ=AIRLOCK_CANON_DUP; frozen oracle=AIRLOCK_CANON_DUP"
+  },
+  "input": "{\"format\":\"\",\"subformat\":\"\",\"ContEnT\":\"\",\"content\":\"\"}",
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_DUP"
+    }
+  }
+}

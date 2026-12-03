@@ -1,0 +1,18 @@
+{
+  "title": "fuzz-found (ncj): weird_value [annex_a|course|ncj|official:RARA:meaning-differs:oracle=AIRLOCK_CANON_INVALID]",
+  "wire": "json",
+  "expect": {
+    "decode": "reject"
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "N1/N2",
+    "note": "minimised fuzz input; parsers accept={'annex_a': False, 'official': True, 'course': True, 'ncj': False}; meaning_agree=False; NCJ=AIRLOCK_CANON_INVALID; frozen oracle=AIRLOCK_CANON_INVALID"
+  },
+  "input_hex": "7b22666f726d6174223a2273747275637475726564222c22737562666f726d6174223a22222c22636f6e74656e74223a22eda080222c224d45535341474554595045223a22227d",
+  "airlock": {
+    "expect": {
+      "ncj": "AIRLOCK_CANON_INVALID"
+    }
+  }
+}

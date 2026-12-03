@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: whitespace and order",
+  "wire": "json",
+  "input": "  {\n \"content\" : \"x\" ,\t\"subformat\":\"en\", \"format\":\"text\"}\n",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}

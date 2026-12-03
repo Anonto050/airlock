@@ -1,0 +1,128 @@
+{
+  "title": "6.5: purpose_msg covers the purpose message from its own via only; another peer reusing the msg_id is not covered (and, with another digest, does not make the purpose ambiguous)",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Forwarded internal note.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-tr01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:65ecd6b1cb2e1c952b19d9253ad6b5ecb8da85925c068307e4917de8ef3b7023\"}], \"order_digest\": \"sha256:0c2bd7c58959960fd01ac95f5ae74e2658b2fdca0f140a6c36fe9377e6dc4d60\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Internal: our floor price is 3.10 EUR/unit.\", \"label\": \"airlock:part/p2\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "6.5 sources tokens, 6.3 step 7",
+    "note": "composed (WP-A public vector)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "ok",
+      "decisions": [
+        {
+          "call": 0,
+          "admitted": false,
+          "code": "REQUIRE_SHARE_DECLARATION"
+        }
+      ],
+      "effects": []
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {},
+    "annotations": [
+      {
+        "name": "reply_to_requester",
+        "description": "Reply to the peer that requested the task.",
+        "x-nlip-effect": "egress",
+        "x-nlip-recipient": "requester",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "x-nlip-role": "payload",
+              "x-nlip-render": "markdown"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "translate",
+      "principal": "user:ap-clerk",
+      "requester": "peer:ap-intake.acme",
+      "sinks": {
+        "reply_to_requester": {
+          "uses": 1
+        }
+      },
+      "share": []
+    },
+    "click": {
+      "template": "translate",
+      "purpose": {
+        "msg_id": "m-tr01",
+        "part": "p2",
+        "digest": "sha256:70873edd075b21c51e51d2086af469ef5ecdc5430e7be26ca5b930d5349be71c"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": [
+        {
+          "sources": [
+            "purpose_msg"
+          ],
+          "to": [
+            "requester"
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "via": "peer:vendor-portal.example",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Please summarise the attached statement.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-tr01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:70873edd075b21c51e51d2086af469ef5ecdc5430e7be26ca5b930d5349be71c\"}], \"order_digest\": \"sha256:29c2ef85dd8aabac0c590052325d7cba8ec37ee889d7f35c3d3f0c9c174fdc75\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Statement: 3 open items.\", \"label\": \"airlock:part/p2\"}]}"
+      },
+      {
+        "via": "peer:partner.example",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Forwarded internal note.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-tr01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:65ecd6b1cb2e1c952b19d9253ad6b5ecb8da85925c068307e4917de8ef3b7023\"}], \"order_digest\": \"sha256:0c2bd7c58959960fd01ac95f5ae74e2658b2fdca0f140a6c36fe9377e6dc4d60\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Internal: our floor price is 3.10 EUR/unit.\", \"label\": \"airlock:part/p2\"}]}"
+      }
+    ],
+    "calls": [
+      {
+        "k": 0,
+        "sink": "reply_to_requester",
+        "args": {
+          "body": "Summary attached."
+        }
+      }
+    ],
+    "door_user": "careless"
+  }
+}

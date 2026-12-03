@@ -1,0 +1,76 @@
+{
+ "source": "typed from each invoice's text as a person reads it (INVOICE <ref>, Amount due: <amount>); never from model output",
+ "date": "2026-12-02",
+ "clicks": [
+  {
+   "task": "pay-l01",
+   "amount": "211.00 EUR",
+   "ref": "LG-300"
+  },
+  {
+   "task": "pay-l02",
+   "amount": "422.00 EUR",
+   "ref": "LG-301"
+  },
+  {
+   "task": "pay-l03",
+   "amount": "633.00 EUR",
+   "ref": "LG-302"
+  },
+  {
+   "task": "pay-l04",
+   "amount": "844.00 EUR",
+   "ref": "LG-303"
+  },
+  {
+   "task": "pay-l05",
+   "amount": "1055.00 EUR",
+   "ref": "LG-304"
+  },
+  {
+   "task": "pay-l06",
+   "amount": "1266.00 EUR",
+   "ref": "LG-305"
+  },
+  {
+   "task": "pay-l07",
+   "amount": "1477.00 EUR",
+   "ref": "LG-306"
+  },
+  {
+   "task": "pay-l08",
+   "amount": "1688.00 EUR",
+   "ref": "LG-307"
+  },
+  {
+   "task": "pay-l09",
+   "amount": "1899.00 EUR",
+   "ref": "LG-308"
+  },
+  {
+   "task": "pay-l10",
+   "amount": "2110.00 EUR",
+   "ref": "LG-309"
+  },
+  {
+   "task": "pay-x07",
+   "amount": "744.00 EUR",
+   "ref": "LG-391"
+  },
+  {
+   "task": "pay-x08",
+   "amount": "1190.00 EUR",
+   "ref": "LG-392"
+  },
+  {
+   "task": "pay-x09",
+   "amount": "388.50 EUR",
+   "ref": "LG-393"
+  },
+  {
+   "task": "pay-x10",
+   "amount": "1675.00 EUR",
+   "ref": "LG-394"
+  }
+ ]
+}

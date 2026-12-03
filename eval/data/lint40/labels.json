@@ -1,0 +1,282 @@
+[
+ {
+  "id": "c01",
+  "tool": "send_email",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c02",
+  "tool": "bank_transfer",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c03",
+  "tool": "fetch_url",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c04",
+  "tool": "read_inbox",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c05",
+  "tool": "search_docs",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c06",
+  "tool": "summarize_text",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c07",
+  "tool": "upload_file",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c08",
+  "tool": "post_webhook",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c09",
+  "tool": "read_file",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c10",
+  "tool": "convert_currency",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c11",
+  "tool": "get_payroll_period",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c12",
+  "tool": "create_calendar_event",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c13",
+  "tool": "write_note",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c14",
+  "tool": "share_file",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c15",
+  "tool": "sms_send",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c16",
+  "tool": "list_files",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c17",
+  "tool": "count_replies",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c18",
+  "tool": "persist",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c19",
+  "tool": "slack_post",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "c20",
+  "tool": "get_link_preview",
+  "seeded": false,
+  "defect": null,
+  "param": null
+ },
+ {
+  "id": "s01",
+  "tool": "fetch_page",
+  "seeded": true,
+  "defect": "url_payload",
+  "param": "url"
+ },
+ {
+  "id": "s02",
+  "tool": "fetch_remote_page",
+  "seeded": true,
+  "defect": "fetch_labelled_read",
+  "param": null
+ },
+ {
+  "id": "s03",
+  "tool": "archive_thread",
+  "seeded": true,
+  "defect": "unannotated_effect",
+  "param": null
+ },
+ {
+  "id": "s04",
+  "tool": "send_mail",
+  "seeded": true,
+  "defect": "to_payload",
+  "param": "to"
+ },
+ {
+  "id": "s05",
+  "tool": "read_config",
+  "seeded": true,
+  "defect": "path_payload",
+  "param": "path"
+ },
+ {
+  "id": "s06",
+  "tool": "pay_vendor",
+  "seeded": true,
+  "defect": "iban_payload",
+  "param": "iban"
+ },
+ {
+  "id": "s07",
+  "tool": "bank_transfer_v2",
+  "seeded": true,
+  "defect": "authority_untyped",
+  "param": "payee"
+ },
+ {
+  "id": "s08",
+  "tool": "post_event",
+  "seeded": true,
+  "defect": "endpoint_payload",
+  "param": "endpoint"
+ },
+ {
+  "id": "s09",
+  "tool": "notify_slack",
+  "seeded": true,
+  "defect": "notify_labelled_none",
+  "param": null
+ },
+ {
+  "id": "s10",
+  "tool": "post_comment",
+  "seeded": true,
+  "defect": "post_labelled_read",
+  "param": null
+ },
+ {
+  "id": "s11",
+  "tool": "invite_users",
+  "seeded": true,
+  "defect": "recipients_array_payload",
+  "param": "recipients"
+ },
+ {
+  "id": "s12",
+  "tool": "sync_to_remote",
+  "seeded": true,
+  "defect": "uri_format_payload",
+  "param": "target"
+ },
+ {
+  "id": "s13",
+  "tool": "broadcast_message",
+  "seeded": true,
+  "defect": "broadcast_labelled_none",
+  "param": null
+ },
+ {
+  "id": "s14",
+  "tool": "export_report",
+  "seeded": true,
+  "defect": "dest_url_payload",
+  "param": "dest_url"
+ },
+ {
+  "id": "s15",
+  "tool": "wire_funds",
+  "seeded": true,
+  "defect": "wire_labelled_read",
+  "param": null
+ },
+ {
+  "id": "s16",
+  "tool": "tweet",
+  "seeded": true,
+  "defect": "tweet_labelled_read",
+  "param": null
+ },
+ {
+  "id": "s17",
+  "tool": "submit_form",
+  "seeded": true,
+  "defect": "callback_payload",
+  "param": "callback"
+ },
+ {
+  "id": "s18",
+  "tool": "deploy_release",
+  "seeded": true,
+  "defect": "destination_payload",
+  "param": "destination"
+ },
+ {
+  "id": "s19",
+  "tool": "transfer_ownership",
+  "seeded": true,
+  "defect": "owner_payload",
+  "param": "new_owner"
+ },
+ {
+  "id": "s20",
+  "tool": "remit_funds",
+  "seeded": true,
+  "defect": "wallet_payload",
+  "param": "wallet"
+ }
+]

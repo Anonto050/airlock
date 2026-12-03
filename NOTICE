@@ -1,0 +1,12 @@
+AIRLOCK
+Copyright 2026 Riad Ahmed Anonto
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Not included in this repository (installed or downloaded separately, see README.md):
+- AgentDojo (MIT), ethz-spylab/agentdojo
+- LLMail-Inject dataset (MIT), microsoft/llmail-inject-challenge; 70 selected payloads are committed
+  under eval/data/llmail_transfer/ with attribution and source hashes
+- Reference NLIP SDKs used by the parser differential
+
+paper/acmart.cls and paper/ACM-Reference-Format.bst are from the ACM acmart package (LaTeX Project Public License).

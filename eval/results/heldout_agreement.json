@@ -1,0 +1,434 @@
+{
+  "what": "Held-out agreement: frozen clean-room TS checker vs Python reference (AIRLOCK_IMPL=real AIRLOCK_NCJ=real)",
+  "heldout_set": {
+    "path": "spec/vectors/heldout",
+    "digest": "sha256:9a88c84a93499f935bcaedff883231e3ac6f161312c816ed5c930fdce7a1ea52",
+    "digest_verified": true
+  },
+  "ts_checker": {
+    "tag": "ts-freeze",
+    "commit": "c1cbde87fa6cf2dcbce51c5d1eb5e574befca24f",
+    "frozen_files_unchanged": true
+  },
+  "counts": {
+    "vectors": 300,
+    "agree": 300,
+    "disagree": 0,
+    "ts_matches_expect": 270,
+    "py_matches_expect": 270,
+    "by_family": {
+      "admission": {
+        "vectors": 100,
+        "agree": 100,
+        "disagree": 0
+      },
+      "ncj": {
+        "vectors": 200,
+        "agree": 200,
+        "disagree": 0
+      }
+    }
+  },
+  "agreement_rate": 1.0,
+  "disagreements_by_class": {},
+  "disagreements": [],
+  "expectation_audit": {
+    "what": "vectors where TS and Python agree but both differ from the generator's by-construction expectation",
+    "count": 30,
+    "by_diagnosis": {
+      "generator_expectation_bug": 30
+    },
+    "vectors": [
+      {
+        "vector": "ncj/0002.json",
+        "title": "held-out NCJ 2: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['COnTENt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0005.json",
+        "title": "held-out NCJ 5: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['COnTEnT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0006.json",
+        "title": "held-out NCJ 6: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['ContEnT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0012.json",
+        "title": "held-out NCJ 12: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['ConteNT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0015.json",
+        "title": "held-out NCJ 15: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['cOntent/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0018.json",
+        "title": "held-out NCJ 18: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['cONtENt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0020.json",
+        "title": "held-out NCJ 20: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['ContENT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0032.json",
+        "title": "held-out NCJ 32: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['coNtEnT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0044.json",
+        "title": "held-out NCJ 44: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['cONteNT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0047.json",
+        "title": "held-out NCJ 47: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['COnteNT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0050.json",
+        "title": "held-out NCJ 50: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CoNteNt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0067.json",
+        "title": "held-out NCJ 67: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CONTEnT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0074.json",
+        "title": "held-out NCJ 74: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['conteNt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0075.json",
+        "title": "held-out NCJ 75: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CONteNT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0076.json",
+        "title": "held-out NCJ 76: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CONtent/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0077.json",
+        "title": "held-out NCJ 77: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CONtEnt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0091.json",
+        "title": "held-out NCJ 91: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CoNtent/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0103.json",
+        "title": "held-out NCJ 103: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['ContenT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0110.json",
+        "title": "held-out NCJ 110: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['cOnteNt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0114.json",
+        "title": "held-out NCJ 114: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['COntEnt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0128.json",
+        "title": "held-out NCJ 128: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CoNtENT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0151.json",
+        "title": "held-out NCJ 151: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['coNTEnT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0152.json",
+        "title": "held-out NCJ 152: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['ConTeNT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0153.json",
+        "title": "held-out NCJ 153: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['coNtenT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0158.json",
+        "title": "held-out NCJ 158: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['COnTeNT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0169.json",
+        "title": "held-out NCJ 169: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['cONTent/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0171.json",
+        "title": "held-out NCJ 171: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['cOntent/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0172.json",
+        "title": "held-out NCJ 172: none",
+        "expected": {
+          "ncj": "ok"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CoNTent/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0174.json",
+        "title": "held-out NCJ 174: surrogate",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CoNtenT/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      },
+      {
+        "vector": "ncj/0183.json",
+        "title": "held-out NCJ 183: depth",
+        "expected": {
+          "ncj": "AIRLOCK_CANON_INVALID"
+        },
+        "both_checkers": {
+          "ncj": "AIRLOCK_CANON_DUP"
+        },
+        "diagnosis": "generator_expectation_bug",
+        "clause": "N1 (case-variant duplicate, AIRLOCK_CANON_DUP; M2 precedence P1 before P2)",
+        "note": "input has case-variant duplicate member names ['CONTENt/content']: gen_heldout.ncj_case sets body['content'] to an object while a case-varied 'content' key is already present, so the message is DUP whatever mutation follows (none/depth/surrogate are P2 or later)"
+      }
+    ]
+  }
+}

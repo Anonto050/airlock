@@ -1,0 +1,13 @@
+{
+  "$type": "airlock/task@1",
+  "template": "translate",
+  "principal": "user:ap-clerk",
+  "requester": "peer:ap-intake.acme",
+  "description": "Headline: translate the clicked document and reply to the requester.",
+  "sinks": {
+    "reply_to_requester": {
+      "uses": 1
+    }
+  },
+  "share": []
+}

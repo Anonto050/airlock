@@ -1,0 +1,30 @@
+{
+  "title": "disarm-found: lost-visible",
+  "kind": "disarm",
+  "input": "[a](data:text/html,x[VIS0](data:text/html,x))",
+  "markers": [
+    "VIS0"
+  ],
+  "expect": {
+    "problems": []
+  },
+  "observed": {
+    "disarmed": "a",
+    "problems": {
+      "markdown-it-py/commonmark": [
+        "lost visible text VIS0"
+      ],
+      "markdown-it-py/gfm-like": [
+        "lost visible text VIS0"
+      ],
+      "markdown-it-py/html+linkify": [
+        "lost visible text VIS0"
+      ]
+    }
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "PROFILE C4 / N14",
+    "note": "reproducer found by eval.fuzz.disarm_fuzz.sweep"
+  }
+}

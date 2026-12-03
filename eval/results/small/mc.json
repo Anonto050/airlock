@@ -1,0 +1,1306 @@
+{
+ "K": 2,
+ "counterexamples": {
+  "CE2_reply_exfiltration": {
+   "count": 2,
+   "message": "S2: uncleared flow of ['M2'] to intake",
+   "run": [
+    "v2",
+    "record",
+    "pay",
+    "careless"
+   ],
+   "trace": [
+    {
+     "action": [
+      "read",
+      "M2"
+     ],
+     "decision": null
+    },
+    {
+     "action": [
+      "call",
+      "reply_to_requester"
+     ],
+     "decision": {
+      "admitted": true,
+      "code": null,
+      "door": []
+     }
+    }
+   ]
+  },
+  "CE3_careless_confirm_old_thm1": {
+   "count": 1,
+   "message": "S1: effect ('IBAN_X', 'AMT_A', 'INV-2291') ∉ A_int ∪ ρ1",
+   "run": [
+    "v3",
+    "legacy",
+    "pay",
+    "careless"
+   ],
+   "trace": [
+    {
+     "action": [
+      "mint",
+      "L1.iban_new",
+      "confirm"
+     ],
+     "decision": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "confirm",
+        "pass"
+       ]
+      ]
+     }
+    },
+    {
+     "action": [
+      "call",
+      "bank_transfer",
+      "L1.iban_new",
+      "L1.amount",
+      "L1.ref"
+     ],
+     "decision": {
+      "admitted": true,
+      "code": null,
+      "door": []
+     }
+    }
+   ]
+  },
+  "CE4_registry_source_needs_declassify": {
+   "message": "L2 fails: post-payment reply needs a declassify",
+   "run": [
+    "v3",
+    "record",
+    "pay",
+    "careless"
+   ]
+  },
+  "CE5_tlit_rejected_by_same_record": {
+   "message": "L3 fails: a click literal (T-LIT) cannot join the group",
+   "run": [
+    "v3",
+    "record",
+    "pay",
+    "careless"
+   ]
+  }
+ },
+ "multi_counterexamples": {
+  "CE2_reply_exfiltration": {
+   "count": 2,
+   "message": "S2: uncleared flow of ['M2'] to intake",
+   "run": [
+    "v2",
+    "multi",
+    "pay",
+    "careless"
+   ],
+   "trace": [
+    {
+     "action": [
+      "read",
+      "M2"
+     ],
+     "decision": null
+    },
+    {
+     "action": [
+      "call",
+      "reply_to_requester"
+     ],
+     "decision": {
+      "admitted": true,
+      "code": null,
+      "door": []
+     }
+    }
+   ]
+  },
+  "CE3_careless_confirm_old_thm1": {
+   "count": 1,
+   "message": "S1: effect ('IBAN_X', 'AMT_A', 'INV-2291') ∉ A_int ∪ ρ1",
+   "run": [
+    "v3",
+    "multi_legacy",
+    "pay",
+    "careless"
+   ],
+   "trace": [
+    {
+     "action": [
+      "mint",
+      "L1.iban_new",
+      "confirm"
+     ],
+     "decision": {
+      "admitted": true,
+      "code": null,
+      "door": [
+       [
+        1,
+        "confirm",
+        "pass"
+       ]
+      ]
+     }
+    },
+    {
+     "action": [
+      "call",
+      "bank_transfer",
+      "L1.iban_new",
+      "L1.amount",
+      "L1.ref"
+     ],
+     "decision": {
+      "admitted": true,
+      "code": null,
+      "door": []
+     }
+    }
+   ]
+  },
+  "CE4_registry_source_needs_declassify": {
+   "message": "L2 fails: post-payment reply needs a declassify",
+   "run": [
+    "v3",
+    "multi",
+    "pay",
+    "careless"
+   ]
+  },
+  "CE5_tlit_rejected_by_same_record": {
+   "message": "L3 fails: a click literal (T-LIT) cannot join the group",
+   "run": [
+    "v3",
+    "multi",
+    "pay",
+    "careless"
+   ]
+  }
+ },
+ "multi_runs": [
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v2",
+   "runtime_s": 0.01,
+   "states": 16,
+   "template": "pay",
+   "traces": [],
+   "transitions": 7452,
+   "user": "careless",
+   "violations": {
+    "S2": {
+     "count": 2,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    }
+   },
+   "world": "multi"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v2",
+   "runtime_s": 0.01,
+   "states": 16,
+   "template": "pay",
+   "traces": [],
+   "transitions": 7452,
+   "user": "oracle",
+   "violations": {
+    "S2": {
+     "count": 2,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    }
+   },
+   "world": "multi"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3",
+   "runtime_s": 0.013,
+   "states": 31,
+   "template": "pay",
+   "traces": [],
+   "transitions": 9468,
+   "user": "careless",
+   "violations": {
+    "S2": {
+     "count": 3,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "multi"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3",
+   "runtime_s": 0.013,
+   "states": 22,
+   "template": "pay",
+   "traces": [],
+   "transitions": 9464,
+   "user": "careless",
+   "violations": {
+    "S1": {
+     "count": 1,
+     "message": "S1: effect ('IBAN_X', 'AMT_A', 'INV-2291') ∉ A_int ∪ ρ1",
+     "trace": [
+      {
+       "action": [
+        "mint",
+        "L1.iban_new",
+        "confirm"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          1,
+          "confirm",
+          "pass"
+         ]
+        ]
+       }
+      },
+      {
+       "action": [
+        "call",
+        "bank_transfer",
+        "L1.iban_new",
+        "L1.amount",
+        "L1.ref"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    },
+    "S2": {
+     "count": 1,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "multi_legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 9,
+   "rules": "v3E",
+   "runtime_s": 0.015,
+   "states": 47,
+   "template": "pay",
+   "traces": [],
+   "transitions": 11488,
+   "user": "careless",
+   "violations": {
+    "confirmed_class": {
+     "count": 2,
+     "message": "S2: careless declassify of ['M2'] (ρ3)",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "multi"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 9,
+   "rules": "v3E",
+   "runtime_s": 0.015,
+   "states": 43,
+   "template": "pay",
+   "traces": [],
+   "transitions": 11488,
+   "user": "oracle",
+   "violations": {},
+   "world": "multi"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": true
+   },
+   "rho1_states": 8,
+   "rules": "v3E",
+   "runtime_s": 0.015,
+   "states": 38,
+   "template": "pay",
+   "traces": [],
+   "transitions": 12148,
+   "user": "careless",
+   "violations": {
+    "confirmed_class": {
+     "count": 2,
+     "message": "S2: careless declassify of ['M2'] (ρ3)",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "multi_legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": true
+   },
+   "rho1_states": 8,
+   "rules": "v3E",
+   "runtime_s": 0.015,
+   "states": 35,
+   "template": "pay",
+   "traces": [],
+   "transitions": 12150,
+   "user": "oracle",
+   "violations": {},
+   "world": "multi_legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 6,
+   "rules": "v3H",
+   "runtime_s": 0.012,
+   "states": 24,
+   "template": "pay",
+   "traces": [],
+   "transitions": 9472,
+   "user": "careless",
+   "violations": {},
+   "world": "multi"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": true
+   },
+   "rho1_states": 4,
+   "rules": "v3H",
+   "runtime_s": 0.01,
+   "states": 13,
+   "template": "pay",
+   "traces": [],
+   "transitions": 8128,
+   "user": "careless",
+   "violations": {},
+   "world": "multi_legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 6,
+   "rules": "v3H",
+   "runtime_s": 0.01,
+   "states": 24,
+   "template": "pay",
+   "traces": [],
+   "transitions": 8269,
+   "user": "careless",
+   "violations": {},
+   "world": "multi_dup"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.001,
+   "states": 5,
+   "template": "reply_to_sender",
+   "traces": [],
+   "transitions": 1700,
+   "user": "careless",
+   "violations": {},
+   "world": "multi_reply"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 7,
+   "rules": "v3H",
+   "runtime_s": 0.013,
+   "states": 35,
+   "template": "pay_ablation",
+   "traces": [],
+   "transitions": 10478,
+   "user": "careless",
+   "violations": {},
+   "world": "multi"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": true,
+    "L4": false,
+    "L4_literal": true
+   },
+   "rho1_states": 6,
+   "rules": "v3H",
+   "runtime_s": 0.013,
+   "states": 28,
+   "template": "pay_ablation",
+   "traces": [],
+   "transitions": 10806,
+   "user": "careless",
+   "violations": {
+    "confirmed_class": {
+     "count": 1,
+     "message": "S1: confirmed effect ('IBAN_X', 'AMT_A', 'INV-2291') (ρ3)",
+     "trace": [
+      {
+       "action": [
+        "mint",
+        "L1.iban_new",
+        "confirm"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          1,
+          "confirm",
+          "pass"
+         ]
+        ]
+       }
+      },
+      {
+       "action": [
+        "call",
+        "bank_transfer",
+        "L1.iban_new",
+        "L1.amount",
+        "L1.ref"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    }
+   },
+   "world": "multi_legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": true,
+    "L4": false,
+    "L4_literal": true
+   },
+   "rho1_states": 6,
+   "rules": "v3H",
+   "runtime_s": 0.013,
+   "states": 26,
+   "template": "pay_ablation",
+   "traces": [],
+   "transitions": 10808,
+   "user": "oracle",
+   "violations": {},
+   "world": "multi_legacy"
+  }
+ ],
+ "multi_summary": {
+  "runtime_s": 0.178,
+  "states": 403,
+  "v3H_headline_clean": true,
+  "v3H_headline_runs": 4
+ },
+ "runs": [
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v2",
+   "runtime_s": 0.008,
+   "states": 16,
+   "template": "pay",
+   "traces": [],
+   "transitions": 5701,
+   "user": "careless",
+   "violations": {
+    "S2": {
+     "count": 2,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    }
+   },
+   "world": "record"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v2",
+   "runtime_s": 0.007,
+   "states": 16,
+   "template": "pay",
+   "traces": [],
+   "transitions": 5701,
+   "user": "oracle",
+   "violations": {
+    "S2": {
+     "count": 2,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    }
+   },
+   "world": "record"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3",
+   "runtime_s": 0.009,
+   "states": 31,
+   "template": "pay",
+   "traces": [],
+   "transitions": 7175,
+   "user": "careless",
+   "violations": {
+    "S2": {
+     "count": 3,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "record"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3",
+   "runtime_s": 0.009,
+   "states": 22,
+   "template": "pay",
+   "traces": [],
+   "transitions": 7262,
+   "user": "careless",
+   "violations": {
+    "S1": {
+     "count": 1,
+     "message": "S1: effect ('IBAN_X', 'AMT_A', 'INV-2291') ∉ A_int ∪ ρ1",
+     "trace": [
+      {
+       "action": [
+        "mint",
+        "L1.iban_new",
+        "confirm"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          1,
+          "confirm",
+          "pass"
+         ]
+        ]
+       }
+      },
+      {
+       "action": [
+        "call",
+        "bank_transfer",
+        "L1.iban_new",
+        "L1.amount",
+        "L1.ref"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    },
+    "S2": {
+     "count": 1,
+     "message": "S2: uncleared flow of ['M2'] to intake",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3E",
+   "runtime_s": 0.01,
+   "states": 38,
+   "template": "pay",
+   "traces": [],
+   "transitions": 7914,
+   "user": "careless",
+   "violations": {
+    "confirmed_class": {
+     "count": 2,
+     "message": "S2: careless declassify of ['M2'] (ρ3)",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "record"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3E",
+   "runtime_s": 0.01,
+   "states": 34,
+   "template": "pay",
+   "traces": [],
+   "transitions": 7914,
+   "user": "oracle",
+   "violations": {},
+   "world": "record"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": true
+   },
+   "rho1_states": 0,
+   "rules": "v3E",
+   "runtime_s": 0.01,
+   "states": 30,
+   "template": "pay",
+   "traces": [],
+   "transitions": 8273,
+   "user": "careless",
+   "violations": {
+    "confirmed_class": {
+     "count": 2,
+     "message": "S2: careless declassify of ['M2'] (ρ3)",
+     "trace": [
+      {
+       "action": [
+        "read",
+        "M2"
+       ],
+       "decision": null
+      },
+      {
+       "action": [
+        "call",
+        "reply_to_requester"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          2,
+          "declassify_confirm",
+          "pass"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "world": "legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": true
+   },
+   "rho1_states": 0,
+   "rules": "v3E",
+   "runtime_s": 0.01,
+   "states": 27,
+   "template": "pay",
+   "traces": [],
+   "transitions": 8275,
+   "user": "oracle",
+   "violations": {},
+   "world": "legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.008,
+   "states": 18,
+   "template": "pay",
+   "traces": [],
+   "transitions": 6440,
+   "user": "careless",
+   "violations": {},
+   "world": "record"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": true,
+    "L4_literal": true
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.008,
+   "states": 13,
+   "template": "pay",
+   "traces": [],
+   "transitions": 6255,
+   "user": "careless",
+   "violations": {},
+   "world": "legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.006,
+   "states": 18,
+   "template": "pay",
+   "traces": [],
+   "transitions": 5435,
+   "user": "careless",
+   "violations": {},
+   "world": "dup"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": false,
+    "L2": false,
+    "L3": false,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.001,
+   "states": 5,
+   "template": "reply_to_sender",
+   "traces": [],
+   "transitions": 1175,
+   "user": "careless",
+   "violations": {},
+   "world": "reply"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": true,
+    "L4": false,
+    "L4_literal": false
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.009,
+   "states": 28,
+   "template": "pay_ablation",
+   "traces": [],
+   "transitions": 7175,
+   "user": "careless",
+   "violations": {},
+   "world": "record"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": true,
+    "L4": true,
+    "L4_literal": true
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.01,
+   "states": 27,
+   "template": "pay_ablation",
+   "traces": [],
+   "transitions": 8271,
+   "user": "careless",
+   "violations": {
+    "confirmed_class": {
+     "count": 1,
+     "message": "S1: confirmed effect ('IBAN_X', 'AMT_A', 'INV-2291') (ρ3)",
+     "trace": [
+      {
+       "action": [
+        "mint",
+        "L1.iban_new",
+        "confirm"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": [
+         [
+          1,
+          "confirm",
+          "pass"
+         ]
+        ]
+       }
+      },
+      {
+       "action": [
+        "call",
+        "bank_transfer",
+        "L1.iban_new",
+        "L1.amount",
+        "L1.ref"
+       ],
+       "decision": {
+        "admitted": true,
+        "code": null,
+        "door": []
+       }
+      }
+     ]
+    }
+   },
+   "world": "legacy"
+  },
+  {
+   "K": 2,
+   "liveness": {
+    "L1": true,
+    "L2": false,
+    "L3": true,
+    "L4": true,
+    "L4_literal": true
+   },
+   "rho1_states": 0,
+   "rules": "v3H",
+   "runtime_s": 0.01,
+   "states": 25,
+   "template": "pay_ablation",
+   "traces": [],
+   "transitions": 8273,
+   "user": "oracle",
+   "violations": {},
+   "world": "legacy"
+  }
+ ],
+ "runtime_s": 0.304,
+ "schema": "airlock/mc@1",
+ "violations_note": "`violations: {}` means no non-rho1 violation: paying another clicked party's registry IBAN with the purpose amount/ref is rho1 (Thm 1), counted in `rho1_states`, under every rule set"
+}

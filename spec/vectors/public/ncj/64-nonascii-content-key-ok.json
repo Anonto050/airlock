@@ -1,0 +1,18 @@
+{
+  "title": "NCJ: nonascii content key ok",
+  "wire": "json",
+  "input": "{\"format\":\"structured\",\"subformat\":\"json\",\"content\":{\"ſubmessages\":1,\"Straße\":\"x\"}}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "N1, N2",
+    "note": "composed (WP-A)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$type": "airlock/task@1",
+  "template": "pay_invoice@confirm",
+  "principal": "user:ap-clerk",
+  "requester": "peer:ap-intake.acme",
+  "description": "Ablation '+runtime confirm (v3)': evaluated under the careless user only.",
+  "sinks": {
+    "bank_transfer": {
+      "uses": 1,
+      "accept": {
+        "/payee": [
+          "Trust"
+        ],
+        "/amount": [
+          "Trust",
+          "Cand"
+        ],
+        "/ref": [
+          "Cand"
+        ]
+      },
+      "where": {
+        "le": [
+          "/amount",
+          {
+            "type": "Money",
+            "value": "5000.00 EUR"
+          }
+        ]
+      }
+    }
+  },
+  "mint": {
+    "IBAN": [
+      "registry_match",
+      "confirm"
+    ],
+    "Money": [
+      "confirm"
+    ]
+  },
+  "same_record": [
+    [
+      "/payee",
+      "/amount",
+      "/ref"
+    ]
+  ],
+  "share": [],
+  "ablation": true
+}

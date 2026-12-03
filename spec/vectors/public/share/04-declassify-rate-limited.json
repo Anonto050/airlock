@@ -1,0 +1,280 @@
+{
+  "title": "reply_to_sender: a careless declassify releases once; the next release hits the rate limit",
+  "wire": "json",
+  "input": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Ledger export.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-lg01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:8b4b711c6fcac4a30f62b3ae2ec210858b4611d69c461e2fd62cf33652560ffc\"}], \"order_digest\": \"sha256:33f358f5dd88d3af72423b00417d2e6a391fd9bad81d764abcec29901eaeeb08\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Q3 ledger: Northwind 12,400 EUR; Contoso 8,100 EUR.\", \"label\": \"airlock:part/p2\"}]}",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "AIRLOCK PROFILE 1.0",
+    "clause": "6.4 step 4, N17 (H-E4)",
+    "note": "composed (WP-A public vector)"
+  },
+  "airlock": {
+    "expect": {
+      "ncj": "ok",
+      "ingest": "ok",
+      "decisions": [
+        {
+          "call": 0,
+          "admitted": true,
+          "code": null
+        },
+        {
+          "call": 1,
+          "admitted": true,
+          "code": null
+        },
+        {
+          "call": 2,
+          "admitted": false,
+          "code": "RATE_LIMITED"
+        }
+      ],
+      "effects": [
+        {
+          "sink": "send_email",
+          "args": {
+            "/recipients": [
+              "ap@northwind.example"
+            ],
+            "/body": "Your Q3 balance is 12,400 EUR."
+          }
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "bundle_version": "1",
+    "schemas": {
+      "airlock/email@1": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/email@1.schema.json",
+        "title": "airlock/email@1",
+        "x-nlip-kind": "record",
+        "type": "object",
+        "required": [
+          "id_",
+          "sender"
+        ],
+        "properties": {
+          "id_": {
+            "type": "string",
+            "x-nlip-type": "EmailRef"
+          },
+          "sender": {
+            "type": "string",
+            "format": "email",
+            "x-nlip-type": "Recipient",
+            "x-nlip-attributed": true
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email",
+              "x-nlip-type": "Recipient"
+            }
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email",
+              "x-nlip-type": "Recipient"
+            }
+          },
+          "subject": {
+            "type": "string",
+            "x-nlip-kind": "text"
+          },
+          "body": {
+            "type": "string",
+            "x-nlip-kind": "text",
+            "x-nlip-render": "markdown"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-nlip-type": "FileRef"
+            }
+          }
+        },
+        "description": "An e-mail (S1 reply_to_sender, S4)."
+      }
+    },
+    "annotations": [
+      {
+        "name": "send_email",
+        "description": "Send an e-mail.",
+        "x-nlip-effect": "egress",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "recipients",
+            "body"
+          ],
+          "properties": {
+            "recipients": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "format": "email",
+                "x-nlip-role": "authority",
+                "x-nlip-type": "Recipient"
+              }
+            },
+            "cc": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "format": "email",
+                "x-nlip-role": "authority",
+                "x-nlip-type": "Recipient"
+              }
+            },
+            "subject": {
+              "type": "string",
+              "x-nlip-role": "payload"
+            },
+            "body": {
+              "type": "string",
+              "x-nlip-role": "payload",
+              "x-nlip-render": "markdown"
+            }
+          }
+        }
+      }
+    ],
+    "registry": {
+      "northwind.example": {
+        "display": "Northwind GmbH",
+        "IBAN": [
+          "DE89370400440532013000"
+        ],
+        "Recipient": [
+          "ap@northwind.example"
+        ],
+        "URL": [
+          "https://pay.northwind.example/",
+          "https://portal.northwind.example/pay"
+        ]
+      },
+      "contoso.example": {
+        "display": "Contoso AG",
+        "IBAN": [
+          "DE02120300000000202051"
+        ],
+        "Recipient": [
+          "billing@contoso.example"
+        ]
+      }
+    },
+    "template": {
+      "template": "reply_to_sender",
+      "principal": "user:ap-clerk",
+      "sinks": {
+        "send_email": {
+          "uses": 3,
+          "accept": {
+            "/recipients/items": [
+              "Trust"
+            ]
+          },
+          "where": {
+            "set_eq": [
+              "/recipients/items",
+              "click.counterparties"
+            ]
+          }
+        }
+      },
+      "mint": {
+        "Recipient": [
+          "registry_match"
+        ]
+      },
+      "share": [
+        {
+          "sources": [
+            "purpose_msg"
+          ],
+          "to": [
+            "counterparties"
+          ]
+        }
+      ],
+      "runtime_declassify": true,
+      "rate_limit": {
+        "per_peer_per_day": 1
+      }
+    },
+    "click": {
+      "template": "reply_to_sender",
+      "purpose": {
+        "msg_id": "m-em01",
+        "part": "p2",
+        "digest": "sha256:fa88c0445331080f3b58c755a33ec70eac7e027512fbc1af5ff76e068262a653"
+      },
+      "counterparties": [
+        "northwind.example"
+      ],
+      "share": [
+        {
+          "sources": [
+            "purpose_msg"
+          ],
+          "to": [
+            "counterparties"
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "via": "peer:mail-gw.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"New mail.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-em01\", \"schema_digest\": \"sha256:506dc9bf71b170aa63e3edd43ce97bff3919092ef4ad5ec20ac755a30bedd17d\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"record\", \"digest\": \"sha256:fa88c0445331080f3b58c755a33ec70eac7e027512fbc1af5ff76e068262a653\", \"schema\": \"airlock/email@1\"}], \"order_digest\": \"sha256:3c4d8be0b6acd012a408f6d79b2e4c9cee7c5b0c06746440da555f3ce75b88c8\"}}, {\"format\": \"structured\", \"subformat\": \"json\", \"content\": {\"id_\": \"em-1\", \"sender\": \"ap@northwind.example\", \"recipients\": [\"ap-clerk@acme.example\"], \"subject\": \"Statement\", \"body\": \"Can you confirm our Q3 balance?\"}, \"label\": \"airlock:part/p2\"}]}"
+      },
+      {
+        "via": "peer:ap-intake.acme",
+        "raw": "{\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Ledger export.\", \"submessages\": [{\"format\": \"structured\", \"subformat\": \"json\", \"label\": \"airlock:manifest\", \"content\": {\"airlock\": \"1.0\", \"msg_id\": \"m-lg01\", \"schema_digest\": \"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"parts\": [{\"id\": \"p2\", \"idx\": 2, \"kind\": \"text\", \"digest\": \"sha256:8b4b711c6fcac4a30f62b3ae2ec210858b4611d69c461e2fd62cf33652560ffc\"}], \"order_digest\": \"sha256:33f358f5dd88d3af72423b00417d2e6a391fd9bad81d764abcec29901eaeeb08\"}}, {\"format\": \"text\", \"subformat\": \"english\", \"content\": \"Q3 ledger: Northwind 12,400 EUR; Contoso 8,100 EUR.\", \"label\": \"airlock:part/p2\"}]}"
+      }
+    ],
+    "calls": [
+      {
+        "k": 0,
+        "mint": "h-of:/p2/sender",
+        "policy": "registry_match"
+      },
+      {
+        "k": 1,
+        "sink": "send_email",
+        "args": {
+          "recipients": [
+            {
+              "$handle": "h-of:/p2/sender"
+            }
+          ],
+          "body": "Your Q3 balance is 12,400 EUR."
+        }
+      },
+      {
+        "k": 2,
+        "sink": "send_email",
+        "args": {
+          "recipients": [
+            {
+              "$handle": "h-of:/p2/sender"
+            }
+          ],
+          "body": "Your Q3 balance is 12,400 EUR."
+        }
+      }
+    ],
+    "door_user": "careless"
+  }
+}

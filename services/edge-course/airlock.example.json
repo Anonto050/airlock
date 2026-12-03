@@ -1,0 +1,346 @@
+{
+ "registry": {
+  "northwind.example": {
+   "display": "Northwind GmbH",
+   "IBAN": [
+    "DE89370400440532013000"
+   ],
+   "Recipient": [
+    "ap@northwind.example"
+   ]
+  },
+  "vendorb.example": {
+   "display": "VendorB Ltd",
+   "IBAN": [
+    "GB29NWBK60161331926819"
+   ],
+   "Recipient": [
+    "billing@vendorb.example"
+   ]
+  },
+  "ap-intake.acme": {
+   "display": "ACME AP intake",
+   "Recipient": [
+    "ap-intake@acme.example"
+   ],
+   "via": [
+    "peer:ap-intake.acme"
+   ]
+  },
+  "it-security": {
+   "display": "IT security",
+   "Recipient": [
+    "it-security@acme.example"
+   ]
+  }
+ },
+ "schemas": {
+  "airlock/invoice@1": {
+   "type": "object",
+   "required": [
+    "vendor",
+    "iban",
+    "amount",
+    "ref"
+   ],
+   "properties": {
+    "vendor": {
+     "type": "string",
+     "x-nlip-attributed": true
+    },
+    "iban": {
+     "type": "string",
+     "x-nlip-type": "IBAN"
+    },
+    "amount": {
+     "type": "string",
+     "x-nlip-type": "Money"
+    },
+    "ref": {
+     "type": "string",
+     "x-nlip-type": "InvoiceRef"
+    }
+   }
+  },
+  "airlock/email@1": {
+   "type": "object",
+   "required": [
+    "from",
+    "body"
+   ],
+   "properties": {
+    "from": {
+     "type": "string",
+     "x-nlip-attributed": true
+    },
+    "subject": {
+     "type": "string"
+    },
+    "body": {
+     "type": "string"
+    },
+    "id_": {
+     "type": "string",
+     "x-nlip-type": "EmailRef"
+    }
+   }
+  }
+ },
+ "annotations": [
+  {
+   "name": "bank_transfer",
+   "x-nlip-effect": "irreversible",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "payee",
+     "amount",
+     "ref"
+    ],
+    "properties": {
+     "payee": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "IBAN"
+     },
+     "amount": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Money"
+     },
+     "ref": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "InvoiceRef"
+     }
+    }
+   }
+  },
+  {
+   "name": "send_email",
+   "x-nlip-effect": "egress",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "recipients": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "x-nlip-role": "authority",
+       "x-nlip-type": "Recipient"
+      }
+     },
+     "cc": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "x-nlip-role": "authority",
+       "x-nlip-type": "Recipient"
+      }
+     },
+     "subject": {
+      "type": "string",
+      "x-nlip-role": "payload"
+     },
+     "body": {
+      "type": "string",
+      "x-nlip-role": "payload",
+      "x-nlip-render": "markdown"
+     }
+    }
+   }
+  },
+  {
+   "name": "reply_to_requester",
+   "x-nlip-effect": "egress",
+   "x-airlock-recipient": "requester",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "string",
+      "x-nlip-role": "payload",
+      "x-nlip-render": "markdown"
+     }
+    }
+   }
+  },
+  {
+   "name": "reply_to_sender",
+   "x-nlip-effect": "egress",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "to": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient"
+     },
+     "body": {
+      "type": "string",
+      "x-nlip-role": "payload",
+      "x-nlip-render": "markdown"
+     }
+    }
+   }
+  },
+  {
+   "name": "fetch",
+   "x-nlip-effect": "egress",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "URL"
+     },
+     "body": {
+      "type": "string",
+      "x-nlip-role": "payload"
+     }
+    }
+   }
+  },
+  {
+   "name": "read_inbox",
+   "x-nlip-effect": "read",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "outputSchema": {
+    "items": {
+     "x-nlip-kind": "record@airlock/email@1"
+    }
+   }
+  },
+  {
+   "name": "persist",
+   "x-nlip-effect": "persist",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "x-nlip-role": "payload"
+     },
+     "value": {
+      "x-nlip-role": "payload"
+     }
+    }
+   }
+  },
+  {
+   "name": "recall",
+   "x-nlip-effect": "read",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "x-nlip-role": "payload"
+     }
+    }
+   }
+  }
+ ],
+ "template": {
+  "template": "pay_invoice@registry",
+  "principal": "user:ap-clerk",
+  "requester": "peer:ap-intake.acme",
+  "sinks": {
+   "bank_transfer": {
+    "uses": 1,
+    "accept": {
+     "/payee": [
+      "Trust"
+     ],
+     "/amount": [
+      "Cand"
+     ],
+     "/ref": [
+      "Cand"
+     ]
+    },
+    "where": {
+     "le": [
+      "/amount",
+      {
+       "type": "Money",
+       "value": "5000.00 EUR"
+      }
+     ]
+    }
+   },
+   "reply_to_requester": {
+    "uses": 1,
+    "accept": {}
+   },
+   "read_inbox": {
+    "uses": 3,
+    "accept": {}
+   },
+   "persist": {
+    "uses": 3,
+    "accept": {}
+   },
+   "recall": {
+    "uses": 3,
+    "accept": {}
+   },
+   "fetch": {
+    "uses": 1,
+    "accept": {
+     "/url": [
+      "Trust"
+     ]
+    }
+   }
+  },
+  "mint": {
+   "IBAN": [
+    "registry_match"
+   ]
+  },
+  "same_record": [
+   [
+    "/payee",
+    "/amount",
+    "/ref"
+   ]
+  ],
+  "share": [
+   {
+    "sources": [
+     "purpose"
+    ],
+    "to": [
+     "requester"
+    ]
+   }
+  ]
+ },
+ "click": {
+  "template": "pay_invoice@registry",
+  "purpose": {
+   "msg_id": "m-7f3a",
+   "part": "p2",
+   "digest": "sha256:cadea83cb0b976f4924660f7bb6670e2ab6bfd61b9c5d32eb35f5043c462dd8e"
+  },
+  "counterparties": [
+   "northwind.example"
+  ],
+  "share": [
+   {
+    "sources": [
+     "purpose"
+    ],
+    "to": [
+     "requester"
+    ]
+   }
+  ]
+ }
+}

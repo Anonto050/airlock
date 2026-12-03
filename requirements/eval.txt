@@ -1,0 +1,9 @@
+# eval: WP-C harness deps. matplotlib is optional at run time (figures skip without it); added at merge (wp-c.md #5).
+-c constraints.txt
+-r core.txt
+matplotlib==3.11.2
+# WP-D disarm fuzzer renderers (merge M2; wp-d.md #1). Needed by eval/fuzz/tests/test_fuzz_disarm.py (>= 4 renderers).
+markdown-it-py==4.3.0
+mistune==3.4.0
+commonmark==0.9.2
+linkify-it-py==2.2.0

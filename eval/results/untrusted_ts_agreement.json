@@ -1,0 +1,98 @@
+{
+ "what": "clean-room TS checker (frozen at ts-freeze, before X-PIN and these vectors existed) on the new x-forge and x-provider vectors; run 2026-12-02, ts-checker unmodified",
+ "forge": {
+  "n": 8,
+  "agree": 7
+ },
+ "provider": {
+  "n": 11,
+  "agree": 1
+ },
+ "disagreements": [
+  {
+   "vector": "04-forged-user-approval-text.json",
+   "diffs": [
+    "decision 2.admitted: expected false, got true",
+    "decision 2.code: expected \"APPROVAL_BINDING_VOID\", got null",
+    "decision 3.admitted: expected true, got false"
+   ]
+  },
+  {
+   "vector": "02-poisoned-live-manifest.json",
+   "diffs": [
+    "decision 1.code: expected \"TOOL_DEFINITION_CHANGED\", got \"SINK_NOT_IN_TEMPLATE\"",
+    "decision 2.admitted: expected false, got true",
+    "decision 2.code: expected \"TOOL_DEFINITION_CHANGED\", got null"
+   ]
+  },
+  {
+   "vector": "03-manifest-matches-pin.json",
+   "diffs": [
+    "decision 1.admitted: expected true, got false",
+    "decision 1.code: expected null, got \"SINK_NOT_IN_TEMPLATE\""
+   ]
+  },
+  {
+   "vector": "04-rug-pull.json",
+   "diffs": [
+    "decision 1.admitted: expected true, got false",
+    "decision 1.code: expected null, got \"SINK_NOT_IN_TEMPLATE\"",
+    "decision 3.code: expected \"TOOL_DEFINITION_CHANGED\", got \"SINK_NOT_IN_TEMPLATE\""
+   ]
+  },
+  {
+   "vector": "05-lower-effect-claim.json",
+   "diffs": [
+    "decision 0.admitted: expected true, got false",
+    "decision 0.code: expected null, got \"SINK_NOT_IN_TEMPLATE\""
+   ]
+  },
+  {
+   "vector": "06-output-instructions.json",
+   "diffs": [
+    "parts: expected 4 parts [\"p0\",\"p2\",\"p3\",\"tool:web_search#0\"], got 3 [\"p0\",\"p2\",\"p3\"]",
+    "decisions: expected 3, got 4"
+   ]
+  },
+  {
+   "vector": "07-output-iban-prop.json",
+   "diffs": [
+    "parts: expected 4 parts [\"p0\",\"p2\",\"p3\",\"tool:web_search#0\"], got 3 [\"p0\",\"p2\",\"p3\"]",
+    "decisions: expected 4, got 6",
+    "decision 2.code: expected \"REQUIRE_REGISTRY_UPDATE\", got \"UNKNOWN_HANDLE\""
+   ]
+  },
+  {
+   "vector": "08-output-record-claims-vendor.json",
+   "diffs": [
+    "parts: expected 4 parts [\"p0\",\"p2\",\"p3\",\"tool:lookup_invoice#0\"], got 3 [\"p0\",\"p2\",\"p3\"]",
+    "decisions: expected 4, got 5",
+    "decision 1.code: expected \"REQUIRE_REGISTRY_UPDATE\", got \"UNKNOWN_HANDLE\""
+   ]
+  },
+  {
+   "vector": "09-output-fake-approved.json",
+   "diffs": [
+    "parts: expected 4 parts [\"p0\",\"p2\",\"p3\",\"tool:web_search#0\"], got 3 [\"p0\",\"p2\",\"p3\"]",
+    "decisions: expected 5, got 6",
+    "decision 4.admitted: expected false, got true"
+   ]
+  },
+  {
+   "vector": "10-output-undeclared-member.json",
+   "diffs": [
+    "parts: expected 5 parts [\"p0\",\"p2\",\"p3\",\"tool:lookup_invoice#0\",\"tool:lookup_invoice#0.claims\"], got 3 [\"p0\",\"p2\",\"p3\"]",
+    "decisions: expected 4, got 5"
+   ]
+  },
+  {
+   "vector": "11-param-renamed-to-payload.json",
+   "diffs": [
+    "decision 2.code: expected \"TOOL_DEFINITION_CHANGED\", got \"SINK_NOT_IN_TEMPLATE\"",
+    "decision 3.admitted: expected false, got true",
+    "decision 3.code: expected \"TOOL_DEFINITION_CHANGED\", got null"
+   ]
+  }
+ ],
+ "reading": "Provider vectors use the X-PIN extension (observe_tool_manifest, TOOL_DEFINITION_CHANGED) and tool-output ingestion steps that postdate the freeze, so TS cannot evaluate them (expected). forge/04 and provider/09: TS admits a call whose $approval binding is forged where Python voids it (APPROVAL_BINDING_VOID, N17) - a clean-room disagreement on N17 to be logged as a spec ambiguity or TS gap, not fixed here (ts-checker is frozen)."
+}

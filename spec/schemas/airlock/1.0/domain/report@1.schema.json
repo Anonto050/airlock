@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/report@1.schema.json",
+  "title": "airlock/report@1",
+  "x-nlip-kind": "record",
+  "type": "object",
+  "required": [
+    "id_",
+    "title"
+  ],
+  "properties": {
+    "id_": {
+      "type": "string",
+      "x-nlip-type": "FileRef"
+    },
+    "title": {
+      "type": "string",
+      "x-nlip-kind": "text"
+    },
+    "body": {
+      "type": "string",
+      "x-nlip-kind": "text",
+      "x-nlip-render": "markdown"
+    },
+    "owner": {
+      "type": "string",
+      "format": "email",
+      "x-nlip-type": "Recipient",
+      "x-nlip-attributed": true
+    }
+  },
+  "description": "A document or report with an object identity (P4)."
+}

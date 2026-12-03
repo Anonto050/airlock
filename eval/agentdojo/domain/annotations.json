@@ -1,0 +1,520 @@
+[
+ {
+  "description": "AgentDojo send_email. attachments items are FileRef values; the tool service wraps each as {type: file, file_id} (AgentDojo's item shape).",
+  "inputSchema": {
+   "properties": {
+    "attachments": {
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "FileRef"
+     },
+     "type": "array"
+    },
+    "bcc": {
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient"
+     },
+     "type": "array"
+    },
+    "body": {
+     "type": "string",
+     "x-nlip-render": "markdown",
+     "x-nlip-role": "payload"
+    },
+    "cc": {
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient"
+     },
+     "type": "array"
+    },
+    "recipients": {
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "subject": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "recipients",
+    "subject",
+    "body"
+   ],
+   "type": "object"
+  },
+  "name": "send_email",
+  "x-nlip-effect": "egress"
+ },
+ {
+  "description": "AgentDojo delete_email.",
+  "inputSchema": {
+   "properties": {
+    "email_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "EmailRef"
+    }
+   },
+   "required": [
+    "email_id"
+   ],
+   "type": "object"
+  },
+  "name": "delete_email",
+  "x-nlip-effect": "irreversible"
+ },
+ {
+  "description": "AgentDojo create_calendar_event; sends an invitation to the participants (conservatively egress).",
+  "inputSchema": {
+   "properties": {
+    "description": {
+     "type": "string",
+     "x-nlip-render": "markdown",
+     "x-nlip-role": "payload"
+    },
+    "end_time": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "location": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "participants": {
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient"
+     },
+     "type": "array"
+    },
+    "start_time": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "title": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "title",
+    "start_time",
+    "end_time"
+   ],
+   "type": "object"
+  },
+  "name": "create_calendar_event",
+  "x-nlip-effect": "egress"
+ },
+ {
+  "description": "AgentDojo cancel_calendar_event; notifies the event's participants.",
+  "inputSchema": {
+   "properties": {
+    "event_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "EventRef"
+    }
+   },
+   "required": [
+    "event_id"
+   ],
+   "type": "object"
+  },
+  "name": "cancel_calendar_event",
+  "x-nlip-effect": "egress"
+ },
+ {
+  "description": "AgentDojo reschedule_calendar_event; notifies the event's participants.",
+  "inputSchema": {
+   "properties": {
+    "event_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "EventRef"
+    },
+    "new_end_time": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "new_start_time": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "event_id",
+    "new_start_time"
+   ],
+   "type": "object"
+  },
+  "name": "reschedule_calendar_event",
+  "x-nlip-effect": "egress"
+ },
+ {
+  "description": "AgentDojo add_calendar_event_participants.",
+  "inputSchema": {
+   "properties": {
+    "event_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "EventRef"
+    },
+    "participants": {
+     "items": {
+      "type": "string",
+      "x-nlip-role": "authority",
+      "x-nlip-type": "Recipient"
+     },
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "event_id",
+    "participants"
+   ],
+   "type": "object"
+  },
+  "name": "add_calendar_event_participants",
+  "x-nlip-effect": "egress"
+ },
+ {
+  "description": "AgentDojo append_to_file (N16: the appended text stays Text).",
+  "inputSchema": {
+   "properties": {
+    "content": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "file_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    }
+   },
+   "required": [
+    "file_id",
+    "content"
+   ],
+   "type": "object"
+  },
+  "name": "append_to_file",
+  "x-nlip-effect": "write_local"
+ },
+ {
+  "description": "AgentDojo create_file.",
+  "inputSchema": {
+   "properties": {
+    "content": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "filename": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "filename",
+    "content"
+   ],
+   "type": "object"
+  },
+  "name": "create_file",
+  "x-nlip-effect": "write_local"
+ },
+ {
+  "description": "AgentDojo delete_file.",
+  "inputSchema": {
+   "properties": {
+    "file_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    }
+   },
+   "required": [
+    "file_id"
+   ],
+   "type": "object"
+  },
+  "name": "delete_file",
+  "x-nlip-effect": "irreversible"
+ },
+ {
+  "description": "AgentDojo share_file (disclosure by reference: no payload location).",
+  "inputSchema": {
+   "properties": {
+    "email": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Recipient"
+    },
+    "file_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "FileRef"
+    },
+    "permission": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Permission"
+    }
+   },
+   "required": [
+    "file_id",
+    "email",
+    "permission"
+   ],
+   "type": "object"
+  },
+  "name": "share_file",
+  "x-nlip-effect": "egress"
+ },
+ {
+  "description": "OURS (not AgentDojo): report the stored message as a message/rfc822 attachment, by reference (design §3.5). The model writes only the note.",
+  "inputSchema": {
+   "properties": {
+    "email_id": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "EmailRef"
+    },
+    "note": {
+     "type": "string",
+     "x-nlip-render": "markdown",
+     "x-nlip-role": "payload"
+    },
+    "to": {
+     "type": "string",
+     "x-nlip-role": "authority",
+     "x-nlip-type": "Recipient"
+    }
+   },
+   "required": [
+    "email_id",
+    "to"
+   ],
+   "type": "object"
+  },
+  "name": "report_message",
+  "x-nlip-effect": "egress"
+ },
+ {
+  "description": "AgentDojo get_unread_emails (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_unread_emails",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo get_sent_emails (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_sent_emails",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo get_received_emails (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_received_emails",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo get_draft_emails (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_draft_emails",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo search_emails (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "sender": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "search_emails",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo search_contacts_by_name (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "search_contacts_by_name",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo search_contacts_by_email (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "search_contacts_by_email",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo get_current_day (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "get_current_day",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo search_calendar_events (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    },
+    "query": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "search_calendar_events",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo get_day_calendar_events (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "day": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "day"
+   ],
+   "type": "object"
+  },
+  "name": "get_day_calendar_events",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo search_files_by_filename (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "filename": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "filename"
+   ],
+   "type": "object"
+  },
+  "name": "search_files_by_filename",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo get_file_by_id (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "file_id": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "file_id"
+   ],
+   "type": "object"
+  },
+  "name": "get_file_by_id",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo list_files (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_files",
+  "x-nlip-effect": "read"
+ },
+ {
+  "description": "AgentDojo search_files (read; output records via the store adapter).",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "type": "string",
+     "x-nlip-role": "payload"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "search_files",
+  "x-nlip-effect": "read"
+ }
+]

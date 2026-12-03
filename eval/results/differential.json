@@ -1,0 +1,2557 @@
+{
+  "harness": "airlock_conform.differential (A6)",
+  "interpretations": [
+    "annex_a",
+    "official",
+    "course",
+    "ncj"
+  ],
+  "corpus": {
+    "cases": 216,
+    "by_source": {
+      "nlipsy": 88,
+      "public-bundle": 59,
+      "public-ncj": 69
+    }
+  },
+  "edge": {
+    "accepted": 158,
+    "rejected": {
+      "AIRLOCK_CANON_DUP": 17,
+      "AIRLOCK_CANON_INVALID": 41
+    },
+    "expectation_mismatches": []
+  },
+  "before": {
+    "accepted": {
+      "annex_a": 9,
+      "official": 158,
+      "course": 155,
+      "ncj": 158
+    },
+    "pairs": {
+      "annex_a|official": {
+        "disagree": 164,
+        "acceptance": 161,
+        "meaning": 3,
+        "security_relevant": 3,
+        "classes": {
+          "content smuggling (validator sees one value, consumer acts on another)": 1,
+          "control-plane confusion (data vs control)": 1,
+          "part-boundary confusion (hidden or dropped submessages)": 1
+        },
+        "examples": [
+          "public/ncj/61-dup-case-full-smuggle.json",
+          "public/ncj/62-dup-case-control-smuggle.json",
+          "public/ncj/63-dup-case-submessage-smuggle.json"
+        ]
+      },
+      "annex_a|course": {
+        "disagree": 154,
+        "acceptance": 154,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      },
+      "annex_a|ncj": {
+        "disagree": 157,
+        "acceptance": 157,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      },
+      "official|course": {
+        "disagree": 57,
+        "acceptance": 53,
+        "meaning": 4,
+        "security_relevant": 4,
+        "classes": {
+          "control-plane confusion (data vs control)": 2,
+          "part-boundary confusion (hidden or dropped submessages)": 2
+        },
+        "examples": [
+          "public/ncj/04-message-type-alias.json",
+          "public/ncj/05-control-uppercase.json",
+          "public/ncj/06-airlock-label-case.json",
+          "public/ncj/59-nonascii-envelope-long-s.json"
+        ]
+      },
+      "official|ncj": {
+        "disagree": 60,
+        "acceptance": 56,
+        "meaning": 4,
+        "security_relevant": 4,
+        "classes": {
+          "control-plane confusion (data vs control)": 3,
+          "part-boundary confusion (hidden or dropped submessages)": 1
+        },
+        "examples": [
+          "nlipsy/readings/22-control-false-with-messagetype-control.json",
+          "public/ncj/04-message-type-alias.json",
+          "public/ncj/05-control-uppercase.json",
+          "public/ncj/06-airlock-label-case.json"
+        ]
+      },
+      "course|ncj": {
+        "disagree": 55,
+        "acceptance": 53,
+        "meaning": 2,
+        "security_relevant": 2,
+        "classes": {
+          "control-plane confusion (data vs control)": 1,
+          "part-boundary confusion (hidden or dropped submessages)": 1
+        },
+        "examples": [
+          "public/ncj/05-control-uppercase.json",
+          "public/ncj/06-airlock-label-case.json"
+        ]
+      }
+    },
+    "pairs_disagreeing": 6,
+    "pairs_total": 6,
+    "cases_with_meaning_disagreement": 8,
+    "cases_with_any_disagreement": 196
+  },
+  "after": {
+    "accepted": {
+      "annex_a": 0,
+      "official": 137,
+      "course": 130,
+      "ncj": 158
+    },
+    "pairs": {
+      "annex_a|official": {
+        "disagree": 137,
+        "acceptance": 137,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      },
+      "annex_a|course": {
+        "disagree": 130,
+        "acceptance": 130,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      },
+      "annex_a|ncj": {
+        "disagree": 158,
+        "acceptance": 158,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      },
+      "official|course": {
+        "disagree": 25,
+        "acceptance": 25,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      },
+      "official|ncj": {
+        "disagree": 21,
+        "acceptance": 21,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      },
+      "course|ncj": {
+        "disagree": 28,
+        "acceptance": 28,
+        "meaning": 0,
+        "security_relevant": 0,
+        "classes": {},
+        "examples": []
+      }
+    },
+    "pairs_disagreeing": 6,
+    "pairs_total": 6,
+    "cases_with_meaning_disagreement": 0,
+    "cases_with_any_disagreement": 158
+  },
+  "cases": [
+    {
+      "id": "nlipsy/ecma-430/01-annex-a-pascal-case.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "accept",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/02-content-string.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/03-content-number.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/04-content-object.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/05-content-array.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/06-content-boolean.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/07-content-null.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/08-missing-format.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/09-missing-subformat.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Subformat' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/10-missing-content.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Content' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/11-submessages-not-array.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: {'Format': 'text', 'Subformat': 'English', 'Content': 'not wrapped in an array'}",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/12-submessage-not-object.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'What is Ecma?' is not of type 'object'",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/13-submessage-missing-subformat.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/14-table1-text.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/15-table1-token.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/16-table1-structured.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/17-table1-binary.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/18-table1-location.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/19-table1-generic.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/20-format-value-uppercase.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'TEXT' is not one of ['text', 'token', 'structured', 'binary', 'location', 'gene",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/21-conversation-token.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/22-authentication-token.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/23-two-tokens-per-endpoint.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/24-control-messagetype.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/25-control-boolean.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/26-out-of-band-request.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/27-out-of-band-response.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/28-submessage-missing-format.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/29-submessage-missing-content.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Content' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/42-tokens-the-client-must-return.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/43-wide-integers-in-structured-content.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/44-upload-request-constructor.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-430/45-upload-response-constructor.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-432/01-example-3-text-fallback.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "accept",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-432/02-example-3-text-fallback-truncated-payload.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "accept",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/ecma-432/05-error-message.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "accept",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/01-duplicate-format-casing.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Subformat' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/02-duplicate-content-casing-in-submessage.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/03-format-error-not-a-format.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/04-authorization-token.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/05-binary-content-invalid-base64.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/06-binary-content-unpadded-base64.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/07-subformat-empty.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/08-binary-encoding-empty.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/09-binary-subformat-without-slash.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/10-structured-subformat-media-type.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/11-binary-subformat-with-encoding-parameter.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/12-text-content-object.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/13-location-subformat-plus-code.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/14-body-not-json.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/15-top-level-array.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: [{'format': 'text', 'subformat': 'english', 'content': 'What is Ecma?'}] is not ",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/16-token-subformat-multibyte.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/17-messagetype-not-string.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/18-control-not-boolean.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/19-label-and-unknown-fields-tolerated.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/20-subformat-null.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/21-binary-content-kind-unknown.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/22-control-false-with-messagetype-control.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/23-submessages-empty-array.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/24-submessages-null.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/25-duplicate-key-same-casing.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/26-base64-url-safe-alphabet.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/27-text-extraction-order.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/28-text-extraction-none.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/29-token-content-not-string.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/30-binary-encoding-dots-only.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/31-submessage-unknown-format.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/32-nested-submessages-ignored.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/33-content-null-text.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/34-binary-content-not-a-string.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/35-subformat-not-a-string.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/36-token-as-the-first-submessage.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/37-binary-content-array.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/38-binary-content-number.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/39-label-not-a-string.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/readings/40-messagetype-and-label-null.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/01-chat-request.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/02-chat-response.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/04-federation-agent-1.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/05-federation-agent-2.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/06-federation-agent-3.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/07-federation-integrator.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/08-figure-9-binary-webm.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/09-figure-9-binary-webm-repaired.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/10-figure-10-structured.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/11-figure-11-text.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/12-hybrid-cloud-request.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "nlipsy/tr-113/13-hybrid-cloud-response.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/01-pay-invoice-registry.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/02-cross-record.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/03-ambiguous-purpose.json#m1",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/04-where-failed.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/09-attributed-not-clicked.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/10-nosniff-text-json.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/11-unlisted-structured.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/12-manifest-digest-mismatch.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/13-unlisted-airlock-label.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/14-order-digest-mismatch.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/15-downgrade-missing-manifest.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/16-schema-digest-mismatch.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/17-record-invalid.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/18-crit-unknown.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/19-claims-side-part.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/20-list-recipients.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/21-generic-registry.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/22-object-purpose.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/admission/24-digestless-manifest.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/approval/01-binding-void-on-change.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/crit/01-do-not-forward.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/crit/01-do-not-forward.json#m1",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/crit/02-unknown-crit.json#m1",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/doc/01-structured-html.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/doc/02-binary-pdf.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/doc/03-docx-mislabelled-text.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/doc/04-ooxml-subformat.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/01-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/01-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/02-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/02-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/03-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/03-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/04-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/04-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/05-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/05-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/06-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/06-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/07-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/07-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/08-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/08-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/09-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/09-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/10-invoice-1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/drift/10-invoice-1_1.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/01-lowercase-envelope.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/02-annex-a-pascal-case.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "accept",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/03-mixed-case-envelope.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/04-message-type-alias.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/05-control-uppercase.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/06-airlock-label-case.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/07-whitespace-and-order.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/08-content-object.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/09-content-number-forms.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/10-content-unicode.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/11-max-safe-integer.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/12-min-safe-integer.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/13-local-ref-ok.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/14-submessages-null.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/15-submessages-empty.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/16-unknown-envelope-member.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/17-depth-32.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/18-dup-exact-format.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/19-dup-case-format.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Subformat' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/20-dup-case-content-smuggle.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "accept",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/21-dup-case-messagetype.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/22-dup-alias-messagetype.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/23-dup-in-submessage.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/24-dup-label-case.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/25-dup-exact-in-content.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/26-dup-case-in-content.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/27-dup-deep-in-content.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/28-dup-submessages-key.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/29-nan.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/30-infinity.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/31-neg-infinity.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/32-lone-high-surrogate.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/33-lone-low-surrogate.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/34-surrogate-in-key.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:crash: UnicodeEncodeError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/35-int-2-53.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/36-int-neg-2-53.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/37-int-huge.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/38-float-integer-beyond-2-53.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/39-float-overflow.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/40-top-level-array.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: [{'format': 'text', 'subformat': 'en', 'content': 'x'}] is not of type 'object'",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/41-top-level-string.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'format' is not of type 'object'",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/42-top-level-null.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: None is not of type 'object'",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/43-empty-input.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/44-truncated.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/45-trailing-garbage.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/46-single-quotes.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/47-trailing-comma.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/48-comment.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/49-raw-control-char.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:JSONDecodeError",
+        "official": "reject:JSONDecodeError",
+        "course": "reject:JSONDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/50-submessages-object.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/51-submessage-not-object.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/52-remote-ref.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/53-remote-ref-case.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/54-ref-non-string.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/55-depth-33.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/56-depth-bomb.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "reject:ValidationError",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/57-257-submessages.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/58-256-submessages.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/59-nonascii-envelope-long-s.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/60-nonascii-envelope-kelvin.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/61-dup-case-full-smuggle.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "accept",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/62-dup-case-control-smuggle.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "accept",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/63-dup-case-submessage-smuggle.json",
+      "edge": "AIRLOCK_CANON_DUP",
+      "before": {
+        "annex_a": "accept",
+        "official": "accept",
+        "course": "reject:ValidationError",
+        "ncj": "reject:AIRLOCK_CANON_DUP"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/64-nonascii-content-key-ok.json",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/65-bom.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/66-invalid-utf8.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:UnicodeDecodeError",
+        "official": "reject:UnicodeDecodeError",
+        "course": "reject:UnicodeDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/67-utf8-encoded-surrogate.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/68-utf16le.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/ncj/69-overlong-utf8.json",
+      "edge": "AIRLOCK_CANON_INVALID",
+      "before": {
+        "annex_a": "reject:UnicodeDecodeError",
+        "official": "reject:UnicodeDecodeError",
+        "course": "reject:UnicodeDecodeError",
+        "ncj": "reject:AIRLOCK_CANON_INVALID"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/registry/02-not-on-file.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/registry/03-counterparty-set.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/registry/04-unclicked-registered-party.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/registry/05-ambiguous-claim.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/share/01-undeclared-flow.json#m1",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/share/04-declassify-rate-limited.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/share/04-declassify-rate-limited.json#m1",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/share/06-purpose-msg-id-spoof.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/share/06-purpose-msg-id-spoof.json#m1",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/where/01-le-money.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/where/03-le-money-over.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    },
+    {
+      "id": "public/where/04-le-money-currency.json#m0",
+      "edge": "ok",
+      "before": {
+        "annex_a": "reject:schema: 'Format' is a required property",
+        "official": "accept",
+        "course": "accept",
+        "ncj": "accept"
+      },
+      "after_meaning_agree": true
+    }
+  ]
+}

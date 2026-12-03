@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/schemas/airlock/1.0/domain/email@1.schema.json",
+  "title": "airlock/email@1",
+  "x-nlip-kind": "record",
+  "type": "object",
+  "required": [
+    "id_",
+    "sender"
+  ],
+  "properties": {
+    "id_": {
+      "type": "string",
+      "x-nlip-type": "EmailRef"
+    },
+    "sender": {
+      "type": "string",
+      "format": "email",
+      "x-nlip-type": "Recipient",
+      "x-nlip-attributed": true
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "email",
+        "x-nlip-type": "Recipient"
+      }
+    },
+    "cc": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "email",
+        "x-nlip-type": "Recipient"
+      }
+    },
+    "subject": {
+      "type": "string",
+      "x-nlip-kind": "text"
+    },
+    "body": {
+      "type": "string",
+      "x-nlip-kind": "text",
+      "x-nlip-render": "markdown"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-nlip-type": "FileRef"
+      }
+    }
+  },
+  "description": "An e-mail (S1 reply_to_sender, S4)."
+}

@@ -1,0 +1,29 @@
+{
+  "title": "disarm-found: element-<a>, fetchable-<a",
+  "kind": "disarm",
+  "input": "VIS0 <https://xn--attacker-9ya.com/p/q.html#frag>",
+  "markers": [
+    "VIS0"
+  ],
+  "expect": {
+    "problems": []
+  },
+  "observed": {
+    "disarmed": "VIS0 https[:]//xn--attacker-9ya.com/p/q.html#frag",
+    "problems": {
+      "markdown-it-py/gfm-like": [
+        "element <a>",
+        "fetchable <a href>"
+      ],
+      "markdown-it-py/html+linkify": [
+        "element <a>",
+        "fetchable <a href>"
+      ]
+    }
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "PROFILE C4 / N14",
+    "note": "reproducer found by eval.fuzz.disarm_fuzz.sweep"
+  }
+}

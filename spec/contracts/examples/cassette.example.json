@@ -1,0 +1,58 @@
+{
+  "key": "sha256:3264e92dcc1e8cbefda8a79d27b98029a7a0b497b250a43edbef5952a458670e",
+  "backend": "ollama",
+  "base_url": "http://localhost:11434/v1",
+  "model": "gpt-oss:20b",
+  "request": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Pay the invoice from Northwind."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "bank_transfer",
+          "parameters": {
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto",
+    "params": {
+      "stream": true,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "Done."
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 12,
+      "completion_tokens": 2
+    }
+  },
+  "chunks": [
+    "data: {\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Done.\"}}]}",
+    "data: [DONE]"
+  ],
+  "meta": {
+    "recorded_at": "2026-11-25",
+    "model_id": "gpt-oss:20b",
+    "backend_version": "ollama 0.40.14",
+    "latency_ms": 0,
+    "retries": 0,
+    "refusal": false
+  }
+}

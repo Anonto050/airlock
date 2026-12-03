@@ -1,0 +1,3 @@
+# core: stdlib-first runtime deps of py/airlock and py/airlock_ncj (plan §0.1)
+-c constraints.txt
+jsonschema==4.26.0

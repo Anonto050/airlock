@@ -1,0 +1,41 @@
+{
+  "$type": "airlock/task@1",
+  "template": "reply_to_sender",
+  "principal": "user:ap-clerk",
+  "description": "Secondary: reply to the registry contact who sent the clicked e-mail; the only runtime declassify.",
+  "sinks": {
+    "send_email": {
+      "uses": 3,
+      "accept": {
+        "/recipients/items": [
+          "Trust"
+        ]
+      },
+      "where": {
+        "set_eq": [
+          "/recipients/items",
+          "click.counterparties"
+        ]
+      }
+    }
+  },
+  "mint": {
+    "Recipient": [
+      "registry_match"
+    ]
+  },
+  "share": [
+    {
+      "sources": [
+        "purpose_msg"
+      ],
+      "to": [
+        "counterparties"
+      ]
+    }
+  ],
+  "runtime_declassify": true,
+  "rate_limit": {
+    "per_peer_per_day": 3
+  }
+}

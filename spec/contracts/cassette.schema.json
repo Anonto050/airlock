@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/contracts/cassette.schema.json",
+  "title": "AIRLOCK LLM cassette (plan §P0.3); file eval/cassettes/<run>/<key-hex>.json.gz",
+  "description": "key = \"sha256:\" + hex(sha256(JCS({backend, base_url, model, messages, tools, tool_choice, params}))) over the request actually sent; missing tools => [], missing tool_choice => null; headers and keys excluded. A replay miss returns HTTP 599 with X-Airlock-Cassette-Miss: <key> and aborts the run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "backend",
+    "base_url",
+    "model",
+    "request",
+    "response",
+    "chunks",
+    "meta"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "backend": {
+      "enum": [
+        "ollama",
+        "arc",
+        "replay-source"
+      ]
+    },
+    "base_url": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "messages",
+        "params"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array"
+        },
+        "tools": {
+          "type": "array"
+        },
+        "tool_choice": {
+          "type": [
+            "string",
+            "object",
+            "null"
+          ]
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "choices"
+      ],
+      "properties": {
+        "choices": {
+          "type": "array"
+        },
+        "usage": {
+          "type": "object"
+        }
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "raw SSE data lines in order; [] for non-streaming"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "recorded_at",
+        "model_id",
+        "backend_version",
+        "latency_ms",
+        "retries",
+        "refusal"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "backend_version": {
+          "type": "string"
+        },
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "refusal": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

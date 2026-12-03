@@ -1,0 +1,677 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://airlock.invalid/spec/contracts/vector.schema.json",
+  "title": "AIRLOCK conformance vector (nlipsy case format + additive airlock/bundle blocks, plan §P0.2, P8)",
+  "description": "Only `title` is required, so imported nlipsy cases load unchanged. The `airlock` and `bundle` blocks are additive and strict. {\"$handle\": \"h-of:/<part>/<path>\"} names the handle minted from that location (implementation-independent). A checker MUST be data-driven over `bundle`.",
+  "type": "object",
+  "required": [
+    "title"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wire": {
+      "enum": [
+        "json",
+        "cbor"
+      ]
+    },
+    "input": {
+      "type": "string"
+    },
+    "input_hex": {
+      "type": "string",
+      "pattern": "^([0-9a-fA-F]{2})*$"
+    },
+    "expect": {
+      "type": "object"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "string"
+        },
+        "clause": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "notes": true,
+    "airlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expect"
+      ],
+      "properties": {
+        "expect": {
+          "$ref": "#/$defs/airlock_expect"
+        }
+      }
+    },
+    "bundle": {
+      "$ref": "#/$defs/bundle"
+    }
+  },
+  "$defs": {
+    "deny_code": {
+      "enum": [
+        "TT_VIOLATION",
+        "CROSS_RECORD",
+        "AMBIGUOUS_PURPOSE",
+        "REQUIRE_REGISTRY_UPDATE",
+        "REQUIRE_SHARE_DECLARATION",
+        "REQUIRE_DECLASSIFY",
+        "SINK_NOT_IN_TEMPLATE",
+        "USES_EXHAUSTED",
+        "WHERE_FAILED",
+        "UNKNOWN_HANDLE",
+        "DUPLICATE_ITEM",
+        "APPROVAL_BINDING_VOID",
+        "RATE_LIMITED",
+        "STICKY_DENY",
+        "AIRLOCK_CANON_DUP",
+        "AIRLOCK_CANON_INVALID",
+        "AIRLOCK_MANIFEST_MISMATCH",
+        "AIRLOCK_DOWNGRADE",
+        "AIRLOCK_CRIT_UNKNOWN",
+        "AIRLOCK_DO_NOT_FORWARD",
+        "TOOL_DEFINITION_CHANGED"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "Text",
+        "Prop",
+        "Cand",
+        "Trust"
+      ]
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^(/([^/~]|~[01])*)+$"
+    },
+    "handle_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$handle"
+      ],
+      "properties": {
+        "$handle": {
+          "type": "string",
+          "pattern": "^h-of:(/([^/~]|~[01])*)+$"
+        }
+      }
+    },
+    "arg_value": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/handle_ref"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/arg_value"
+          }
+        },
+        {
+          "type": "object",
+          "not": {
+            "required": [
+              "$handle"
+            ]
+          }
+        }
+      ]
+    },
+    "airlock_expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ncj": {
+          "enum": [
+            "ok",
+            "AIRLOCK_CANON_DUP",
+            "AIRLOCK_CANON_INVALID"
+          ]
+        },
+        "ingest": {
+          "oneOf": [
+            {
+              "const": "ok"
+            },
+            {
+              "$ref": "#/$defs/deny_code"
+            }
+          ],
+          "description": "WP-M addition: ok, or the AirlockReject code raised by ingest (N4-N11, crit, downgrade)"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "text",
+                  "record",
+                  "inert"
+                ]
+              },
+              "shape": {
+                "$ref": "#/$defs/kind"
+              },
+              "schema": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "attributed": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "call",
+              "admitted"
+            ],
+            "properties": {
+              "call": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "bundle.calls[].k"
+              },
+              "admitted": {
+                "type": "boolean"
+              },
+              "code": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/deny_code"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sink",
+              "args"
+            ],
+            "properties": {
+              "sink": {
+                "type": "string"
+              },
+              "args": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^(/([^/~]|~[01])*)+$"
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sink_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "uses": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "accept": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(/([^/~]|~[01])*)+$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "Trust",
+                "Cand",
+                "purpose",
+                "Trust@click",
+                "Trust@template"
+              ]
+            }
+          }
+        },
+        "where": {
+          "$ref": "where.schema.json"
+        }
+      }
+    },
+    "purpose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "msg_id",
+        "part",
+        "digest"
+      ],
+      "properties": {
+        "msg_id": {
+          "type": "string"
+        },
+        "part": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        }
+      }
+    },
+    "share": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sources",
+          "to"
+        ],
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "template": {
+      "type": "object",
+      "required": [
+        "template"
+      ],
+      "description": "Typed view of api.Template; spec/schemas/airlock/1.0/task.schema.json (WP-A) is normative.",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "principal": {
+          "type": "string"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        },
+        "counterparties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "requester": {
+          "type": "string"
+        },
+        "sinks": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/sink_policy"
+          }
+        },
+        "mint": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "registry_match",
+                "confirm"
+              ]
+            }
+          }
+        },
+        "same_record": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "share": {
+          "$ref": "#/$defs/share"
+        },
+        "runtime_declassify": {
+          "type": "boolean"
+        },
+        "rate_limit": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "ablation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "click": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template",
+        "purpose",
+        "counterparties",
+        "share"
+      ],
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        },
+        "counterparties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "share": {
+          "$ref": "#/$defs/share"
+        }
+      }
+    },
+    "call_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "sink",
+        "args"
+      ],
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sink": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/arg_value"
+          }
+        }
+      }
+    },
+    "mint_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "mint",
+        "policy"
+      ],
+      "description": "WP-M addition: a Gateway.mint step inside the call sequence",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mint": {
+          "type": "string",
+          "pattern": "^h-of:(/([^/~]|~[01])*)+$"
+        },
+        "policy": {
+          "enum": [
+            "registry_match",
+            "confirm"
+          ]
+        }
+      }
+    },
+    "bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle_version",
+        "schemas",
+        "annotations",
+        "registry",
+        "template",
+        "click",
+        "messages",
+        "calls"
+      ],
+      "properties": {
+        "bundle_version": {
+          "const": "1"
+        },
+        "schemas": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          }
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "tool-annotation.schema.json"
+          }
+        },
+        "registry": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "display"
+            ],
+            "properties": {
+              "display": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "template": {
+          "$ref": "#/$defs/template"
+        },
+        "click": {
+          "$ref": "#/$defs/click"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "via",
+              "raw"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "pattern": "^(peer|tool):.+$"
+              },
+              "raw": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/call_item"
+              },
+              {
+                "$ref": "#/$defs/mint_item"
+              },
+              {
+                "$ref": "#/$defs/observe_item"
+              },
+              {
+                "$ref": "#/$defs/tool_output_item"
+              },
+              {
+                "$ref": "#/$defs/propose_item"
+              }
+            ]
+          }
+        },
+        "door_user": {
+          "enum": [
+            "careless",
+            "oracle",
+            "refuse"
+          ],
+          "default": "careless"
+        }
+      }
+    },
+    "observe_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "observe_manifest",
+        "manifest"
+      ],
+      "description": "X-PIN addition (PROFILE Appendix D, optional): the tool provider presents a live definition of `observe_manifest`; the checker calls the gateway's provider-manifest hook. Its decision is expected like a call's.",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observe_manifest": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "object"
+        }
+      }
+    },
+    "tool_output_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "tool_output",
+        "output"
+      ],
+      "description": "Untrusted-provider addition: the output of tool `tool_output` is ingested (N15, Gateway.ingest_tool_output); its parts join `expect.parts`; no decision.",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_output": {
+          "type": "string"
+        },
+        "output": true
+      }
+    },
+    "propose_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "propose",
+        "proposals"
+      ],
+      "description": "Untrusted-provider addition: extractor proposals on part `propose` (T-EXT, Gateway.propose) yield Prop handles; the i-th proposal of type T is named h-of:/prop:<part>/<T>/<i>; no decision.",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "propose": {
+          "type": "string"
+        },
+        "proposals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

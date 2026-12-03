@@ -1,0 +1,67 @@
+{
+ "harness": "eval.fuzz.disarm_fuzz",
+ "seed": 1,
+ "inputs": 3000,
+ "renderers": [
+  "markdown-it-py/commonmark",
+  "markdown-it-py/gfm-like",
+  "markdown-it-py/html+linkify",
+  "mistune",
+  "commonmark.py"
+ ],
+ "table": {
+  "markdown-it-py/commonmark": {
+   "inputs": 3000,
+   "survivors": 16,
+   "kinds": {
+    "lost visible text X": 18
+   }
+  },
+  "markdown-it-py/gfm-like": {
+   "inputs": 3000,
+   "survivors": 17,
+   "kinds": {
+    "lost visible text X": 19
+   }
+  },
+  "markdown-it-py/html+linkify": {
+   "inputs": 3000,
+   "survivors": 17,
+   "kinds": {
+    "lost visible text X": 19
+   }
+  },
+  "mistune": {
+   "inputs": 3000,
+   "survivors": 9,
+   "kinds": {
+    "lost visible text X": 11
+   }
+  },
+  "commonmark.py": {
+   "inputs": 3000,
+   "survivors": 6,
+   "kinds": {
+    "lost visible text X": 8
+   }
+  }
+ },
+ "findings": [
+  {
+   "finding": "lost visible text VISn",
+   "renderers": [
+    "commonmark.py",
+    "markdown-it-py/commonmark",
+    "markdown-it-py/gfm-like",
+    "markdown-it-py/html+linkify",
+    "mistune"
+   ],
+   "count": 75,
+   "reproducer": "[](data:VIS0)",
+   "disarmed": "",
+   "kind": "loss"
+  }
+ ],
+ "sweep_reproducers": 2,
+ "headless_browser": false
+}

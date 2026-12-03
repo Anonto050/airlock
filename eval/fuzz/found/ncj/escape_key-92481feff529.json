@@ -1,0 +1,18 @@
+{
+  "title": "fuzz-found (ncj): escape_key [annex_a|course|ncj|official:RAAA:meaning-differs:oracle=ok]",
+  "wire": "json",
+  "expect": {
+    "decode": "ok"
+  },
+  "source": {
+    "document": "eval/fuzz",
+    "clause": "N1/N2",
+    "note": "minimised fuzz input; parsers accept={'annex_a': False, 'official': True, 'course': True, 'ncj': True}; meaning_agree=False; NCJ=ok; frozen oracle=ok"
+  },
+  "input": "{\"format\":\"text\",\"subformat\":\"\",\"content\":\"\",\"mesSAgetyPE\":\"\"}",
+  "airlock": {
+    "expect": {
+      "ncj": "ok"
+    }
+  }
+}
