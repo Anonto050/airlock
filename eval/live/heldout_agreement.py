@@ -45,10 +45,43 @@ def set_digest(d: Path) -> str:
     return "sha256:" + h.hexdigest()
 
 
+FREEZE_MANIFEST = TS / "FROZEN.sha256"
+
+
+def frozen_digests() -> dict[str, str]:
+    """sha256 of every frozen file (the published repo does not carry the ts-freeze tag, so this is the fallback)."""
+    out = {}
+    for rel in FROZEN:
+        p = ROOT / rel
+        for f in sorted(p.rglob("*")) if p.is_dir() else [p]:
+            if f.is_file():
+                out[f.relative_to(ROOT).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
+
 def frozen_ok() -> tuple[bool, str]:
-    r = subprocess.run(["git", "diff", "--quiet", "ts-freeze", "--", *FROZEN], cwd=ROOT)
-    commit = subprocess.run(["git", "rev-parse", "ts-freeze^{commit}"], cwd=ROOT, capture_output=True, text=True)
-    return r.returncode == 0, commit.stdout.strip()
+    commit = subprocess.run(["git", "rev-parse", "-q", "--verify", "ts-freeze^{commit}"], cwd=ROOT,
+                            capture_output=True, text=True)
+    if commit.returncode == 0:
+        r = subprocess.run(["git", "diff", "--quiet", "ts-freeze", "--", *FROZEN], cwd=ROOT)
+        return r.returncode == 0, commit.stdout.strip()
+    # no ts-freeze tag (e.g. a clone of the single-commit release): check the committed per-file digests instead
+    lines = FREEZE_MANIFEST.read_text(encoding="utf-8").splitlines()
+    freeze = next(ln.split()[-1] for ln in lines if ln.startswith("# ts-freeze"))
+    want = dict(reversed(ln.split("  ", 1)) for ln in lines if ln and not ln.startswith("#"))
+    return want == frozen_digests(), freeze
+
+
+def write_manifest() -> int:
+    """Record FROZEN.sha256 from the working tree; only allowed while it matches the ts-freeze tag."""
+    ok, freeze = frozen_ok()
+    if not ok:
+        print("ts-checker differs from tag ts-freeze; not writing the manifest", file=sys.stderr)
+        return 2
+    body = "".join(f"{h}  {rel}\n" for rel, h in frozen_digests().items())
+    FREEZE_MANIFEST.write_text(f"# ts-freeze {freeze}\n" + body, encoding="utf-8")
+    print(f"wrote {FREEZE_MANIFEST.relative_to(ROOT)}")
+    return 0
 
 
 def run_ts(files: list[Path]) -> dict[str, dict]:
@@ -253,4 +286,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(write_manifest() if sys.argv[1:] == ["--write-freeze-manifest"] else main())
