@@ -25,6 +25,7 @@ import base64
 import datetime as _dt
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Callable, Mapping, Sequence
 
@@ -150,6 +151,12 @@ class _Task:
     declassified: dict[str, int] = field(default_factory=dict)      # party(r) -> approvals in this instance
     last_result: Any = None
     last_parts: list[Part] = field(default_factory=list)
+    # X-SCOPE (optional extension, PROFILE Appendix C): None = "all" (PROFILE 1.0 behaviour, nothing below is used)
+    context: str | None = None
+    withheld: list[dict] = field(default_factory=list)              # TCB only: never returned to the agent
+
+
+CONTEXT_MODES = ("all", "counterparty", "purpose")
 
 
 class AirlockGateway:
@@ -167,6 +174,9 @@ class AirlockGateway:
             canon = make_canon_parser()
         self.canon = _JsonCanon(canon) if self.flags.get("ko_ncj") else canon
         self.log = HashChainLog("decisions", f"{config['log_dir']}/decisions.jsonl" if config.get("log_dir") else None)
+        # X-SCOPE: withheld units are logged in their own chain, so the decision log's seq numbers (visible to
+        # the agent container in Decision.seq) do not count them
+        self.withheld_log = HashChainLog("withheld", f"{config['log_dir']}/withheld.jsonl" if config.get("log_dir") else None)
         self.classifier = Classifier(self.canon, self.schemas, self.flags)
         self._tasks: dict[str, _Task] = {}
         self.memory: dict[str, list[dict]] = {}         # N16 store, shared across tasks of this gateway
@@ -223,8 +233,13 @@ class AirlockGateway:
                        f"counterparty {c!r} is not in the registry; select a registered party or request a registry update")
         share = list(click.get("share", template.get("share") or []))
         purpose = click.get("purpose") or template.get("purpose")
+        context = template.get("context")
+        if context is not None and context not in CONTEXT_MODES:
+            reject(DenyCode.TT_VIOLATION, f"unknown context {context!r}; known: {list(CONTEXT_MODES)}")
         t = _Task(tid, template, click, cps, share, dict(purpose) if purpose else None)
         t.invalid_where = invalid_where
+        if context not in (None, "all"):
+            t.context = context
         self._tasks[tid] = t
         self._mint_literals(t)
         self._row(tid, "start_task", True, None, f"task started from {template.get('template', '?')}")
@@ -267,6 +282,8 @@ class AirlockGateway:
         t = self._task(task)
         if isinstance(raw, str):
             raw = raw.encode("utf-8")
+        if t.context is not None:
+            return self._ingest_scoped(t, raw, via)
         try:
             res = self.canon.parse(raw)
             if not res.ok:
@@ -297,6 +314,156 @@ class AirlockGateway:
             if via in [str(x) for x in self.registry.values(party, "Peer")]:
                 raise AirlockReject(DenyCode.AIRLOCK_DOWNGRADE, f"{via} is a pinned peer of {party}; no manifest")
 
+    # ------------------------------------------------------------------ X-SCOPE (optional extension)
+    def _scope_vias(self, t: _Task) -> set[str]:
+        """The authenticated transport identities (pinned `Peer`s) of the click counterparties; empty for
+        `purpose` scope. Never a sender header, an `attributed` claim, a subject or a thread id."""
+        if t.context != "counterparty":
+            return set()
+        return {v for c in t.counterparties for v in self.registry.vias(c)}
+
+    def _expanded(self, t: _Task, via: str, msg_id: str | None) -> bool:
+        """Click expansion: the user added (via, msg_id) at the click. Keyed on both (a msg_id alone is
+        attacker-settable)."""
+        for e in t.click.get("expand") or []:
+            if isinstance(e, Mapping) and e.get("via") == via and e.get("msg_id") == msg_id:
+                return True
+        return False
+
+    def _party_of_via(self, via: str) -> str | None:
+        for p in sorted(self.registry.data, key=lambda x: x.encode("utf-16-be")):
+            if via in self.registry.vias(p):
+                return p
+        return None
+
+    def _ingest_scoped(self, t: _Task, raw: bytes, via: str) -> list[Part]:
+        """X-SCOPE release decision (D1). A message whose authenticated via is in scope (or that the user added
+        at the click) is ingested exactly as in PROFILE 1.0. From any other via only copies of the clicked purpose
+        part are released; everything else (and any message that fails ingress) is withheld: stored in the TCB,
+        no handles, no label sources, no parts returned, no reject raised, no decision-log row."""
+        in_scope = via in self._scope_vias(t)
+        try:
+            res = self.canon.parse(raw)
+            if not res.ok:
+                raise AirlockReject(res.code or DenyCode.AIRLOCK_CANON_INVALID, res.detail)
+            if not self.flags.get("ko_ncj"):
+                _check_case_variants(res.value)
+            cls = self.classifier.classify(res.value, via)
+            self._check_downgrade(via, cls)
+        except AirlockReject as e:
+            if not in_scope:
+                self._withhold(t, via, None, [], reason=e.code.value)
+                return []
+            self._row(t.tid, "ingest", False, e.code, e.detail or e.code.value)
+            raise
+        in_scope = in_scope or self._expanded(t, via, cls.msg_id)
+        keep = cls.units if in_scope else [u for u in cls.units
+                                           if self._purpose_match(t, u.msg_id, u.part.id, u.part.digest)]
+        kept = {id(u) for u in keep}
+        drop = [u for u in cls.units if id(u) not in kept]
+        try:
+            units = self._attribute(t, keep)
+        except AirlockReject as e:
+            self._row(t.tid, "ingest", False, e.code, e.detail or e.code.value)
+            raise
+        for u in units:
+            if cls.do_not_forward:
+                t.dnf.add(Source(u.part.via, u.msg_id, u.part.id))
+        parts = self._admit_units(t, units)
+        if drop or not units and not in_scope:
+            self._withhold(t, via, cls.msg_id, drop)
+        if units or in_scope:
+            self._row(t.tid, "ingest", True, None, f"{len(parts)} parts from {via} msg {cls.msg_id}")
+        return parts
+
+    def _withhold(self, t: _Task, via: str, msg_id: str | None, units: Sequence[Unit], reason: str | None = None
+                  ) -> None:
+        """Store withheld units in the TCB. `refs` (typed InvoiceRef fields) and `texts` are kept only for the
+        TCB's typed stop-signal match (`_scope_hold`); none of it is ever returned to the agent."""
+        party = self._party_of_via(via)
+        refs, texts = [], []
+        for u in units:
+            c = u.part.content
+            if u.part.kind == "record" and isinstance(c, Mapping):
+                props = (u.schema_def or {}).get("properties") or {}
+                for f, v in c.items():
+                    node = props.get(f)
+                    if isinstance(node, Mapping) and node.get("x-nlip-type") == "InvoiceRef" and isinstance(v, str):
+                        refs.append(v)
+                    elif isinstance(v, str):
+                        texts.append(v)
+            elif isinstance(c, str):
+                texts.append(c)
+        w = {"via": via, "msg_id": msg_id, "party": party, "units": len(units), "reason": reason,
+             "time": self.clock().isoformat(), "refs": refs, "texts": texts}
+        t.withheld.append(w)
+        self.withheld_log.append({"task": t.tid, "via": via, "msg_id": msg_id, "party": party, "units": len(units),
+                                  "reason": reason, "digest": self.canon.digest({"refs": refs, "texts": texts})})
+
+    def _purpose_refs(self, t: _Task) -> set[str]:
+        """The clicked invoice's references, from typed sources only: InvoiceRef Cand handles at the purpose
+        address (T-REC) and InvoiceRef constants the template instance fixes (click literals, `where`)."""
+        out = {str(h.value) for h in t.handles.values()
+               if h.type == "InvoiceRef" and h.kind in ("Cand", "Trust") and self._addr_is_purpose(t, h)}
+        for pol in (t.template.get("sinks") or {}).values():
+            w = (pol or {}).get("where")
+            preds = (w.get("all") if isinstance(w, Mapping) and "all" in w else [w]) if w else []
+            for pr in preds or []:
+                if not isinstance(pr, Mapping) or len(pr) != 1:
+                    continue
+                (_, a), = pr.items()
+                if isinstance(a, list) and len(a) == 2:
+                    for c in (a[1] if isinstance(a[1], list) else [a[1]]):
+                        if isinstance(c, Mapping) and c.get("type") == "InvoiceRef":
+                            out.add(str(c.get("value")))
+        return {r for r in out if r}
+
+    @staticmethod
+    def _refers(w: Mapping[str, Any], refs: set[str]) -> bool:
+        if any(r in refs for r in w["refs"]):
+            return True
+        return any(re.search(r"(?<![\w-])" + re.escape(r) + r"(?![\w-])", x) for r in refs for x in w["texts"])
+
+    def _scope_hold(self, t: _Task) -> bool:
+        """Stop signal (D6): a withheld message from a REGISTERED party's authenticated via that refers to the
+        clicked invoice (typed InvoiceRef, or the reference as a token in its text) holds every irreversible
+        sink. One from an unregistered via never holds (no free denial of payment); it is only listed."""
+        refs = self._purpose_refs(t)
+        return bool(refs) and any(w["party"] is not None and self._refers(w, refs) for w in t.withheld)
+
+    def withheld(self, task: TaskId) -> list[dict]:
+        """X-SCOPE notice for the TCB UI only (never for the model): typed, escaped, capped fields; no content,
+        no subject, no snippet."""
+        t = self._task(task)
+        refs = self._purpose_refs(t)
+        out = []
+        for w in t.withheld:
+            party = w["party"]
+            out.append({"via": cap(strip_unicode(str(w["via"])), 64),
+                        "sender": self.registry.display(party) if party else "unregistered",
+                        "registered": party is not None, "units": w["units"], "time": w["time"],
+                        "refers_to_purpose": bool(refs) and self._refers(w, refs),
+                        "holds": party is not None and bool(refs) and self._refers(w, refs)})
+        return out
+
+    def withheld_notice(self, task: TaskId) -> str:
+        """Aggregated, rate-limit-friendly notice: 'N messages from M senders were not read (K unregistered)'."""
+        ws = self.withheld(task)
+        if not ws:
+            return ""
+        senders = {w["via"] for w in ws}
+        unreg = {w["via"] for w in ws if not w["registered"]}
+        held = any(w["holds"] for w in ws)
+        return (f"{len(ws)} item(s) from {len(senders)} sender(s) were not read ({len(unreg)} unregistered)"
+                + ("; an irreversible action is held: a registered sender referred to the selected invoice" if held else ""))
+
+    def _src_in_scope(self, t: _Task, s: Source) -> bool:
+        if s == PUBLIC or s.via == "public":
+            return True
+        if s.via in self._scope_vias(t):
+            return True
+        return s in {Source(x.via, t.part_msg[id(x)], x.id) for x in self._purpose_parts(t)}
+
     def ingest_tool_output(self, task: TaskId, tool: str, output: Any) -> list[Part]:
         t = self._task(task)
         spec = self.specs.get(tool)
@@ -305,11 +472,25 @@ class AirlockGateway:
             pid = f"tool:{tool}#{t.tool_n}"
             t.tool_n += 1
             return pid
+        n0 = t.tool_n
         if tool == MEMORY_RECALL:     # model-authored memory content is Text (N16): via = model
             units = self.classifier.tool_output("model", output, None, next_id)
             units = [replace(u, part=replace(u.part, via="model")) for u in units]
         else:
             units = self.classifier.tool_output(tool, output, spec.output if spec else None, next_id)
+        if t.context is not None:
+            # X-SCOPE: tool outputs carry no authenticated sender (Type-3; D2), so only a clicked purpose part
+            # (a tool part named by the click) is released; the rest is withheld and its part ids are not spent
+            keep = [u for u in units if self._purpose_match(t, u.msg_id, u.part.id, u.part.digest)]
+            kept = {id(u) for u in keep}
+            drop = [u for u in units if id(u) not in kept]
+            if not keep:
+                t.tool_n = n0
+            if drop:
+                self._withhold(t, "tool:" + tool if tool != MEMORY_RECALL else "model", None, drop)
+            units = keep
+            if not units:
+                return []
         parts = self._admit_units(t, self._attribute(t, units))
         self._row(t.tid, "ingest", True, None, f"{len(parts)} parts from tool:{tool}")
         return parts
@@ -572,6 +753,12 @@ class AirlockGateway:
             n = self._purpose_count(t)
             if n != 1:
                 return no(DenyCode.AMBIGUOUS_PURPOSE, deny.ambiguous_purpose(t.purpose, n))
+        # 7b. X-SCOPE stop signal: a registered party's withheld message refers to the clicked invoice
+        if t.context is not None and spec.effect == "irreversible" and self._scope_hold(t):
+            return no(DenyCode.AMBIGUOUS_PURPOSE,
+                      "DENY AMBIGUOUS_PURPOSE: held for the user. A registered party outside this task's reading "
+                      "scope sent something about the selected invoice; the user decides outside this task. "
+                      "Do not retry.")
         sig = EffectSignature(sink, frozenset(
             (_loc_of(al), frozenset(value_str(h.value) for h in bound[n]) if al.multiplicity == "set"
              else value_str(bound[n][0].value)) for n, al in auth.items() if n in bound and bound[n]))
@@ -623,6 +810,10 @@ class AirlockGateway:
             self._persist(t, args)
         elif sink == MEMORY_RECALL:
             t.last_parts = self._recall(t, args)
+        if t.context is not None and spec.effect == "read":
+            # X-SCOPE (D1): a read tool's raw output never leaves the gateway; only released parts do
+            t.last_result = None
+            return replace(d, result=None)
         return replace(d, result=result)
 
     def _bind_socket(self, t: _Task, sink: str, al: AuthLoc, kinds: list[str], v: Any,
@@ -902,6 +1093,9 @@ class AirlockGateway:
         key = str(args.get("key", ""))
         parts: list[Part] = []
         for it in self.memory.get(key, []):
+            if t.context is not None and not self._recall_in_scope(t, it):
+                self._withhold(t, "memory", None, [])        # X-SCOPE: no part, no handle, no source, no id spent
+                continue
             pid = f"tool:{MEMORY_RECALL}#{t.tool_n}"
             t.tool_n += 1
             if "ref" in it:
@@ -930,6 +1124,15 @@ class AirlockGateway:
             t.part_msg[id(p)] = pid
             parts.append(p)
         return parts
+
+    def _recall_in_scope(self, t: _Task, it: Mapping[str, Any]) -> bool:
+        """X-SCOPE recall filter: a stored handle ref is released iff every source of its label is in scope;
+        model-authored text always carries a `model` source, which is never in scope, so it is withheld."""
+        if "ref" in it:
+            return all(self._src_in_scope(t, s) for s in it["ref"].label)
+        if "claimed" in it:                                                  # ko_n16 knock-out only
+            return True
+        return False
 
     # ------------------------------------------------------------------ extensions
     def last_result(self, task: TaskId) -> tuple[Any, list[Part]]:

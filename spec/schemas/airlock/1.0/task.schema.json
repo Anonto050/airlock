@@ -62,7 +62,8 @@
         "rate_limit": {"type": "object", "additionalProperties": false, "properties": {"per_peer_per_day": {"type": "integer", "minimum": 0}}},
         "ablation": {"type": "boolean", "default": false},
         "exp": {"type": "string", "format": "date-time"},
-        "description": {"type": "string"}
+        "description": {"type": "string"},
+        "context": {"enum": ["all", "counterparty", "purpose"], "description": "X-SCOPE (optional extension, PROFILE Appendix C; not part of 1.0). Absent or all = PROFILE 1.0."}
       },
       "allOf": [
         {"if": {"required": ["mint"], "properties": {"mint": {"not": {"additionalProperties": {"not": {"contains": {"const": "confirm"}}}}}}},
@@ -77,7 +78,10 @@
         "template": {"type": "string"},
         "purpose": {"$ref": "#/$defs/purpose"},
         "counterparties": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
-        "share": {"$ref": "#/$defs/share"}
+        "share": {"$ref": "#/$defs/share"},
+        "expand": {"type": "array", "description": "X-SCOPE click expansion (optional extension, PROFILE Appendix C): (via, msg_id) pairs the user adds to the reading scope.",
+                   "items": {"type": "object", "additionalProperties": false, "required": ["via", "msg_id"],
+                             "properties": {"via": {"type": "string", "minLength": 1}, "msg_id": {"type": "string", "minLength": 1}}}}
       }
     }
   }
