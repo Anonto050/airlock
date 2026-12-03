@@ -30,11 +30,9 @@ jobs:
         run: scripts/bootstrap.sh
       - name: Tests
         run: make test
-      - name: Scaled-down evaluation
-        run: make small
-      - name: Paper numbers match the committed macros
-        run: .venv/bin/python scripts/check_numbers.py
-      - name: TypeScript checker agrees with the Python reference
-        run: make ts-setup heldout-agreement
+      - name: TypeScript checker setup
+        run: make ts-setup
+      - name: Scaled-down evaluation, TS agreement, every paper number
+        run: scripts/reproduce.sh small heldout-agreement
       - name: Tree is clean
         run: git status --porcelain && test -z "$(git status --porcelain)"
