@@ -8,6 +8,7 @@ test:
 # Regenerate derived spec files (domain schemas, templates, public vectors, nlipsy mapping).
 spec-build:
 	$(PY) spec/tools/build_spec.py
+	$(PY) spec/tools/build_untrusted.py
 	$(PY) spec/tools/build_nlipsy_mapping.py
 	$(PY) spec/tools/build_skill.py
 

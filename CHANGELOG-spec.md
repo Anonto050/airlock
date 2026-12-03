@@ -73,3 +73,11 @@ Append-only. WP-M logs contract changes; WP-A logs PROFILE/spec changes (plan §
 - `spec/tools/validate_vectors.py` also validates `eval/fuzz/found/ncj/` (133 vectors; WP-D #5). Total 394, 0 problems.
   Not done: adding them to `airlock_conform.differential.load_corpus` (it would change the pinned MA2 corpus and Fig. 2).
 - WP-E #6 (edits in `py/airlock_adopt/`: linter vocabulary, `baseline` flag, `measure.py`): approved, see decisions.
+- Untrusted tool providers (2026-12-02; additive): PROFILE **Appendix D, optional extension X-PIN** (pinned tool
+  definitions). New deny code `TOOL_DEFINITION_CHANGED` (api.DenyCode, vector/effect-log/error schemas; the contract
+  test now expects 21 codes); new decision-row op `observe` and fields `tool_pin`, `tool_digests`, `manifest_digest`;
+  additive bundle steps `observe_manifest`, `tool_output`, `propose`. No 1.0 rule, vector or decision changes; a
+  gateway that never receives a provider manifest decides exactly as before (the start_task row gains two fields).
+  Vectors: `spec/vectors/x-provider/` (11, outside `public/`, so the clean-room skill stays 1.0) and
+  `spec/vectors/x-forge/` (8, PROFILE 1.0 only); generator `spec/tools/build_untrusted.py`.
+  Linter: `airlock_adopt.lint_provider` (lint() and the lint40 numbers unchanged). Notes: docs-dev/untrusted_providers.md.

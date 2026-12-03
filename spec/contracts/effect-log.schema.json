@@ -192,7 +192,8 @@
             "ingest",
             "mint",
             "call",
-            "flow"
+            "flow",
+            "observe"
           ]
         },
         "admitted": {
@@ -224,7 +225,8 @@
                 "AIRLOCK_MANIFEST_MISMATCH",
                 "AIRLOCK_DOWNGRADE",
                 "AIRLOCK_CRIT_UNKNOWN",
-                "AIRLOCK_DO_NOT_FORWARD"
+                "AIRLOCK_DO_NOT_FORWARD",
+                "TOOL_DEFINITION_CHANGED"
               ]
             }
           ]
@@ -290,6 +292,33 @@
         },
         "label": {
           "$ref": "#/$defs/label"
+        },
+        "tool_pin": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "X-PIN (PROFILE Appendix D): start_task row; digest of the template tools' deployer definitions"
+        },
+        "tool_digests": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "description": "X-PIN: start_task row; per template tool, the digest of its provider view (null: no deployer annotation)"
+        },
+        "manifest_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "X-PIN: observe row; digest of the presented manifest's provider view"
         }
       }
     }

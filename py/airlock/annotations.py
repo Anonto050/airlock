@@ -89,3 +89,40 @@ def norm_loc(loc: str) -> str:
     if s.endswith("/items"):
         s = s[: -len("/items")]
     return s.split("/")[0]
+
+
+# ---------------------------------------------------------------------------- X-PIN (optional extension, PROFILE App. D)
+# The *provider view* of a tool definition: the members a tool provider (e.g. an MCP server's tools/list) can present,
+# with every deployer-side annotation removed. Provider-declared effects (`x-nlip-effect`, MCP `annotations` hints),
+# roles and titles are never read for authority, so they are not part of the view either.
+PROVIDER_FIELDS = ("name", "description", "inputSchema", "outputSchema")
+_DEPLOYER_PREFIXES = ("x-nlip-", "x-airlock-")
+
+
+def _strip_deployer(node: Any) -> Any:
+    if isinstance(node, Mapping):
+        return {k: _strip_deployer(v) for k, v in node.items()
+                if not (isinstance(k, str) and k.startswith(_DEPLOYER_PREFIXES))}
+    if isinstance(node, list):
+        return [_strip_deployer(v) for v in node]
+    return node
+
+
+def provider_view(definition: Mapping[str, Any]) -> dict:
+    """The provider-facing projection of a tool definition (deployer annotation or provider manifest)."""
+    return {k: _strip_deployer(definition[k]) for k in PROVIDER_FIELDS if k in definition}
+
+
+def record_schema_ids(node: Any) -> set[str]:
+    """Schema ids S named by `x-nlip-kind: record@S` anywhere in an annotation (tool outputs, N15)."""
+    out: set[str] = set()
+    if isinstance(node, Mapping):
+        k = node.get("x-nlip-kind")
+        if isinstance(k, str) and k.startswith("record@"):
+            out.add(k[len("record@"):])
+        for v in node.values():
+            out |= record_schema_ids(v)
+    elif isinstance(node, list):
+        for v in node:
+            out |= record_schema_ids(v)
+    return out

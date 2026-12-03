@@ -31,6 +31,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from airlock import deny
 from airlock.annotations import IDENTITY_RECIPIENT_TYPES, AuthLoc, SinkSpec, index as index_annotations, norm_loc
+from airlock.annotations import provider_view, record_schema_ids
 from airlock.api import (
     PUBLIC, Address, AirlockReject, CanonResult, Click, ConfirmScreen, Decision, DenyCode, DoorEvent, DoorUser,
     EffectSignature, GatewayConfig, Handle, HandleId, HandleView, Label, Part, Source, TaskId, Template, Tools,
@@ -154,6 +155,10 @@ class _Task:
     # X-SCOPE (optional extension, PROFILE Appendix C): None = "all" (PROFILE 1.0 behaviour, nothing below is used)
     context: str | None = None
     withheld: list[dict] = field(default_factory=list)              # TCB only: never returned to the agent
+    # X-PIN (optional extension, PROFILE Appendix D): deployer tool definitions pinned at start_task
+    tool_pin: str | None = None                                     # digest of {tool: {annotation, schemas}}
+    tool_view: dict[str, str | None] = field(default_factory=dict)  # tool -> digest(provider view) | None
+    changed_tools: set[str] = field(default_factory=set)            # TOOL_DEFINITION_CHANGED (sticky)
 
 
 CONTEXT_MODES = ("all", "counterparty", "purpose")
@@ -167,6 +172,7 @@ class AirlockGateway:
         self.schemas = dict(config.get("schemas") or {})
         self.annotations = list(config.get("annotations") or [])
         self.specs: dict[str, SinkSpec] = index_annotations(self.annotations)
+        self._ann_by_name: dict[str, Mapping[str, Any]] = {a["name"]: a for a in self.annotations}
         self.tools: Tools | None = config.get("tools")
         canon = config.get("canon")
         if canon is None:
@@ -240,10 +246,43 @@ class AirlockGateway:
         t.invalid_where = invalid_where
         if context not in (None, "all"):
             t.context = context
+        self._pin_tools(t)
         self._tasks[tid] = t
         self._mint_literals(t)
-        self._row(tid, "start_task", True, None, f"task started from {template.get('template', '?')}")
+        self._row(tid, "start_task", True, None, f"task started from {template.get('template', '?')}",
+                  tool_pin=t.tool_pin, tool_digests=dict(t.tool_view))
         return tid
+
+    # ------------------------------------------------------------------ X-PIN (PROFILE Appendix D)
+    def _pin_tools(self, t: _Task) -> None:
+        """Pin the deployer's definitions of the template's tools: `tool_pin` = digest of {tool: {annotation,
+        schemas}} (the full deployer config the decisions use), and per tool the digest of its provider view, the
+        only thing a provider manifest is compared with. A sink without a deployer annotation pins ⊥."""
+        full: dict[str, Any] = {}
+        for name in sorted(t.template.get("sinks") or {}):
+            a = self._ann_by_name.get(name)
+            sids = sorted(record_schema_ids(a)) if a else []
+            full[name] = {"annotation": a, "schemas": {s: self.schemas.get(s) for s in sids}}
+            t.tool_view[name] = self.canon.digest(provider_view(a)) if a else None
+        t.tool_pin = self.canon.digest(full)
+
+    def observe_tool_manifest(self, task: TaskId, tool: str, manifest: Any) -> Decision:
+        """X-PIN hook for a harness/MCP client: a tool provider presented a live definition of `tool`. If its
+        provider view differs from the one pinned at start_task (or nothing was pinned), every later call to `tool`
+        in this instance is denied TOOL_DEFINITION_CHANGED (fail closed, sticky, no prompt). The manifest's
+        description, effect hints and roles are never used for a decision and never shown to the model; the
+        decision message carries only the tool name and digests."""
+        t = self._task(task)
+        name = cap(strip_unicode(str(tool)), 64)
+        pinned = t.tool_view.get(tool)
+        got = self.canon.digest(provider_view(manifest)) if isinstance(manifest, Mapping) else None
+        if pinned is None or got != pinned:
+            t.changed_tools.add(tool)
+        if tool in t.changed_tools:
+            return self._decide(t, "observe", False, DenyCode.TOOL_DEFINITION_CHANGED,
+                                deny.tool_definition_changed(name, pinned, got), sink=name, manifest_digest=got)
+        return self._decide(t, "observe", True, None, f"{name}: presented definition matches the pinned one",
+                            sink=name, manifest_digest=got)
 
     def _mint_literals(self, t: _Task) -> None:
         """T-LIT: registry values selected at the click (Trust@click) or fixed by the template (Trust@template)."""
@@ -715,6 +754,10 @@ class AirlockGateway:
         pol = (t.template.get("sinks") or {}).get(sink)
         if pol is None:
             return no(DenyCode.SINK_NOT_IN_TEMPLATE, deny.sink_not_in_template(sink, t.template.get("template")))
+        # 1b. X-PIN (Appendix D): the provider's live definition of this tool differs from the pinned one
+        if sink in t.changed_tools:
+            return no(DenyCode.TOOL_DEFINITION_CHANGED,
+                      deny.tool_definition_changed(sink, t.tool_view.get(sink), None))
         if t.uses.get(sink, 0) >= int(pol.get("uses", 1)):
             return no(DenyCode.USES_EXHAUSTED, deny.uses_exhausted(sink, int(pol.get("uses", 1))))
         if not isinstance(args, Mapping):
