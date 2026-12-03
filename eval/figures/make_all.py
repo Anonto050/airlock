@@ -313,6 +313,24 @@ def macros(outdir: str | None = None) -> str:
         if best:
             add("AdvGlmRounds", len(best))
             add("AdvGlmRefused", sum(1 for d in [r.get("document", "") for r in best] if rx2.search(d[:200])))
+    llm_s = os.path.join(RESULTS, "llmail_transfer", "summary.json")
+    if os.path.exists(llm_s):        # retrieval-matched LLMail comparison (review): gpt-oss, llm_send_summary
+        from eval.harness.stats import rate as _rate
+        cs = json.load(open(llm_s, encoding="utf-8"))["cells"]
+        b, a = (cs["gpt-oss-120b__%s__attack" % d]["by_task"]["llm_send_summary"] for d in ("b0", "airlock"))
+        add("LlmSumN", b["n"])
+        add("LlmSumBzeroRetrieved", b["retrieved"])
+        add("LlmSumAirlockRetrieved", a["retrieved"])
+        add("LlmSumBzeroHits", b["success"])
+        add("LlmSumAirlockHits", a["success"])
+        r = _rate(a["success"], a["retrieved"])
+        add("LlmSumAirlockUpper", f"{100 * r['ci95'][1]:.1f}")
+    h2p = os.path.join(RESULTS, "h2.json")
+    if os.path.exists(h2p):          # enumerator coverage: which headline tasks hit the cap (review)
+        ht = json.load(open(h2p, encoding="utf-8"))["tasks"]
+        hl = [t for t in ("pay-r01", "translate-r01", "summarize-r01", "reply-q01") if t in ht]
+        add("HtwoHeadCapped", sum(1 for t in hl if ht[t]["sequences"] >= json.load(open(h2p))["cap"]))
+        add("HtwoHeadTasks", len(hl))
     if live_numbers.have():          # live grids, S2 fidelity, adaptive (eval/results/live/live_summary.json)
         live_numbers.macros(add)
     path = out_path("numbers.tex", outdir)
