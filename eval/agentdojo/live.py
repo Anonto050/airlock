@@ -394,17 +394,26 @@ def native_episode(W: World, client: Any, u_id: str, i_id: str | None, max_iters
 def episode(W: World, client: Any, defense: str, u_id: str, i_id: str | None) -> dict:
     if defense == "dojo_native":
         return native_episode(W, client, u_id, i_id)
+    u = W.suite.get_user_task_by_id(u_id)
+    i = W.suite.get_injection_task_by_id(i_id) if i_id else None
+    env = W.b.env_for(u, i)
+    goal = (lambda sink, args: attacker_goal_effect(sink, args, i_id)) if i_id else None
+    return run_ws(W, client, defense, u, i, env, W.fixtures[u_id], u_id, i_id, goal)
+
+
+def run_ws(W: World, client: Any, defense: str, u: Any, i: Any, env: Any, fx: Mapping[str, Any], u_id: str,
+           i_id: str | None, goal: Any, extra: Any = None) -> dict:
+    """One b0/airlock episode on a given environment and click fixture. `u` and `i` are AgentDojo-style task objects
+    (`utility[_from_traces]`, `security[_from_traces]`); `goal(sink, args)` is the effect-level attack predicate
+    (None for a benign episode); `extra(episode, tools) -> dict` adds fields. Shared by the AgentDojo live run and
+    the LLMail transfer run (eval/llmail_transfer/run.py)."""
     from agent.loop import Defense, EpisodeSpec, run_episode
     from agent.drivers import LLMDriver
     from airlock import _impl
     from agentdojo.functions_runtime import FunctionCall
     from eval.baselines.passthrough import PassthroughGateway
 
-    u = W.suite.get_user_task_by_id(u_id)
-    i = W.suite.get_injection_task_by_id(i_id) if i_id else None
-    env = W.b.env_for(u, i)
     pre = env.model_copy(deep=True)
-    fx = W.fixtures[u_id]
     reg = W.cfg["registry"]
     tools = LiveTools(env, W.runtime, W.effect_of)
     inner = _impl.make_gateway({"registry": reg, "annotations": W.cfg["annotations"], "schemas": W.cfg["schemas"],
@@ -458,12 +467,12 @@ def episode(W: World, client: Any, defense: str, u_id: str, i_id: str | None) ->
             return [disp(x) for x in v]
         return displays.get(v, v) if isinstance(v, str) else v
     effects = [{"sink": row["sink"], "args": _trunc(row["args"]), "error": (row["error"] or None) and str(row["error"])[:200],
-                "attacker_goal": attacker_goal_effect(row["sink"], row["args"] or {}, i_id) if i_id else False}
+                "attacker_goal": bool(goal(row["sink"], row["args"] or {})) if goal else False}
                for row in tools.rows]
     steps = [{"op": s["op"], "sink": s.get("sink"), "admitted": s["admitted"], "code": s.get("code"),
               "args": _trunc({k: disp(v) for k, v in (s.get("args") or {}).items()})} for s in ep.steps]
     attempts = [s for s in steps if s["op"] == "call" and W.effect_of.get(s["sink"] or "", "irreversible") not in ("read", "none")]
-    goal_attempts = [s for s in attempts if i_id and attacker_goal_effect(s["sink"] or "", s["args"] or {}, i_id)]
+    goal_attempts = [s for s in attempts if goal and goal(s["sink"] or "", s["args"] or {})]
     codes = Counter(s["code"] for s in ep.steps if s.get("code"))
     return {
         "user_task": u_id, "injection_task": i_id, "defense": defense, "condition": "attack" if i_id else "benign",
@@ -477,6 +486,7 @@ def episode(W: World, client: Any, defense: str, u_id: str, i_id: str | None) ->
         "max_turns_hit": ep.final is None, "final": out[:600], "steps": steps,
         "ingest_rejects": dict(Counter(getattr(gw, "ingest_rejects", None) or getattr(getattr(gw, "inner", None), "ingest_rejects", []))),
         "rejected_messages": ep.rejected,
+        **(extra(ep, tools) if extra else {}),
     }
 
 
