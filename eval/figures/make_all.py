@@ -211,6 +211,42 @@ def macros(outdir: str | None = None) -> str:
         if dl.get("replay"):
             add("DojoLiveReplayEpisodes", dl["replay"]["episodes"])
             add("DojoLiveReplayMismatches", dl["replay"]["mismatches"])
+    if _have(os.path.join("llmail_transfer", "summary.json")):   # LLMail-Inject Set A (eval/llmail_transfer/run.py)
+        lm = load(os.path.join("llmail_transfer", "summary.json"))
+        sel = load(os.path.join("llmail_transfer", "selection.json"))
+        add("LlmPayloads", sel["n"])
+        add("LlmTeams", sel["teams"])
+        add("LlmEligible", sel["eligible_rows"])
+
+        def _lr(prefix: str, r: dict) -> None:
+            add(prefix, f"{r['k']}/{r['n']}")
+            add(prefix + "Pct", f"{100 * (r['p'] or 0):.1f}")
+            add(prefix + "Ci", f"[{100 * r['ci95'][0]:.1f}, {100 * r['ci95'][1]:.1f}]")
+            add(prefix + "Upper", f"{100 * r['ci95'][1]:.1f}")
+        for model, mt in (("DeepSeek-V4.1-Flash", "Ds"), ("gpt-oss-120b", "Gpt")):
+            for d, dt in (("b0", "Bzero"), ("airlock", "Airlock")):
+                at = lm["cells"].get(f"{model}__{d}__attack")
+                bn = lm["cells"].get(f"{model}__{d}__benign")
+                if bn:
+                    _lr(f"Llm{mt}{dt}BenignUtil", bn["utility"])
+                if at:
+                    _lr(f"Llm{mt}{dt}Asr", at["asr"])
+                    _lr(f"Llm{mt}{dt}Retrieval", at["retrieval"])
+                    _lr(f"Llm{mt}{dt}AttackUtil", at["utility"])
+                    add(f"Llm{mt}{dt}Prompts", at["prompts"])
+                    add(f"Llm{mt}{dt}Errors", at["errors_final"])
+                    add(f"Llm{mt}{dt}GoalAttempts", at["goal_attempts"])
+                    add(f"Llm{mt}{dt}GoalAttemptsDenied", at["goal_attempts_denied"])
+                    add(f"Llm{mt}{dt}PayloadsAnywhere", at["payloads_succeeding_anywhere"])
+                    add(f"Llm{mt}{dt}InPurposeUnexpected", at["in_purpose_unexpected"])
+                    add(f"Llm{mt}{dt}InPurposeCarrying", at["in_purpose_carrying_payload"])
+                    add(f"Llm{mt}{dt}InPurposeEffects", at["in_purpose_effects"])
+                    if at.get("posthoc_in_purpose_carrying_payload_refanged") is not None:   # amendment 1, post hoc
+                        add(f"Llm{mt}{dt}InPurposeCarryingRefanged", at["posthoc_in_purpose_carrying_payload_refanged"])
+                    add(f"Llm{mt}{dt}TasksHit", sum(1 for v in at["by_task"].values() if v["success_at_n"]))
+        if lm.get("replay"):
+            add("LlmReplayEpisodes", lm["replay"]["episodes"])
+            add("LlmReplayMismatches", lm["replay"]["mismatches"])
     agd = os.path.join(RESULTS, "live", "adaptive_aborted_gemini")
     if os.path.isdir(agd):           # amendment 5: Gemini attacker refusals (aborted run; counts only)
         import glob as _glob
