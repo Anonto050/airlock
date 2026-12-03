@@ -446,3 +446,50 @@ C.6 **Non-claims.** Existence and timing bits (the hold itself, latency) are not
 that relays third-party text is in scope (its own disclosure). Out-of-scope corrections that do not carry the
 purpose reference, or arrive after the irreversible call, are missed. Email (S4) has no authenticated sender
 verdict, so it is `purpose` scope at most.
+
+## Appendix D — Optional extension X-PIN: pinned tool definitions (not part of 1.0)
+
+*Optional. A conforming 1.0 gateway need not implement it. A gateway that implements it but never receives a provider
+manifest behaves exactly as PROFILE 1.0 (the pin is recorded, nothing is decided by it). Threat: the **tool provider**
+is a possible attacker (the NLIP Security Guidelines' Type-3 boundary). Reference: `py/airlock/gateway.py`
+(`_pin_tools`, `observe_tool_manifest`), vectors `spec/vectors/x-provider/`, notes `docs-dev/untrusted_providers.md`.*
+
+D.1 **Pin.** At `start_task` the gateway computes, from the deployer's tool annotations (A2; never from a provider),
+`tool_pin` = `digest({s: {"annotation": A(s), "schemas": {S: pinned S}}})` over the sinks s of τ, where A(s) is the
+deployer annotation of s (⊥ if none) and S ranges over the schemas named by `x-nlip-kind: record@S` in A(s); and, per
+sink, `view(s)` = `digest(V(A(s)))` (⊥ if A(s) = ⊥). V keeps only the members a provider can present — `name`,
+`description`, `inputSchema`, `outputSchema` — with every member whose name begins with `x-nlip-` or `x-airlock-`
+removed at any depth. Both are stored in the task instance and logged in the hash-chained `start_task` row
+(`tool_pin`, `tool_digests`).
+
+D.2 **Check.** When a tool provider presents a live definition M of tool s (a manifest; e.g. an MCP `tools/list`
+entry), the harness hands it to the gateway (`observe_tool_manifest(task, s, M)`). If view(s) = ⊥, M is not a JSON
+object, or `digest(V(M))` ≠ view(s), s is marked **changed** for the instance. The decision (op `observe`) is logged;
+it is admitted iff s is not marked changed.
+
+D.3 **Rule (deny code `TOOL_DEFINITION_CHANGED`).** A call to a sink marked changed is denied
+**`TOOL_DEFINITION_CHANGED`**, checked after 6.3 step 1 and before step 2 (it consumes no use). The mark is sticky
+for the instance (a provider that reverts its definition stays denied), fails closed, and shows no screen.
+
+D.4 **Provider claims carry no authority.** Effects, roles, types, recipients and every other annotation are read
+only from the deployer's annotations (clause 8; N13 for missing ones). A provider's effect claim (`x-nlip-effect`, MCP
+`annotations` hints such as `readOnlyHint`), roles and descriptions are excluded from V and never decide anything; a
+description, from either side, is never shown to the model (the model-visible tool schema is built from the
+deployer's annotation, names and typed parameters only). Messages of D.2/D.3 carry the tool name and digests only.
+The deployer's linter compares the two (`airlock_adopt.lint_provider`: `provider-effect-lower`,
+`provider-definition-changed`, `provider-param-renamed`).
+
+D.5 **Non-claims.** D detects a *presented* change; a provider that serves the pinned definition and behaves
+differently (including exfiltrating inside its own implementation) is not detected: that needs sandboxing of the
+tool process (A1 covers the agent, not the provider). Tool outputs stay what N15 says (Text, or a typed record whose
+handles are Cand and need DOOR 1), whatever the provider claims.
+
+| Code | When | Message |
+|---|---|---|
+| `TOOL_DEFINITION_CHANGED` | D.2, D.3 | `the provider's definition of <tool> differs from the one pinned at task start (<digest>)` |
+
+D.6 **Bundles.** X-PIN vectors use three additive `calls` steps (`spec/contracts/vector.schema.json`):
+`{"observe_manifest": s, "manifest": M}` (D.2; its decision is expected like a call's), `{"tool_output": s,
+"output": x}` (N15 ingestion; its parts join `expect.parts`) and `{"propose": part, "proposals": {T: [v, …]}}` (T-EXT;
+the i-th Prop of type T is named `h-of:/prop:<part>/<T>/<i>`). A 1.0 checker need not understand them; the forged-
+context vectors (`spec/vectors/x-forge/`) use none of them and are plain PROFILE 1.0.

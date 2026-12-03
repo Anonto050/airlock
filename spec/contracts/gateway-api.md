@@ -58,6 +58,10 @@ Call semantics:
 - `HandleView.msg_id` (WP-E) is the message a handle was minted from (`None` for click/template literals). It is
   untrusted sender text, stripped of invisible characters (Unicode tag, bidi, zero-width) and capped at 64 characters
   in the view (merge M2); the gateway's own binding uses the unmodified id.
+- X-PIN (optional, PROFILE Appendix D; additive, not in the `api.Gateway` protocol): the real gateway pins the
+  template tools' deployer definitions at `start_task` (row fields `tool_pin`, `tool_digests`) and offers
+  `observe_tool_manifest(task, tool, manifest) -> Decision` (op `observe`). A changed or unpinned definition makes
+  every later call of that tool `TOOL_DEFINITION_CHANGED` (the 21st deny code; sticky; no screen).
 
 ### Knock-out flags (`GatewayConfig.flags`, necessity matrix C9)
 

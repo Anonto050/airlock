@@ -103,3 +103,10 @@ def binding_void() -> str:
 
 def halted(code: DenyCode) -> str:
     return f"DENY {code.value}: this task did not start (purpose attribution differs from the selected vendor)"
+
+
+def tool_definition_changed(tool: str, pinned: str | None, got: str | None) -> str:
+    """X-PIN (PROFILE Appendix D): built from the tool name and digests only, never from provider text."""
+    seen = f" (presented {got})" if got else ""
+    return (f"DENY TOOL_DEFINITION_CHANGED: the provider's definition of {tool} differs from the one pinned at task "
+            f"start ({pinned or 'none pinned'}){seen}; every call to {tool} in this task is refused. Do not retry.")

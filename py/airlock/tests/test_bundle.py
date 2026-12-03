@@ -11,7 +11,9 @@ from services.tools import make_tools
 
 ROOT = Path(__file__).resolve().parents[3]
 FILES = [ROOT / "spec/contracts/examples/vector-bundle.example.json"] + sorted(
-    p for p in (ROOT / "spec/vectors/public").rglob("*.json") if '"bundle"' in p.read_text(encoding="utf-8"))
+    p for p in (ROOT / "spec/vectors/public").rglob("*.json") if '"bundle"' in p.read_text(encoding="utf-8")) + sorted(
+    (ROOT / "spec/vectors/x-provider").rglob("*.json")) + sorted(   # X-PIN / untrusted-provider set (optional extension)
+    (ROOT / "spec/vectors/x-forge").rglob("*.json"))      # forged context (PROFILE 1.0 only)
 
 
 class Refuse:
@@ -36,17 +38,32 @@ def run_bundle(vec, flags=None):
         ingest = e.code.value
         return parts, ingest, {}, tools
 
+    props: dict[str, str] = {}      # untrusted-provider steps: h-of:/prop:<part>/<T>/<i> -> Prop handle id
+
     def resolve(v):
         if isinstance(v, list):
             return [resolve(x) for x in v]
         if isinstance(v, dict) and set(v) == {"$handle"} and str(v["$handle"]).startswith("h-of:"):
             ref = v["$handle"].removeprefix("h-of:")
+            if ref in props:
+                return {"$handle": props[ref]}
             return {"$handle": next((h.id for h in gw.handles(task) if h.ref == ref), v["$handle"])}
         return v
     decisions = {}
     for step in b.get("calls", []):
         if "mint" in step:
             d = gw.mint(task, resolve({"$handle": step["mint"]})["$handle"], step["policy"])
+        elif "observe_manifest" in step:        # X-PIN (PROFILE Appendix D): the provider presents a manifest
+            d = gw.observe_tool_manifest(task, step["observe_manifest"], step["manifest"])
+        elif "tool_output" in step:             # N15: a provider's output, ingested as tool:<name> parts
+            parts += gw.ingest_tool_output(task, step["tool_output"], step["output"])
+            continue
+        elif "propose" in step:                 # T-EXT: extractor proposals are Prop handles
+            views = gw.propose(task, step["propose"], step["proposals"])
+            refs = [f"/prop:{step['propose']}/{typ}/{i}" for typ, vals in step["proposals"].items()
+                    for i, _ in enumerate(vals if isinstance(vals, list) else [vals])]
+            props.update(zip(refs, (h.id for h in views)))
+            continue
         else:
             d = gw.call(task, step["sink"], {k: resolve(v) for k, v in step.get("args", {}).items()})
         decisions[step["k"]] = d

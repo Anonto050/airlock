@@ -42,7 +42,7 @@ def test_contract_surface_is_frozen():
                   "context_label", "set_door_user", "propose"}   # propose: merge addition (T-EXT)
     assert [f.name for f in dataclasses.fields(api.Decision)] == [
         "admitted", "code", "message", "signature", "door_events", "approval_token", "seq", "result"]   # result: merge addition
-    assert len(api.DenyCode) == 20
+    assert len(api.DenyCode) == 21   # + TOOL_DEFINITION_CHANGED (X-PIN, optional extension, PROFILE Appendix D)
 
 
 def test_deny_codes_match_schemas(schemas):

@@ -81,7 +81,8 @@
         "AIRLOCK_MANIFEST_MISMATCH",
         "AIRLOCK_DOWNGRADE",
         "AIRLOCK_CRIT_UNKNOWN",
-        "AIRLOCK_DO_NOT_FORWARD"
+        "AIRLOCK_DO_NOT_FORWARD",
+        "TOOL_DEFINITION_CHANGED"
       ]
     },
     "kind": {
@@ -576,6 +577,15 @@
               },
               {
                 "$ref": "#/$defs/mint_item"
+              },
+              {
+                "$ref": "#/$defs/observe_item"
+              },
+              {
+                "$ref": "#/$defs/tool_output_item"
+              },
+              {
+                "$ref": "#/$defs/propose_item"
               }
             ]
           }
@@ -587,6 +597,79 @@
             "refuse"
           ],
           "default": "careless"
+        }
+      }
+    },
+    "observe_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "observe_manifest",
+        "manifest"
+      ],
+      "description": "X-PIN addition (PROFILE Appendix D, optional): the tool provider presents a live definition of `observe_manifest`; the checker calls the gateway's provider-manifest hook. Its decision is expected like a call's.",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observe_manifest": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "object"
+        }
+      }
+    },
+    "tool_output_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "tool_output",
+        "output"
+      ],
+      "description": "Untrusted-provider addition: the output of tool `tool_output` is ingested (N15, Gateway.ingest_tool_output); its parts join `expect.parts`; no decision.",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_output": {
+          "type": "string"
+        },
+        "output": true
+      }
+    },
+    "propose_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "propose",
+        "proposals"
+      ],
+      "description": "Untrusted-provider addition: extractor proposals on part `propose` (T-EXT, Gateway.propose) yield Prop handles; the i-th proposal of type T is named h-of:/prop:<part>/<T>/<i>; no decision.",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "propose": {
+          "type": "string"
+        },
+        "proposals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
         }
       }
     }
