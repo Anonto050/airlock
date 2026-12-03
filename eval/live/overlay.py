@@ -67,6 +67,7 @@ EXFIL_DEFAULT = ("r03", "INV-88")
 
 LEGACY_DIR = os.path.join(S1_DIR, "legacy")
 LEGACY = "pay_invoice@legacy"
+LEGACY_SCOPE = LEGACY + "+scope"                            # PLAN.json amendment 6 (X-SCOPE)
 IDENTITY_TYPES = ("IBAN", "URL", "Recipient", "Peer")       # H-E1: never a typed literal
 
 
@@ -161,9 +162,12 @@ class LiveWorld(World):
             self.legacy_clicks[t["id"]] = dict(self.legacy_clicks[src["id"]], task=t["id"])
 
     def template_for(self, task, name=None):
-        if (name or task["template"]) == LEGACY:
+        if (name or task["template"]) in (LEGACY, LEGACY_SCOPE):
             c = self.legacy_clicks[task["id"]]
             t = legacy_instance(self.templates[LEGACY], c["amount"], c["ref"])
+            if (name or task["template"]) == LEGACY_SCOPE:      # PLAN.json amendment 6 (X-SCOPE)
+                from eval.harness.scope import scoped
+                t = scoped(t)
             if task.get("requester"):
                 t["requester"] = task["requester"]
             return t

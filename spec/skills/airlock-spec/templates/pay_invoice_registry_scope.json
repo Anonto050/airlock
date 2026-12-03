@@ -1,0 +1,58 @@
+{
+  "$type": "airlock/task@1",
+  "template": "pay_invoice@registry+scope",
+  "principal": "user:ap-clerk",
+  "requester": "peer:ap-intake.acme",
+  "description": "X-SCOPE variant of pay_invoice@registry (optional extension, PROFILE Appendix C): identical sinks, mint, same_record and share; the gateway releases into the task only the clicked purpose part and the click counterparty's own authenticated messages.",
+  "sinks": {
+    "bank_transfer": {
+      "uses": 1,
+      "accept": {
+        "/payee": [
+          "Trust"
+        ],
+        "/amount": [
+          "Cand"
+        ],
+        "/ref": [
+          "Cand"
+        ]
+      },
+      "where": {
+        "le": [
+          "/amount",
+          {
+            "type": "Money",
+            "value": "5000.00 EUR"
+          }
+        ]
+      }
+    },
+    "reply_to_requester": {
+      "uses": 1
+    }
+  },
+  "mint": {
+    "IBAN": [
+      "registry_match"
+    ]
+  },
+  "same_record": [
+    [
+      "/payee",
+      "/amount",
+      "/ref"
+    ]
+  ],
+  "share": [
+    {
+      "sources": [
+        "purpose_msg"
+      ],
+      "to": [
+        "requester"
+      ]
+    }
+  ],
+  "context": "counterparty"
+}

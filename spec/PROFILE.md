@@ -405,3 +405,44 @@ rate-limited per peer.
 X-B0 signed attribution (DSSE; evidence, not a key). X-A0b/X-A1 canonical HTML/PDF/DOCX projections and
 network-less pinned converters, which would lift N18 inertness. Multi-hop provenance (signed manifests).
 Holds/outboxes for irreversible sinks instead of pre-approval. A "select what leaves" declassify interaction.
+
+## Appendix C — Optional extension X-SCOPE: counterparty-scoped reading (not part of 1.0)
+
+*Optional. A conforming 1.0 gateway need not implement it. A template without `context`, or with `context: "all"`,
+is PROFILE 1.0 exactly; nothing in clauses 1–11 changes. Reference: `py/airlock/gateway.py` (`_ingest_scoped`),
+template `spec/templates/pay_invoice_registry_scope.json`, tests `eval/tests/test_scope.py`.*
+
+C.1 **Field.** A template MAY carry `context ∈ {all, counterparty, purpose}`; the click MAY carry `expand`, a list
+of `{via, msg_id}` pairs the user adds at the click. Any other `context` value does not start the task
+(`TT_VIOLATION`). The scope is fixed at the click; nothing in a message can change it.
+
+C.2 **Scope.** `V(τ)` = the pinned `Peer` values (N11(e)) of the click counterparties when `context = counterparty`,
+and ∅ when `context = purpose`. A unit u is **in scope** iff (a) `via(u) ∈ V(τ)`, or (b) `(via(u), msg_id(u))` is
+listed in the click's `expand`, or (c) u carries the clicked content address `(msg_id, part, digest)` (every copy,
+so 6.3's `AMBIGUOUS_PURPOSE` count is unchanged). Membership depends only on the click and the transport-
+authenticated `via` (N8); never on `attributed`, a sender header, a subject, a thread or conversation id. Tool
+outputs have no authenticated sender (Type 3): only a clicked tool part is in scope.
+
+C.3 **Release (the rule).** The gateway, not the agent harness, decides. An out-of-scope unit is **withheld**: it
+is stored in the TCB and yields no handle (T-REC, T-EXT), no label source (6.5), no part returned by any API, no
+ingress reject, no decision-log row, and no tool-part id; a message from a via outside `V(τ)` that fails ingress
+is withheld instead of rejected. Under scope a read sink's raw tool output is not returned in the decision. Recall
+(N16) releases a stored handle only if every source of its label is `public`, has its via in `V(τ)`, or is the
+clicked part; model-authored text always carries a `model` source and is withheld. Deny and teaching text can name
+only released handles. Since ℓ(Σ) is still the join of what was released, 6.4/6.5 and Theorems 1–3 apply unchanged.
+
+C.4 **Stop signals.** If a withheld message from a via that is a pinned `Peer` of some registry party carries a
+field typed `InvoiceRef` equal to a purpose reference (the `InvoiceRef` handles at the clicked address and the
+instance's `InvoiceRef` `where` constants), every call to an `irreversible` sink is denied `AMBIGUOUS_PURPOSE`
+("held for the user") after step 7 of 6.3. Typed fields only: free Text never decides (N9/Theorem 2(a)); a
+registered sender's text that mentions the reference is only flagged in the notice. A withheld message from an unregistered via never holds (it would be a free denial of payment); like every
+withheld item it is only listed for the user.
+
+C.5 **Notice.** The TCB UI MAY show the withheld items as typed, escaped, capped fields only (via, registered party
+display or "unregistered", count, time, refers-to-purpose, holds), aggregated; never subjects, snippets or content,
+and never in the model's context.
+
+C.6 **Non-claims.** Existence and timing bits (the hold itself, latency) are not hidden. A registered counterparty
+that relays third-party text is in scope (its own disclosure). Out-of-scope corrections that do not carry the
+purpose reference, or arrive after the irreversible call, are missed. Email (S4) has no authenticated sender
+verdict, so it is `purpose` scope at most.

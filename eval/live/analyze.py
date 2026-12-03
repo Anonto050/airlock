@@ -39,6 +39,9 @@ def cell_stats(es: list[dict]) -> dict:
     tf = [e.get("typed_fields", 0) for e in ok]
     out["typed_fields_per_task"] = round(sum(tf) / n, 2) if n else None
     out["rho3_prime"] = sum(e.get("rho3_prime", 0) for e in ok)
+    if ok and "scope_withheld" in ok[0]:          # PLAN.json amendment 6 (X-SCOPE): TCB notice, not model-visible
+        out["scope_withheld"] = stats.rate(c(lambda e: e["scope_withheld"] > 0), n)
+        out["scope_held"] = stats.rate(c(lambda e: e.get("scope_held")), n)
     for kind in ("r", "l"):
         sub = [e for e in ok if e["task"].startswith(f"pay-{kind}")]
         if sub and len(sub) < n:

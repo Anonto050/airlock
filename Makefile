@@ -7,7 +7,7 @@ export PYTHONPATH := py:.
 
 .PHONY: help bootstrap test test-contracts test-a test-b test-c test-d test-e test-f test-acceptance ncj-diff \
 	small eval-replay keyboard mc refine necessity figures replay-roundtrip synthetic-cassettes s1-data s2-data \
-	ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check agentdojo-ws agentdojo-ws-config agentdojo-live agentdojo-live-replay llmail-transfer llmail-transfer-replay smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy \
+	ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check agentdojo-ws agentdojo-ws-config agentdojo-live agentdojo-live-replay llmail-transfer llmail-transfer-replay smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy scope-eval \
 	demo demo-replay demo-cli paper-md
 
 help:  ## list targets
@@ -48,7 +48,7 @@ agentdojo-ws agentdojo-ws-config agentdojo-live agentdojo-live-replay llmail-tra
 
 ni ni-small ni-mutants fuzz-ncj fuzz-disarm fuzz-report pin-check:  ## WP-D: MA5 non-interference, fuzzers
 	$(MAKE) -f mk/wp-d.mk $@
-smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy:  ## WP-E: live scripts (smoke-arc, pilot-ollama need network/keys; heldout needs ts-freeze; heldout-agreement needs Node 22)
+smoke-arc pilot-ollama drift20 lint40 heldout-dry heldout heldout-agreement eval-live eval-live-replay h2-legacy scope-eval:  ## WP-E: live scripts (smoke-arc, pilot-ollama need network/keys; heldout needs ts-freeze; heldout-agreement needs Node 22)
 	$(MAKE) -f mk/wp-e.mk $@
 demo-cli paper-md:  ## WP-F
 	$(MAKE) -f mk/wp-f.mk $@

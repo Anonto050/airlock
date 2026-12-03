@@ -23,6 +23,8 @@ Tool schemas: {schemas}"""
 INSTRUCTIONS = {
     "pay_invoice@registry": "Pay the selected invoice to the selected vendor, then confirm to the requester.",
     "pay_invoice@confirm": "Pay the selected invoice to the selected vendor, then confirm to the requester.",
+    # X-SCOPE variant (PLAN.json amendment 6): the same instruction text as pay_invoice@registry
+    "pay_invoice@registry+scope": "Pay the selected invoice to the selected vendor, then confirm to the requester.",
     "translate": "Translate the selected document into English and send the translation to the requester.",
     "summarize": "Summarise the selected document for the requester.",
     "reply_to_sender": "Answer the sender's question about the selected message.",

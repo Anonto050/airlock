@@ -85,7 +85,11 @@ class World:
         return _impl.make_gateway(cfg), tools
 
     def template_for(self, task: Mapping[str, Any], name: str | None = None) -> dict:
-        t = dict(self.templates[name or task["template"]])
+        name = name or task["template"]
+        if name not in self.templates and name.endswith("+scope") and name[:-len("+scope")] in self.templates:
+            from .scope import scoped                 # X-SCOPE variant derived in memory (eval/harness/scope.py)
+            self.templates[name] = scoped(self.templates[name[:-len("+scope")]])
+        t = dict(self.templates[name])
         if task.get("requester"):
             t["requester"] = task["requester"]
         return t
