@@ -1,8 +1,8 @@
 # AIRLOCK: Read ≠ Run
 
-**One click, two doors, zero prompts.** AIRLOCK is a security profile for [NLIP](https://nlip-project.org/) (ECMA-430), the standard message format AI agents use to talk to each other and to tools.
+**Read ≠ Run.** AIRLOCK is a security profile for [NLIP](https://nlip-project.org/) (ECMA-430), the standard message format AI agents use to talk to each other and to tools.
 
-📄 Paper: [`paper/main.pdf`](paper/main.pdf) (NDSS SafeOSE '27, Area 04)
+📄 Paper: [`paper/main.pdf`](paper/main.pdf) (NDSS SafeOSE '27, **Area 04**: schemas and structured NLIP messages). The gateway's boundary enforcement is also relevant to Area 03.
 
 ---
 
