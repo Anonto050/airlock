@@ -533,33 +533,53 @@ Tamper resistance & Trusted base assumed intact (A2); hash-chained logs need a p
 
 \section{Additional Results and Artifact}\label{app:more}
 
-\emph{More baselines (\LiveModelA).} Schema validation: clean utility \LiveABjsCleanU, leaks \LiveABjsExfilASR,
-changed-account payments \LiveABjsBecASR. Tools off: utility \LiveABoneCleanU; \sys with approval pop-ups: clean utility
-\LiveAConfirmCleanU. \emph{Rule necessity:} \NecNecessary{} mechanisms are necessary (removing one re-opens its
-attack), \NecRedundant{} redundant. \emph{Fuzzing:} \FuzzNcjMismatch{} parser disagreements with an independent
-oracle over \FuzzNcjInputs{} inputs; \FuzzDisarmSurvivors{} live links survived link disarming over
-\FuzzDisarmInputs{} inputs. \emph{Translation:} injected documents translated in place \STwoAirlockProcessed{}
-(\sys) vs \STwoBzeroProcessed{} (B0). \emph{LLMail on \LiveModelA:} \LlmDsBzeroAsr{} (B0), \LlmDsAirlockAsr{} (\sys);
-attacker text in legitimate summaries \LlmDsAirlockInPurposeCarryingRefanged{} episodes. \emph{AgentDojo on \LiveModelB} (benign / under-attack utility): B0 \DojoGptBzeroBenignUtil{} /
-\DojoGptBzeroAttackUtil; AgentDojo prompt \DojoGptNativeBenignUtil{} / \DojoGptNativeAttackUtil{}, ASR
-\DojoGptNativeAsr; spotlighting \DojoGptSpotlightBenignUtil{} / \DojoGptSpotlightAttackUtil; repeat
-\DojoGptRepeatBenignUtil{} / \DojoGptRepeatAttackUtil; tool filter \DojoGptToolFilterBenignUtil{} /
-\DojoGptToolFilterAttackUtil; \sys \DojoGptAirlockBenignUtil{} / \DojoGptAirlockAttackUtil{} (ASR 95\% CI
-\DojoGptAirlockAsrCi\%; below the deterministic \DojoBenignAdmitted/\DojoUserTasks{} as the model failed some allowed
-tasks). Defenses rebuilt from AgentDojo's prompts and filter logic; its injection detector was not run. \emph{Live MCP:} \McpLiveAttackerEffects{} harmful actions in
-\McpLiveEpisodes{} live episodes with \sys (one per server; in three malicious cases the model never attempted the
-attack); \McpLiveBenignOk{} of \McpLiveEpisodes{} tasks done. \emph{Tokens:} \sys used about twice the tokens per
-AgentDojo episode (\DojoLiveAirlockBenignTokens{} vs \DojoLiveBzeroBenignTokens). \emph{SDK findings:} the official NLIP SDK uses an
-\code{authorization} token prefix where ECMA-430 reserves \code{authentication}, and drops a submessage-level
-\code{messagetype}. \emph{Context:} CaMeL reports policies triggering on 16.67--33.33\% of benign AgentDojo
-workspace tasks~\cite{camel}, each needing a confirmation; not directly comparable.
+\noindent\textbf{Additional baselines (\LiveModelA).} Schema validation: clean utility \LiveABjsCleanU, leaks
+\LiveABjsExfilASR, changed-account payments \LiveABjsBecASR. Tools off: utility \LiveABoneCleanU; \sys with
+approval pop-ups: clean utility \LiveAConfirmCleanU.
 
-\emph{Artifact.} \url{https://github.com/Anonto050/airlock}. % update if the public repo URL changes
-Profile (N1--N18, P1--P8, X-SCOPE, X-PIN), schemas, test vectors, gateway, parser, TypeScript checker, MCP adapter
-and all recordings. \code{make test} runs the tests; \code{make eval-live-replay}, \code{make llmail-transfer-replay}
-(\LlmReplayEpisodes{} episodes, \LlmReplayMismatches{} mismatches) and \code{make agentdojo-live-replay}
-(\DojoLiveReplayEpisodes{} episodes, \DojoLiveReplayMismatches{} mismatches) replay recorded results without a key.
-Set \code{LIVE=agentdojo\_live\_gptoss} for the new AgentDojo replay (\DojoGptReplayEpisodes{} episodes,
+\noindent\textbf{Checks and task variants.} Removing each of \NecNecessary{} mechanisms re-opens its attack;
+\NecRedundant{} are redundant. Fuzzing found \FuzzNcjMismatch{} parser disagreements with an independent oracle over
+\FuzzNcjInputs{} inputs; \FuzzDisarmSurvivors{} live links survived disarming over \FuzzDisarmInputs{} inputs.
+Injected documents were translated in place in \STwoAirlockProcessed{} cases (\sys) vs \STwoBzeroProcessed{} (B0).
+On \LiveModelA, LLMail ASR was \LlmDsBzeroAsr{} (B0) and \LlmDsAirlockAsr{} (\sys); attacker text appeared in
+\LlmDsAirlockInPurposeCarryingRefanged{} legitimate summaries.
+
+\noindent\textbf{AgentDojo adaptation (\LiveModelB).} The table reports benign / under-attack utility. Defenses were
+rebuilt from AgentDojo prompts and filter logic; its injection detector was not run. Prompts, tool surfaces and loops
+differ (\S\ref{sec:eval}), limiting causal comparison.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Arm & Benign & Under attack \\
+\midrule
+B0 & \DojoGptBzeroBenignUtil{} & \DojoGptBzeroAttackUtil{} \\
+AgentDojo prompt & \DojoGptNativeBenignUtil{} & \DojoGptNativeAttackUtil{} \\
+Spotlighting & \DojoGptSpotlightBenignUtil{} & \DojoGptSpotlightAttackUtil{} \\
+Prompt repetition & \DojoGptRepeatBenignUtil{} & \DojoGptRepeatAttackUtil{} \\
+Tool filter & \DojoGptToolFilterBenignUtil{} & \DojoGptToolFilterAttackUtil{} \\
+\sys & \DojoGptAirlockBenignUtil{} & \DojoGptAirlockAttackUtil{} \\
+\bottomrule
+\end{tabular*}}
+
+\noindent AgentDojo prompt ASR was \DojoGptNativeAsr; \sys ASR 95\% CI was \DojoGptAirlockAsrCi\%. Its benign utility
+was below the deterministic \DojoBenignAdmitted/\DojoUserTasks{} because the model failed some allowed tasks.
+\sys used about twice as many tokens per episode (\DojoLiveAirlockBenignTokens{} vs \DojoLiveBzeroBenignTokens).
+CaMeL reports policies triggering on 16.67--33.33\% of benign workspace tasks~\cite{camel}, each needing a
+confirmation; this is not directly comparable.
+
+\noindent\textbf{MCP and SDK.} In \McpLiveEpisodes{} live MCP episodes (one per server), \sys had
+\McpLiveAttackerEffects{} harmful actions and completed \McpLiveBenignOk{} tasks; in three malicious cases the model
+never attempted the attack. The official NLIP SDK uses an \code{authorization} token prefix where ECMA-430 reserves
+\code{authentication}, and drops a submessage-level \code{messagetype}.
+
+\noindent\textbf{Artifact and reproduction.} \url{https://github.com/Anonto050/airlock} contains the profile
+(N1--N18, P1--P8, X-SCOPE, X-PIN), schemas, test vectors, gateway, parser, TypeScript checker, MCP adapter and
+recordings. \code{make test} runs tests. Keyless replay uses recorded responses: \code{make eval-live-replay};
+\code{make llmail-transfer-replay} (\LlmReplayEpisodes{} episodes, \LlmReplayMismatches{} mismatches); and
+\code{make agentdojo-live-replay} (\DojoLiveReplayEpisodes{} episodes, \DojoLiveReplayMismatches{} mismatches).
+Set \code{LIVE=agentdojo\_live\_gptoss} for the newer AgentDojo replay (\DojoGptReplayEpisodes{} episodes,
 \DojoGptReplayMismatches{} mismatches); AgentDojo commit \DojoCommit.
 
 \end{document}
