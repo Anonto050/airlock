@@ -35,6 +35,7 @@ heldout-agreement:  ## frozen TS checker (ts-freeze, Node 22) vs Python referenc
 eval-live-replay:  ## keyless: re-run every committed live episode (grids A/B, S2, adaptive) from its cassettes, then re-aggregate
 	$(PY) -m eval.live.grid --grid A --replay --workers 4
 	@if [ -d eval/results/live/gridB ]; then $(PY) -m eval.live.grid --grid B --replay --workers 4; fi
+	@for g in AXL BXL; do if [ -d eval/results/live/grid$$g ]; then $(PY) -m eval.live.grid --grid $$g --replay --workers 4 || exit 1; fi; done
 	$(PY) -m eval.live.s2_fidelity --replay
 	@if [ -d eval/results/live/adaptive ]; then $(PY) -m eval.live.adaptive --replay; fi
 	$(PY) -m eval.live.analyze
