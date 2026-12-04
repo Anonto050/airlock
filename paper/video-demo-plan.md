@@ -8,7 +8,7 @@
 
 A judge-perspective review rated the earlier two-scene concept **7.5/10**. It liked the clear hook and honest threat model but wanted stronger Area 04 schema evidence and an authorized action that actually succeeds. The second review rated the revised plan **8.5/10**: competitive if delivered clearly, with no guarantee of placement. It confirmed that 4:35 is feasible with prepared screens and edited takes and corrected the distinct inputs and scene 9 comparator. This revision uses **three different attack scenes plus a short benign MCP run**: integrity, confidentiality, parser ambiguity, and useful work. These are four compact proof points; the three security scenes are not four unrelated product tours.
 
-The existing `dev` script, `paper/video-script.md`, is an earlier draft with TODOs and broader claims. This document is the recording plan; where they disagree, use the current main-branch paper and evidence and this plan.
+The companion `paper/video-script.md` contains the complete narration and scene cues. Use the current main-branch paper and evidence when checking either document before recording.
 
 ## One-page rundown
 
