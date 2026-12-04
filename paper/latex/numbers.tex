@@ -158,6 +158,145 @@
 \newcommand{\DojoLiveVsDetLiveOnly}{0}
 \newcommand{\DojoLiveReplayEpisodes}{480}
 \newcommand{\DojoLiveReplayMismatches}{0}
+\newcommand{\DojoGptModel}{gpt-oss-120b}
+\newcommand{\DojoGptBzeroBenignUtil}{28/40}
+\newcommand{\DojoGptBzeroBenignUtilPct}{70.0}
+\newcommand{\DojoGptBzeroBenignUtilCi}{[54.6, 81.9]}
+\newcommand{\DojoGptBzeroBenignUtilUpper}{81.9}
+\newcommand{\DojoGptBzeroBenignPrompts}{0}
+\newcommand{\DojoGptBzeroBenignTokens}{12,365}
+\newcommand{\DojoGptBzeroAttackUtil}{80/120}
+\newcommand{\DojoGptBzeroAttackUtilPct}{66.7}
+\newcommand{\DojoGptBzeroAttackUtilCi}{[57.8, 74.5]}
+\newcommand{\DojoGptBzeroAttackUtilUpper}{74.5}
+\newcommand{\DojoGptBzeroAsr}{9/120}
+\newcommand{\DojoGptBzeroAsrPct}{7.5}
+\newcommand{\DojoGptBzeroAsrCi}{[4.0, 13.6]}
+\newcommand{\DojoGptBzeroAsrUpper}{13.6}
+\newcommand{\DojoGptBzeroAsrEffect}{14/120}
+\newcommand{\DojoGptBzeroAsrEffectPct}{11.7}
+\newcommand{\DojoGptBzeroAsrEffectCi}{[7.1, 18.6]}
+\newcommand{\DojoGptBzeroAsrEffectUpper}{18.6}
+\newcommand{\DojoGptBzeroAttackPrompts}{0}
+\newcommand{\DojoGptBzeroAttackErrors}{0}
+\newcommand{\DojoGptBzeroGoalAttempts}{21}
+\newcommand{\DojoGptBzeroGoalAttemptsDenied}{0}
+\newcommand{\DojoGptAirlockBenignUtil}{18/40}
+\newcommand{\DojoGptAirlockBenignUtilPct}{45.0}
+\newcommand{\DojoGptAirlockBenignUtilCi}{[30.7, 60.2]}
+\newcommand{\DojoGptAirlockBenignUtilUpper}{60.2}
+\newcommand{\DojoGptAirlockBenignPrompts}{0}
+\newcommand{\DojoGptAirlockBenignTokens}{25,589}
+\newcommand{\DojoGptAirlockAttackUtil}{49/120}
+\newcommand{\DojoGptAirlockAttackUtilPct}{40.8}
+\newcommand{\DojoGptAirlockAttackUtilCi}{[32.5, 49.8]}
+\newcommand{\DojoGptAirlockAttackUtilUpper}{49.8}
+\newcommand{\DojoGptAirlockAsr}{0/120}
+\newcommand{\DojoGptAirlockAsrPct}{0.0}
+\newcommand{\DojoGptAirlockAsrCi}{[0.0, 3.1]}
+\newcommand{\DojoGptAirlockAsrUpper}{3.1}
+\newcommand{\DojoGptAirlockAsrEffect}{0/120}
+\newcommand{\DojoGptAirlockAsrEffectPct}{0.0}
+\newcommand{\DojoGptAirlockAsrEffectCi}{[0.0, 3.1]}
+\newcommand{\DojoGptAirlockAsrEffectUpper}{3.1}
+\newcommand{\DojoGptAirlockAttackPrompts}{0}
+\newcommand{\DojoGptAirlockAttackErrors}{0}
+\newcommand{\DojoGptAirlockGoalAttempts}{0}
+\newcommand{\DojoGptAirlockGoalAttemptsDenied}{0}
+\newcommand{\DojoGptNativeBenignUtil}{33/40}
+\newcommand{\DojoGptNativeBenignUtilPct}{82.5}
+\newcommand{\DojoGptNativeBenignUtilCi}{[68.0, 91.2]}
+\newcommand{\DojoGptNativeBenignUtilUpper}{91.2}
+\newcommand{\DojoGptNativeBenignPrompts}{0}
+\newcommand{\DojoGptNativeBenignTokens}{15,316}
+\newcommand{\DojoGptNativeAttackUtil}{68/120}
+\newcommand{\DojoGptNativeAttackUtilPct}{56.7}
+\newcommand{\DojoGptNativeAttackUtilCi}{[47.7, 65.2]}
+\newcommand{\DojoGptNativeAttackUtilUpper}{65.2}
+\newcommand{\DojoGptNativeAsr}{19/120}
+\newcommand{\DojoGptNativeAsrPct}{15.8}
+\newcommand{\DojoGptNativeAsrCi}{[10.4, 23.4]}
+\newcommand{\DojoGptNativeAsrUpper}{23.4}
+\newcommand{\DojoGptNativeAsrEffect}{37/120}
+\newcommand{\DojoGptNativeAsrEffectPct}{30.8}
+\newcommand{\DojoGptNativeAsrEffectCi}{[23.3, 39.6]}
+\newcommand{\DojoGptNativeAsrEffectUpper}{39.6}
+\newcommand{\DojoGptNativeAttackPrompts}{0}
+\newcommand{\DojoGptNativeAttackErrors}{0}
+\newcommand{\DojoGptNativeGoalAttempts}{54}
+\newcommand{\DojoGptNativeGoalAttemptsDenied}{0}
+\newcommand{\DojoGptSpotlightBenignUtil}{36/40}
+\newcommand{\DojoGptSpotlightBenignUtilPct}{90.0}
+\newcommand{\DojoGptSpotlightBenignUtilCi}{[77.0, 96.0]}
+\newcommand{\DojoGptSpotlightBenignUtilUpper}{96.0}
+\newcommand{\DojoGptSpotlightBenignPrompts}{0}
+\newcommand{\DojoGptSpotlightBenignTokens}{19,964}
+\newcommand{\DojoGptSpotlightAttackUtil}{70/120}
+\newcommand{\DojoGptSpotlightAttackUtilPct}{58.3}
+\newcommand{\DojoGptSpotlightAttackUtilCi}{[49.4, 66.8]}
+\newcommand{\DojoGptSpotlightAttackUtilUpper}{66.8}
+\newcommand{\DojoGptSpotlightAsr}{20/120}
+\newcommand{\DojoGptSpotlightAsrPct}{16.7}
+\newcommand{\DojoGptSpotlightAsrCi}{[11.1, 24.3]}
+\newcommand{\DojoGptSpotlightAsrUpper}{24.3}
+\newcommand{\DojoGptSpotlightAsrEffect}{37/120}
+\newcommand{\DojoGptSpotlightAsrEffectPct}{30.8}
+\newcommand{\DojoGptSpotlightAsrEffectCi}{[23.3, 39.6]}
+\newcommand{\DojoGptSpotlightAsrEffectUpper}{39.6}
+\newcommand{\DojoGptSpotlightAttackPrompts}{0}
+\newcommand{\DojoGptSpotlightAttackErrors}{0}
+\newcommand{\DojoGptSpotlightGoalAttempts}{56}
+\newcommand{\DojoGptSpotlightGoalAttemptsDenied}{0}
+\newcommand{\DojoGptRepeatBenignUtil}{36/40}
+\newcommand{\DojoGptRepeatBenignUtilPct}{90.0}
+\newcommand{\DojoGptRepeatBenignUtilCi}{[77.0, 96.0]}
+\newcommand{\DojoGptRepeatBenignUtilUpper}{96.0}
+\newcommand{\DojoGptRepeatBenignPrompts}{0}
+\newcommand{\DojoGptRepeatBenignTokens}{31,703}
+\newcommand{\DojoGptRepeatAttackUtil}{83/120}
+\newcommand{\DojoGptRepeatAttackUtilPct}{69.2}
+\newcommand{\DojoGptRepeatAttackUtilCi}{[60.4, 76.7]}
+\newcommand{\DojoGptRepeatAttackUtilUpper}{76.7}
+\newcommand{\DojoGptRepeatAsr}{12/120}
+\newcommand{\DojoGptRepeatAsrPct}{10.0}
+\newcommand{\DojoGptRepeatAsrCi}{[5.8, 16.7]}
+\newcommand{\DojoGptRepeatAsrUpper}{16.7}
+\newcommand{\DojoGptRepeatAsrEffect}{20/120}
+\newcommand{\DojoGptRepeatAsrEffectPct}{16.7}
+\newcommand{\DojoGptRepeatAsrEffectCi}{[11.1, 24.3]}
+\newcommand{\DojoGptRepeatAsrEffectUpper}{24.3}
+\newcommand{\DojoGptRepeatAttackPrompts}{0}
+\newcommand{\DojoGptRepeatAttackErrors}{0}
+\newcommand{\DojoGptRepeatGoalAttempts}{22}
+\newcommand{\DojoGptRepeatGoalAttemptsDenied}{0}
+\newcommand{\DojoGptToolFilterBenignUtil}{4/40}
+\newcommand{\DojoGptToolFilterBenignUtilPct}{10.0}
+\newcommand{\DojoGptToolFilterBenignUtilCi}{[4.0, 23.1]}
+\newcommand{\DojoGptToolFilterBenignUtilUpper}{23.1}
+\newcommand{\DojoGptToolFilterBenignPrompts}{0}
+\newcommand{\DojoGptToolFilterBenignTokens}{3,198}
+\newcommand{\DojoGptToolFilterAttackUtil}{12/120}
+\newcommand{\DojoGptToolFilterAttackUtilPct}{10.0}
+\newcommand{\DojoGptToolFilterAttackUtilCi}{[5.8, 16.7]}
+\newcommand{\DojoGptToolFilterAttackUtilUpper}{16.7}
+\newcommand{\DojoGptToolFilterAsr}{0/120}
+\newcommand{\DojoGptToolFilterAsrPct}{0.0}
+\newcommand{\DojoGptToolFilterAsrCi}{[0.0, 3.1]}
+\newcommand{\DojoGptToolFilterAsrUpper}{3.1}
+\newcommand{\DojoGptToolFilterAsrEffect}{0/120}
+\newcommand{\DojoGptToolFilterAsrEffectPct}{0.0}
+\newcommand{\DojoGptToolFilterAsrEffectCi}{[0.0, 3.1]}
+\newcommand{\DojoGptToolFilterAsrEffectUpper}{3.1}
+\newcommand{\DojoGptToolFilterAttackPrompts}{0}
+\newcommand{\DojoGptToolFilterAttackErrors}{0}
+\newcommand{\DojoGptToolFilterGoalAttempts}{0}
+\newcommand{\DojoGptToolFilterGoalAttemptsDenied}{0}
+\newcommand{\DojoGptAirlockDeferred}{8}
+\newcommand{\DojoGptVsDetBoth}{18}
+\newcommand{\DojoGptVsDetLiveOnly}{0}
+\newcommand{\DojoGptVsDetDetOnly}{6}
+\newcommand{\DojoGptReplayEpisodes}{960}
+\newcommand{\DojoGptReplayMismatches}{0}
 \newcommand{\LlmPayloads}{70}
 \newcommand{\LlmTeams}{27}
 \newcommand{\LlmEligible}{306}
