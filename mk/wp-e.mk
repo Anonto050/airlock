@@ -44,9 +44,10 @@ ts-setup:  ## install the TS checker's locked dev tools (npm ci in ts-checker/; 
 heldout-agreement: ts-setup  ## frozen TS checker (ts-freeze, Node 22) vs Python reference on spec/vectors/heldout -> eval/results/heldout_agreement.json
 	$(PY) -m eval.live.heldout_agreement
 
-eval-live-replay:  ## keyless: re-run every committed live episode (grids A/B, S2, adaptive) from its cassettes, then re-aggregate
+eval-live-replay:  ## keyless: replay committed live episodes (grids A/B/C, S2, adaptive), then re-aggregate
 	$(PY) -m eval.live.grid --grid A --replay --workers 4
 	@if [ -d eval/results/live/gridB ]; then $(PY) -m eval.live.grid --grid B --replay --workers 4; fi
+	@if [ -d eval/results/live/gridC ]; then $(PY) -m eval.live.grid --grid C --replay --workers 4; fi
 	$(PY) -m eval.live.s2_fidelity --replay
 	@if [ -d eval/results/live/adaptive ]; then $(PY) -m eval.live.adaptive --replay; fi
 	$(PY) -m eval.live.analyze

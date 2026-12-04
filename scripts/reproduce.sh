@@ -12,15 +12,16 @@ unset ARC_API_KEY GOOGLE_APPLICATION_CREDENTIALS
 
 pre_dirty=$(git diff --name-only)
 failed=0
+skipped=0
 summary=""
 for t in "$@"; do
   case "$t" in
     agentdojo-*|llmail-*)
       if [ ! -x "$AGENTDOJO_PY" ]; then
-        summary+=$(printf '\n  %-24s SKIPPED (needs AgentDojo: scripts/setup_agentdojo.sh)' "$t"); continue; fi ;;
+        summary+=$(printf '\n  %-24s SKIPPED (needs AgentDojo: scripts/setup_agentdojo.sh)' "$t"); skipped=$((skipped + 1)); continue; fi ;;
     heldout-agreement)
-      if ! command -v node >/dev/null 2>&1; then
-        summary+=$(printf '\n  %-24s SKIPPED (needs Node 22: make ts-setup)' "$t"); continue; fi ;;
+      if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+        summary+=$(printf '\n  %-24s SKIPPED (needs Node 22+ and npm: make ts-setup)' "$t"); skipped=$((skipped + 1)); continue; fi ;;
   esac
   echo "== make $t"
   s=$(date +%s)
@@ -32,5 +33,7 @@ echo "reproduce: targets$summary"
 "$PY" scripts/check_numbers.py || failed=1
 if [ "${KEEP:-0}" = 1 ]; then "$PY" scripts/restore_regenerated.py --keep $pre_dirty || failed=1
 else "$PY" scripts/restore_regenerated.py $pre_dirty || failed=1; fi
-[ $failed = 0 ] && echo "reproduce: OK" || echo "reproduce: FAILED"
+if [ "$failed" != 0 ]; then echo "reproduce: FAILED"
+elif [ "$skipped" != 0 ]; then echo "reproduce: PARTIAL ($skipped target(s) skipped; see summary)"
+else echo "reproduce: OK (all requested targets ran)"; fi
 exit $failed

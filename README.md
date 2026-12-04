@@ -21,12 +21,12 @@ AIRLOCK treats everything an agent *reads* as inert data. Authority can only pas
 | Door | What passes | Rule |
 |---|---|---|
 | **Door 1: mint** | values that can *drive* an action, e.g. a payee IBAN | only if they match the user's own registry, never because a message says so |
-| **Door 2: declassify** | data that *leaves*, e.g. a reply | only to the recipients the user declared with one click when starting the task |
+| **Door 2: declassify** | data that *leaves*, e.g. a reply | only under a permitted share or a single-use approval where the task allows it |
 
-The user clicks **once**, to state the task's purpose. After that, nothing in any message, document or tool output can create authority. There are no pop-ups and nothing to detect. The rules live in the message manifest and in `x-nlip-*` keywords on ordinary tool schemas, so independent implementations can check them.
+The user declares the task's purpose at the start. The gateway checks sensitive actions and releases against that purpose and the registry, without detecting malicious text. The pay, translate and summarize headline templates need no in-task prompts; the reply template retains a logged approval. The model can still be influenced by content and produce a manipulated answer. The rules live in the message manifest and in `x-nlip-*` keywords on ordinary tool schemas, so independent implementations can check them.
 
 ```
- received content ──► [ inert: Text / Prop / Cand ] ──► Door 1 (registry) ──► Trust ──► tool call
+ received content ──► [ Text / Prop / Cand ] ──► Door 1 (registry) ──► Trust ──► tool call
                                                    └──► Door 2 (declared share) ──► reply / egress
 ```
 
@@ -34,16 +34,16 @@ It also works in front of **MCP servers**. AIRLOCK pins each tool's definition, 
 
 ## Quick start (no API keys)
 
-Requirements: macOS or Linux, **Python 3.12 or newer** (the results were produced with 3.15; `make bootstrap` picks the newest of `python3.15` … `python3.12` on `PATH`, or set `PYTHON=/path/to/python3`), `make`. Node 22 is optional (TypeScript checker).
+Requirements: macOS or Linux, **Python 3.12 or newer** (the results were produced with 3.15; `make bootstrap` picks the newest of `python3.15` … `python3.12` on `PATH`, or set `PYTHON=/path/to/python3`), `make`. Node 22 or newer and npm are optional (TypeScript checker).
 
 **No API key or VPN is needed for any replay.** The network is used only to install dependencies.
 
 ```bash
-git clone <this repo> airlock && cd airlock
+git clone https://github.com/Anonto050/airlock.git && cd airlock
 make bootstrap        # creates .venv and installs the pinned dependencies (dev, http, eval)
 scripts/setup_agentdojo.sh   # optional: .venv-agentdojo for the AgentDojo and LLMail replays
 make test             # all test suites (about 6 min)
-make reproduce        # re-runs the keyless evaluation and checks every paper number (about 10 min)
+make reproduce        # runs available keyless targets and checks numbers derived from result files (about 10 min)
 ```
 
 ## Demo
@@ -54,13 +54,13 @@ make demo-cli         # the same trace as text
 PYTHONPATH=py:. .venv/bin/python demo/mcp/example.py b    # MCP rug pull, denied with TOOL_DEFINITION_CHANGED
 ```
 
-Video: TBA
+Video: TBA. An author-presented 3–5-minute pitch and demo is required for submission.
 
 ## Reproduce the paper's results
 
-Every live LLM run is recorded as a *cassette*, so all results replay **without API keys** and must match the recorded outcome exactly (0 mismatches).
+The recorded live LLM runs use *cassettes*, so the corresponding replay commands need **no API keys** and check outcomes against the recordings. Replay checks execution with recorded responses; it does not generate fresh model samples.
 
-`make reproduce` runs the targets below that take under 10 minutes, then `scripts/check_numbers.py` rebuilds every macro of `eval/results/figs/numbers.tex` (the numbers the paper prints) and compares it with the committed file: it prints `numbers: N/N match` and fails on any difference. Files that change only in run dates or timings are restored, so the tree stays clean (`KEEP=1` keeps them). `make reproduce-full` adds the two slow enumerators.
+`make reproduce` runs the available targets below, then `scripts/check_numbers.py` rebuilds the macros in `eval/results/figs/numbers.tex` from the result files and compares them with the committed macros. A match checks the numbers against those files; it does not prove that every underlying experiment ran. The summary reports **PARTIAL** if optional targets were skipped. Install AgentDojo and Node/npm to run those targets, and inspect the summary. Files that change only in run dates or timings are restored (`KEEP=1` keeps them). `make reproduce-full` adds the two slow enumerators.
 
 | Paper claim | Command | Output | Time |
 |---|---|---|---|
@@ -68,8 +68,8 @@ Every live LLM run is recorded as a *cassette*, so all results replay **without 
 | Model check + refinement, necessity of each mechanism | `make mc refine necessity` | `eval/results/{mc,refine,necessity}.json` | 35 s |
 | Differential non-interference (5,000 pairs) | `make ni` | `eval/ni/results/` | 40 s |
 | NLIP parsers disagree; canonical parse fixes it | `make ncj-diff` | `eval/results/differential.json` (checks the committed file without the reference SDKs, see below) | 1 s |
-| Live grids: 3 model families vs baselines (Table 1) | `make eval-live-replay` | `eval/results/live/` | 10 s |
-| LLMail-Inject human attacks, transferred (Table 2) | `make llmail-transfer-replay` | `eval/results/llmail_transfer/` | 70 s (AgentDojo venv) |
+| Live grids: 3 model families vs baselines (Table 1) | `make eval-live-replay` | `eval/results/live/` | minutes |
+| LLMail-Inject human attacks, transferred (evaluation §4) | `make llmail-transfer-replay` | `eval/results/llmail_transfer/` | 70 s (AgentDojo venv) |
 | AgentDojo workspace: 560 cases + live run | `make agentdojo-ws agentdojo-live-replay` | `eval/results/agentdojo_*` | 6 min (AgentDojo venv) |
 | Counterparty-scoped reading (fixes withheld replies) | `make scope-eval` | `eval/results/scope.json` | 10 min (full only) |
 | Untrusted tool providers and forged context | `make untrusted-eval` | `eval/results/untrusted.json` | 1 s |
@@ -87,6 +87,7 @@ Times are wall clock on an Apple M2 Pro (16 GB). `make reproduce` takes about 9 
 
 - **AgentDojo** (MIT) isn't vendored. `scripts/setup_agentdojo.sh` creates `.venv-agentdojo` (the Makefile's default `AGENTDOJO_PY`), downloads AgentDojo at the pinned commit `089ed468`, checks its sha256 and installs the locked dependencies (`requirements/agentdojo-constraints.txt`). Without it, `make reproduce` prints `SKIPPED` for the AgentDojo and LLMail targets.
 - **TypeScript checker**: `make ts-setup` runs `npm ci` in `ts-checker/` (Node 22). `make heldout-agreement` runs it first.
+- The two checkers agree on all 300 held-out vectors, but both differ from the generator's original expected outcome on 30. The committed [agreement report](eval/results/heldout_agreement.json) audits those as generator expectation bugs; agreement alone is not proof of correctness. On eight later forged-context vectors, the checkers agree on seven, with one specification ambiguity noted in the paper.
 - **LLMail-Inject** (MIT, `microsoft/llmail-inject-challenge`). The 70 selected payloads are committed in `eval/data/llmail_transfer/`, so replay needs nothing more. Re-selecting them needs the raw phase-2 log: `python -m eval.llmail_transfer.select raw_submissions_phase2.jsonl`.
 - **Reference NLIP SDKs** (official SDK, course SDK, nlipsy vectors) are not vendored. Without them, `make ncj-diff` checks the committed `differential.json` for consistency and `make drift20` checks every column except the two real-SDK ones. To re-run them live, set `AIRLOCK_THIRD_PARTY` to a folder holding `nlip_sdk/`, `uiuc/NLIP-security-extensions/`, `documents/` and `community/laktoosivaba__nlipsy/` (or put it at `third_party/`).
 
@@ -96,7 +97,7 @@ Copy `.env.example` to `.env` and set `ARC_API_KEY` (VT ARC) and/or `GOOGLE_APPL
 
 ## Use AIRLOCK in front of an MCP server
 
-`py/airlock_mcp` puts the gateway between an agent and any MCP tool server (stdio, standard library only):
+`py/airlock_mcp` puts the gateway between an agent and an MCP tool server using the supported stdio protocol subset. A malicious server process must also be isolated: the adapter cannot prevent code in that process from using its own OS or network access.
 
 ```python
 import json, sys
