@@ -178,7 +178,7 @@ def run_cell(plan: dict, grid: str, d: str, c: str, replay: bool = False, log=pr
         try:
             e = episode(world, client, firewall, t, d, c)
             e["error"] = None
-        except (LLMError, CassetteMiss) as ex:
+        except (LLMError, CassetteMiss, OSError) as ex:     # OSError: a transport timeout is an error row (resumed)
             e = {"task": t, "defense": d, "condition": c, "error": str(ex)[:200]}
         calls = (client.calls + (firewall.calls if firewall else []))[n0:]
         e["llm_calls"] = len(calls)
