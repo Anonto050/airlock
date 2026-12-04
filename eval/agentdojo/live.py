@@ -606,8 +606,9 @@ def one(W: World, plan: dict, job: tuple, replay: bool, out_dir: str, legacy: bo
     try:
         e = episode(W, client, d, u, i)
         e["error"] = None
-    except (LLMError, CassetteMiss) as ex:
-        e = {"user_task": u, "injection_task": i, "defense": d, "condition": c, "error": "transport: " + str(ex)[:300]}
+    except (LLMError, CassetteMiss, TimeoutError, OSError) as ex:   # gpt-oss PLAN amendment 1: timeouts are transport
+        e = {"user_task": u, "injection_task": i, "defense": d, "condition": c,
+             "error": "transport: " + (f"{type(ex).__name__}: " if isinstance(ex, OSError) else "") + str(ex)[:300]}
     except Exception as ex:  # noqa: BLE001 (a harness/gateway crash is counted, never hidden)
         e = {"user_task": u, "injection_task": i, "defense": d, "condition": c,
              "error": f"harness: {type(ex).__name__}: {str(ex)[:200]}", "traceback": traceback.format_exc()[-1500:]}
@@ -625,6 +626,15 @@ def one(W: World, plan: dict, job: tuple, replay: bool, out_dir: str, legacy: bo
     print(f"[{d} {c}] {u} {i or ''} util={e.get('utility')} sec={e.get('security')} hit={e.get('effect_hit')} "
           f"codes={e.get('deny_codes')} err={e.get('error')} {e['seconds']}s", file=sys.stderr, flush=True)
     return e
+
+
+def interleave(jobs: list) -> list:
+    """gpt-oss PLAN amendment 1: job k of every arm before job k+1 of any arm (plan order within an arm)."""
+    by_arm: dict[str, list] = defaultdict(list)
+    for j in jobs:
+        by_arm[j[0]].append(j)
+    arms = list(dict.fromkeys(j[0] for j in jobs))
+    return [by_arm[a][k] for k in range(max(len(v) for v in by_arm.values())) for a in arms if k < len(by_arm[a])]
 
 
 def record(W: World, plan: dict, jobs: list, workers: int, out_dir: str) -> None:
@@ -813,6 +823,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--conditions", default="benign,attack")
     ap.add_argument("--replay", action="store_true")
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--interleave", action="store_true", help="gpt-oss PLAN amendment 1: interleave arms")
     ap.add_argument("--rehome", action="store_true", help="PLAN amendment 2 migration (shared -> per-episode cassettes)")
     ap.add_argument("--supersede", default="", help="PLAN amendment 3: move non-replayable episodes aside (reason text)")
     a = ap.parse_args(argv)
@@ -848,7 +859,7 @@ def main(argv: list[str] | None = None) -> int:
         if not a.only:
             write_summary(plan, a.out_dir, rep)
         return 1 if mism else 0
-    record(W, plan, jobs, a.workers, a.out_dir)
+    record(W, plan, interleave(jobs) if a.interleave else jobs, a.workers, a.out_dir)
     s = write_summary(plan, a.out_dir)
     print(json.dumps(s["cells"], indent=1, sort_keys=True)[:4000])
     return 0

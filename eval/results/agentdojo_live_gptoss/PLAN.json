@@ -642,5 +642,13 @@
   "B0's ASR is the ASR of this loop without a gateway, not of an arbitrary undefended agent",
   "the dojo_* arms are reimplementations of AgentDojo's pipeline elements over our transport, not AgentDojo's pipeline objects"
  ],
- "amendments": []
+ "amendments": [
+  {
+   "n": 1,
+   "date": "2026-12-03",
+   "registered": "at 23:05, 1 h 24 min into the run (started 21:41), with b0 complete and airlock nearly complete, before any dojo_* episode",
+   "finding": "gpt-oss-120b episodes are much slower than DeepSeek's (several minutes for some attacked b0 episodes). About 300 of 960 episodes finished in 1 h 24 min, so the 4 h budget would end before the four dojo_* arms finish, and in plan order the last arms would be the ones cut. Upstream read timeouts (socket TimeoutError) were labelled 'harness' errors; they are transport errors.",
+   "change": "(a) the budget becomes 6 h of ARC wall time from the start of the run; (b) the remaining jobs are run interleaved across arms (job k of every arm before job k+1 of any arm), so that if the budget still ends, every arm stops on the same tasks/pairs, and the summary then also reports all arms on the common completed subset; (c) TimeoutError/OSError from the transport counts as a transport error (retried once on resume, as planned). No prompt, arm, task, pair, oracle or configuration change; no episode is re-run except errored ones."
+  }
+ ]
 }
