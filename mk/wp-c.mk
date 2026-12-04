@@ -60,13 +60,15 @@ agentdojo-ws:  ## S4: replay the 560 AgentDojo workspace cases through the gatew
 	$(PY) -m eval.agentdojo.domain
 	$(AGENTDOJO_PY) -m eval.agentdojo.replay --out $(RESULTS)/agentdojo_workspace.json
 
-agentdojo-live:  ## live AgentDojo workspace run on ARC (PLAN: eval/results/agentdojo_live/PLAN.json; needs ARC_API_KEY, resumes)
+# LIVE=agentdojo_live (DeepSeek) or LIVE=agentdojo_live_gptoss (gpt-oss-120b + AgentDojo's defenses)
+LIVE ?= agentdojo_live
+agentdojo-live:  ## live AgentDojo workspace run on ARC (PLAN: $(RESULTS)/$(LIVE)/PLAN.json; needs ARC_API_KEY, resumes)
 	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }
-	$(AGENTDOJO_PY) -m eval.agentdojo.live --workers 5
+	$(AGENTDOJO_PY) -m eval.agentdojo.live --workers 5 --plan $(RESULTS)/$(LIVE)/PLAN.json --out-dir $(RESULTS)/$(LIVE)
 
-agentdojo-live-replay:  ## keyless replay of every recorded live AgentDojo episode from eval/cassettes/dojo-live-* (0 mismatches)
+agentdojo-live-replay:  ## keyless replay of every recorded live AgentDojo episode of $(LIVE) from eval/cassettes/dojo-live-* (0 mismatches)
 	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }
-	env -u ARC_API_KEY $(AGENTDOJO_PY) -m eval.agentdojo.live --replay
+	env -u ARC_API_KEY $(AGENTDOJO_PY) -m eval.agentdojo.live --replay --plan $(RESULTS)/$(LIVE)/PLAN.json --out-dir $(RESULTS)/$(LIVE)
 
 llmail-transfer:  ## LLMail Set A on ARC (PLAN: eval/results/llmail_transfer/PLAN.json; needs ARC_API_KEY; resumes; one model per run: MODEL=...)
 	@test -x "$(AGENTDOJO_PY)" || { echo "AGENTDOJO_PY=$(AGENTDOJO_PY) not found; run scripts/setup_agentdojo.sh (README.md, AgentDojo)"; exit 2; }

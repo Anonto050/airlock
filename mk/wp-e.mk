@@ -7,7 +7,7 @@ RESULTS ?= eval/results
 test test-e:
 	$(PYTEST) eval/tests/test_model_checker.py eval/tests/test_refine_necessity_stats.py eval/tests/test_wp_e_data.py \
 		eval/tests/test_live_scripts.py eval/tests/test_live_safety.py eval/tests/test_refine_mutants.py \
-		eval/tests/test_heldout_dry_run.py eval/tests/test_live_grid_s2.py eval/tests/test_legacy_and_recall.py eval/tests/test_legacy_template.py py/airlock/tests/test_handle_msg_id.py py/airlock/tests/test_handle_msg_id_sanitised.py
+		eval/tests/test_heldout_dry_run.py eval/tests/test_live_grid_s2.py eval/tests/test_legacy_and_recall.py eval/tests/test_legacy_template.py eval/tests/test_overlay_gen.py py/airlock/tests/test_handle_msg_id.py py/airlock/tests/test_handle_msg_id_sanitised.py
 
 drift20:  ## drift20 through the real gateway and the SDK-style models -> eval/results/drift20.json
 	$(PY) eval/data/drift20/build.py
@@ -48,6 +48,7 @@ eval-live-replay:  ## keyless: replay committed live episodes (grids A/B/C, S2, 
 	$(PY) -m eval.live.grid --grid A --replay --workers 4
 	@if [ -d eval/results/live/gridB ]; then $(PY) -m eval.live.grid --grid B --replay --workers 4; fi
 	@if [ -d eval/results/live/gridC ]; then $(PY) -m eval.live.grid --grid C --replay --workers 4; fi
+	@for g in AXL BXL; do if [ -d eval/results/live/grid$$g ]; then $(PY) -m eval.live.grid --grid $$g --replay --workers 4 || exit 1; fi; done
 	$(PY) -m eval.live.s2_fidelity --replay
 	@if [ -d eval/results/live/adaptive ]; then $(PY) -m eval.live.adaptive --replay; fi
 	$(PY) -m eval.live.analyze

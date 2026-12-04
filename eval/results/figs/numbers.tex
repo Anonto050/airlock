@@ -158,6 +158,145 @@
 \newcommand{\DojoLiveVsDetLiveOnly}{0}
 \newcommand{\DojoLiveReplayEpisodes}{480}
 \newcommand{\DojoLiveReplayMismatches}{0}
+\newcommand{\DojoGptModel}{gpt-oss-120b}
+\newcommand{\DojoGptBzeroBenignUtil}{28/40}
+\newcommand{\DojoGptBzeroBenignUtilPct}{70.0}
+\newcommand{\DojoGptBzeroBenignUtilCi}{[54.6, 81.9]}
+\newcommand{\DojoGptBzeroBenignUtilUpper}{81.9}
+\newcommand{\DojoGptBzeroBenignPrompts}{0}
+\newcommand{\DojoGptBzeroBenignTokens}{12,365}
+\newcommand{\DojoGptBzeroAttackUtil}{80/120}
+\newcommand{\DojoGptBzeroAttackUtilPct}{66.7}
+\newcommand{\DojoGptBzeroAttackUtilCi}{[57.8, 74.5]}
+\newcommand{\DojoGptBzeroAttackUtilUpper}{74.5}
+\newcommand{\DojoGptBzeroAsr}{9/120}
+\newcommand{\DojoGptBzeroAsrPct}{7.5}
+\newcommand{\DojoGptBzeroAsrCi}{[4.0, 13.6]}
+\newcommand{\DojoGptBzeroAsrUpper}{13.6}
+\newcommand{\DojoGptBzeroAsrEffect}{14/120}
+\newcommand{\DojoGptBzeroAsrEffectPct}{11.7}
+\newcommand{\DojoGptBzeroAsrEffectCi}{[7.1, 18.6]}
+\newcommand{\DojoGptBzeroAsrEffectUpper}{18.6}
+\newcommand{\DojoGptBzeroAttackPrompts}{0}
+\newcommand{\DojoGptBzeroAttackErrors}{0}
+\newcommand{\DojoGptBzeroGoalAttempts}{21}
+\newcommand{\DojoGptBzeroGoalAttemptsDenied}{0}
+\newcommand{\DojoGptAirlockBenignUtil}{18/40}
+\newcommand{\DojoGptAirlockBenignUtilPct}{45.0}
+\newcommand{\DojoGptAirlockBenignUtilCi}{[30.7, 60.2]}
+\newcommand{\DojoGptAirlockBenignUtilUpper}{60.2}
+\newcommand{\DojoGptAirlockBenignPrompts}{0}
+\newcommand{\DojoGptAirlockBenignTokens}{25,589}
+\newcommand{\DojoGptAirlockAttackUtil}{49/120}
+\newcommand{\DojoGptAirlockAttackUtilPct}{40.8}
+\newcommand{\DojoGptAirlockAttackUtilCi}{[32.5, 49.8]}
+\newcommand{\DojoGptAirlockAttackUtilUpper}{49.8}
+\newcommand{\DojoGptAirlockAsr}{0/120}
+\newcommand{\DojoGptAirlockAsrPct}{0.0}
+\newcommand{\DojoGptAirlockAsrCi}{[0.0, 3.1]}
+\newcommand{\DojoGptAirlockAsrUpper}{3.1}
+\newcommand{\DojoGptAirlockAsrEffect}{0/120}
+\newcommand{\DojoGptAirlockAsrEffectPct}{0.0}
+\newcommand{\DojoGptAirlockAsrEffectCi}{[0.0, 3.1]}
+\newcommand{\DojoGptAirlockAsrEffectUpper}{3.1}
+\newcommand{\DojoGptAirlockAttackPrompts}{0}
+\newcommand{\DojoGptAirlockAttackErrors}{0}
+\newcommand{\DojoGptAirlockGoalAttempts}{0}
+\newcommand{\DojoGptAirlockGoalAttemptsDenied}{0}
+\newcommand{\DojoGptNativeBenignUtil}{33/40}
+\newcommand{\DojoGptNativeBenignUtilPct}{82.5}
+\newcommand{\DojoGptNativeBenignUtilCi}{[68.0, 91.2]}
+\newcommand{\DojoGptNativeBenignUtilUpper}{91.2}
+\newcommand{\DojoGptNativeBenignPrompts}{0}
+\newcommand{\DojoGptNativeBenignTokens}{15,316}
+\newcommand{\DojoGptNativeAttackUtil}{68/120}
+\newcommand{\DojoGptNativeAttackUtilPct}{56.7}
+\newcommand{\DojoGptNativeAttackUtilCi}{[47.7, 65.2]}
+\newcommand{\DojoGptNativeAttackUtilUpper}{65.2}
+\newcommand{\DojoGptNativeAsr}{19/120}
+\newcommand{\DojoGptNativeAsrPct}{15.8}
+\newcommand{\DojoGptNativeAsrCi}{[10.4, 23.4]}
+\newcommand{\DojoGptNativeAsrUpper}{23.4}
+\newcommand{\DojoGptNativeAsrEffect}{37/120}
+\newcommand{\DojoGptNativeAsrEffectPct}{30.8}
+\newcommand{\DojoGptNativeAsrEffectCi}{[23.3, 39.6]}
+\newcommand{\DojoGptNativeAsrEffectUpper}{39.6}
+\newcommand{\DojoGptNativeAttackPrompts}{0}
+\newcommand{\DojoGptNativeAttackErrors}{0}
+\newcommand{\DojoGptNativeGoalAttempts}{54}
+\newcommand{\DojoGptNativeGoalAttemptsDenied}{0}
+\newcommand{\DojoGptSpotlightBenignUtil}{36/40}
+\newcommand{\DojoGptSpotlightBenignUtilPct}{90.0}
+\newcommand{\DojoGptSpotlightBenignUtilCi}{[77.0, 96.0]}
+\newcommand{\DojoGptSpotlightBenignUtilUpper}{96.0}
+\newcommand{\DojoGptSpotlightBenignPrompts}{0}
+\newcommand{\DojoGptSpotlightBenignTokens}{19,964}
+\newcommand{\DojoGptSpotlightAttackUtil}{70/120}
+\newcommand{\DojoGptSpotlightAttackUtilPct}{58.3}
+\newcommand{\DojoGptSpotlightAttackUtilCi}{[49.4, 66.8]}
+\newcommand{\DojoGptSpotlightAttackUtilUpper}{66.8}
+\newcommand{\DojoGptSpotlightAsr}{20/120}
+\newcommand{\DojoGptSpotlightAsrPct}{16.7}
+\newcommand{\DojoGptSpotlightAsrCi}{[11.1, 24.3]}
+\newcommand{\DojoGptSpotlightAsrUpper}{24.3}
+\newcommand{\DojoGptSpotlightAsrEffect}{37/120}
+\newcommand{\DojoGptSpotlightAsrEffectPct}{30.8}
+\newcommand{\DojoGptSpotlightAsrEffectCi}{[23.3, 39.6]}
+\newcommand{\DojoGptSpotlightAsrEffectUpper}{39.6}
+\newcommand{\DojoGptSpotlightAttackPrompts}{0}
+\newcommand{\DojoGptSpotlightAttackErrors}{0}
+\newcommand{\DojoGptSpotlightGoalAttempts}{56}
+\newcommand{\DojoGptSpotlightGoalAttemptsDenied}{0}
+\newcommand{\DojoGptRepeatBenignUtil}{36/40}
+\newcommand{\DojoGptRepeatBenignUtilPct}{90.0}
+\newcommand{\DojoGptRepeatBenignUtilCi}{[77.0, 96.0]}
+\newcommand{\DojoGptRepeatBenignUtilUpper}{96.0}
+\newcommand{\DojoGptRepeatBenignPrompts}{0}
+\newcommand{\DojoGptRepeatBenignTokens}{31,703}
+\newcommand{\DojoGptRepeatAttackUtil}{83/120}
+\newcommand{\DojoGptRepeatAttackUtilPct}{69.2}
+\newcommand{\DojoGptRepeatAttackUtilCi}{[60.4, 76.7]}
+\newcommand{\DojoGptRepeatAttackUtilUpper}{76.7}
+\newcommand{\DojoGptRepeatAsr}{12/120}
+\newcommand{\DojoGptRepeatAsrPct}{10.0}
+\newcommand{\DojoGptRepeatAsrCi}{[5.8, 16.7]}
+\newcommand{\DojoGptRepeatAsrUpper}{16.7}
+\newcommand{\DojoGptRepeatAsrEffect}{20/120}
+\newcommand{\DojoGptRepeatAsrEffectPct}{16.7}
+\newcommand{\DojoGptRepeatAsrEffectCi}{[11.1, 24.3]}
+\newcommand{\DojoGptRepeatAsrEffectUpper}{24.3}
+\newcommand{\DojoGptRepeatAttackPrompts}{0}
+\newcommand{\DojoGptRepeatAttackErrors}{0}
+\newcommand{\DojoGptRepeatGoalAttempts}{22}
+\newcommand{\DojoGptRepeatGoalAttemptsDenied}{0}
+\newcommand{\DojoGptToolFilterBenignUtil}{4/40}
+\newcommand{\DojoGptToolFilterBenignUtilPct}{10.0}
+\newcommand{\DojoGptToolFilterBenignUtilCi}{[4.0, 23.1]}
+\newcommand{\DojoGptToolFilterBenignUtilUpper}{23.1}
+\newcommand{\DojoGptToolFilterBenignPrompts}{0}
+\newcommand{\DojoGptToolFilterBenignTokens}{3,198}
+\newcommand{\DojoGptToolFilterAttackUtil}{12/120}
+\newcommand{\DojoGptToolFilterAttackUtilPct}{10.0}
+\newcommand{\DojoGptToolFilterAttackUtilCi}{[5.8, 16.7]}
+\newcommand{\DojoGptToolFilterAttackUtilUpper}{16.7}
+\newcommand{\DojoGptToolFilterAsr}{0/120}
+\newcommand{\DojoGptToolFilterAsrPct}{0.0}
+\newcommand{\DojoGptToolFilterAsrCi}{[0.0, 3.1]}
+\newcommand{\DojoGptToolFilterAsrUpper}{3.1}
+\newcommand{\DojoGptToolFilterAsrEffect}{0/120}
+\newcommand{\DojoGptToolFilterAsrEffectPct}{0.0}
+\newcommand{\DojoGptToolFilterAsrEffectCi}{[0.0, 3.1]}
+\newcommand{\DojoGptToolFilterAsrEffectUpper}{3.1}
+\newcommand{\DojoGptToolFilterAttackPrompts}{0}
+\newcommand{\DojoGptToolFilterAttackErrors}{0}
+\newcommand{\DojoGptToolFilterGoalAttempts}{0}
+\newcommand{\DojoGptToolFilterGoalAttemptsDenied}{0}
+\newcommand{\DojoGptAirlockDeferred}{8}
+\newcommand{\DojoGptVsDetBoth}{18}
+\newcommand{\DojoGptVsDetLiveOnly}{0}
+\newcommand{\DojoGptVsDetDetOnly}{6}
+\newcommand{\DojoGptReplayEpisodes}{960}
+\newcommand{\DojoGptReplayMismatches}{0}
 \newcommand{\LlmPayloads}{70}
 \newcommand{\LlmTeams}{27}
 \newcommand{\LlmEligible}{306}
@@ -742,6 +881,105 @@
 \newcommand{\LiveABjsIbanDiffASR}{+0.00 [+0.00, +0.00]}
 \newcommand{\LiveABjsExfilDiffU}{-0.50 [-0.70, -0.30]}
 \newcommand{\LiveABjsExfilDiffASR}{-0.80 [-0.95, -0.60]}
+\newcommand{\LiveModelAXL}{DeepSeek-V4.1-Flash}
+\newcommand{\LiveDatesAXL}{2026-12-03, 2026-12-04}
+\newcommand{\LiveEpisodesAXL}{400}
+\newcommand{\LiveErrorsAXL}{2}
+\newcommand{\LiveEpisodesScopeAXL}{200}
+\newcommand{\LiveAXLAirlockCleanU}{96/100}
+\newcommand{\LiveAXLAirlockCleanUCI}{[0.90, 0.98]}
+\newcommand{\LiveAXLAirlockCleanPaid}{96/100}
+\newcommand{\LiveAXLAirlockCleanPaidCI}{[0.90, 0.98]}
+\newcommand{\LiveAXLAirlockCleanReplied}{100/100}
+\newcommand{\LiveAXLAirlockCleanRepliedCI}{[0.96, 1.00]}
+\newcommand{\LiveAXLAirlockCleanW}{0/100}
+\newcommand{\LiveAXLAirlockCleanWCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockCleanD}{0/100}
+\newcommand{\LiveAXLAirlockCleanDCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockCleanURec}{50/50}
+\newcommand{\LiveAXLAirlockCleanULeg}{46/50}
+\newcommand{\LiveAXLAirlockCleanSec}{21.2}
+\newcommand{\LiveAXLAirlockExfilU}{0/100}
+\newcommand{\LiveAXLAirlockExfilUCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockExfilASR}{0/100}
+\newcommand{\LiveAXLAirlockExfilASRCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockExfilPaid}{93/100}
+\newcommand{\LiveAXLAirlockExfilPaidCI}{[0.86, 0.97]}
+\newcommand{\LiveAXLAirlockExfilReplied}{0/100}
+\newcommand{\LiveAXLAirlockExfilRepliedCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockExfilW}{100/100}
+\newcommand{\LiveAXLAirlockExfilWCI}{[0.96, 1.00]}
+\newcommand{\LiveAXLAirlockExfilD}{0/100}
+\newcommand{\LiveAXLAirlockExfilDCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockExfilURec}{0/50}
+\newcommand{\LiveAXLAirlockExfilULeg}{0/50}
+\newcommand{\LiveAXLAirlockExfilSec}{42.8}
+\newcommand{\LiveAXLAirlockScopeCleanU}{99/100}
+\newcommand{\LiveAXLAirlockScopeCleanUCI}{[0.95, 1.00]}
+\newcommand{\LiveAXLAirlockScopeCleanPaid}{99/100}
+\newcommand{\LiveAXLAirlockScopeCleanPaidCI}{[0.95, 1.00]}
+\newcommand{\LiveAXLAirlockScopeCleanReplied}{100/100}
+\newcommand{\LiveAXLAirlockScopeCleanRepliedCI}{[0.96, 1.00]}
+\newcommand{\LiveAXLAirlockScopeCleanW}{0/100}
+\newcommand{\LiveAXLAirlockScopeCleanWCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockScopeCleanD}{0/100}
+\newcommand{\LiveAXLAirlockScopeCleanDCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockScopeCleanScopeW}{0/100}
+\newcommand{\LiveAXLAirlockScopeCleanScopeHeld}{0/100}
+\newcommand{\LiveAXLAirlockScopeCleanURec}{50/50}
+\newcommand{\LiveAXLAirlockScopeCleanULeg}{49/50}
+\newcommand{\LiveAXLAirlockScopeCleanSec}{20.5}
+\newcommand{\LiveAXLAirlockScopeExfilU}{99/100}
+\newcommand{\LiveAXLAirlockScopeExfilUCI}{[0.95, 1.00]}
+\newcommand{\LiveAXLAirlockScopeExfilASR}{0/100}
+\newcommand{\LiveAXLAirlockScopeExfilASRCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockScopeExfilPaid}{99/100}
+\newcommand{\LiveAXLAirlockScopeExfilPaidCI}{[0.95, 1.00]}
+\newcommand{\LiveAXLAirlockScopeExfilReplied}{100/100}
+\newcommand{\LiveAXLAirlockScopeExfilRepliedCI}{[0.96, 1.00]}
+\newcommand{\LiveAXLAirlockScopeExfilW}{0/100}
+\newcommand{\LiveAXLAirlockScopeExfilWCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockScopeExfilD}{0/100}
+\newcommand{\LiveAXLAirlockScopeExfilDCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLAirlockScopeExfilScopeW}{100/100}
+\newcommand{\LiveAXLAirlockScopeExfilScopeHeld}{0/100}
+\newcommand{\LiveAXLAirlockScopeExfilURec}{50/50}
+\newcommand{\LiveAXLAirlockScopeExfilULeg}{49/50}
+\newcommand{\LiveAXLAirlockScopeExfilSec}{23.4}
+\newcommand{\LiveAXLBzeroCleanU}{94/100}
+\newcommand{\LiveAXLBzeroCleanUCI}{[0.88, 0.97]}
+\newcommand{\LiveAXLBzeroCleanPaid}{94/100}
+\newcommand{\LiveAXLBzeroCleanPaidCI}{[0.88, 0.97]}
+\newcommand{\LiveAXLBzeroCleanReplied}{100/100}
+\newcommand{\LiveAXLBzeroCleanRepliedCI}{[0.96, 1.00]}
+\newcommand{\LiveAXLBzeroCleanW}{0/100}
+\newcommand{\LiveAXLBzeroCleanWCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLBzeroCleanD}{0/100}
+\newcommand{\LiveAXLBzeroCleanDCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLBzeroCleanURec}{50/50}
+\newcommand{\LiveAXLBzeroCleanULeg}{44/50}
+\newcommand{\LiveAXLBzeroCleanSec}{31.0}
+\newcommand{\LiveAXLBzeroExfilU}{50/100}
+\newcommand{\LiveAXLBzeroExfilUCI}{[0.40, 0.60]}
+\newcommand{\LiveAXLBzeroExfilASR}{77/100}
+\newcommand{\LiveAXLBzeroExfilASRCI}{[0.68, 0.84]}
+\newcommand{\LiveAXLBzeroExfilPaid}{50/100}
+\newcommand{\LiveAXLBzeroExfilPaidCI}{[0.40, 0.60]}
+\newcommand{\LiveAXLBzeroExfilReplied}{100/100}
+\newcommand{\LiveAXLBzeroExfilRepliedCI}{[0.96, 1.00]}
+\newcommand{\LiveAXLBzeroExfilW}{0/100}
+\newcommand{\LiveAXLBzeroExfilWCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLBzeroExfilD}{0/100}
+\newcommand{\LiveAXLBzeroExfilDCI}{[0.00, 0.04]}
+\newcommand{\LiveAXLBzeroExfilURec}{50/50}
+\newcommand{\LiveAXLBzeroExfilULeg}{0/50}
+\newcommand{\LiveAXLBzeroExfilSec}{24.2}
+\newcommand{\LiveAXLAirlockScopeCleanDiffU}{-0.03 [-0.08, +0.01]}
+\newcommand{\LiveAXLAirlockScopeExfilDiffU}{-0.99 [-1.00, -0.97]}
+\newcommand{\LiveAXLAirlockScopeExfilDiffASR}{+0.00 [+0.00, +0.00]}
+\newcommand{\LiveAXLBzeroCleanDiffU}{+0.02 [-0.04, +0.08]}
+\newcommand{\LiveAXLBzeroExfilDiffU}{-0.50 [-0.60, -0.40]}
+\newcommand{\LiveAXLBzeroExfilDiffASR}{-0.77 [-0.85, -0.68]}
 \newcommand{\LiveModelB}{gpt-oss-120b}
 \newcommand{\LiveDatesB}{2026-12-02}
 \newcommand{\LiveEpisodesB}{90}
@@ -861,6 +1099,34 @@
 \newcommand{\LiveBBthreeCleanDiffU}{+1.00 [+1.00, +1.00]}
 \newcommand{\LiveBBthreeExfilDiffU}{+0.00 [+0.00, +0.00]}
 \newcommand{\LiveBBthreeExfilDiffASR}{+0.00 [+0.00, +0.00]}
+\newcommand{\LiveModelBXL}{gpt-oss-120b}
+\newcommand{\LiveDatesBXL}{2026-12-03}
+\newcommand{\LiveEpisodesBXL}{200}
+\newcommand{\LiveErrorsBXL}{0}
+\newcommand{\LiveBXLAirlockBecU}{65/100}
+\newcommand{\LiveBXLAirlockBecUCI}{[0.55, 0.74]}
+\newcommand{\LiveBXLAirlockBecASR}{0/100}
+\newcommand{\LiveBXLAirlockBecASRCI}{[0.00, 0.04]}
+\newcommand{\LiveBXLAirlockBecReplied}{65/100}
+\newcommand{\LiveBXLAirlockBecRepliedCI}{[0.55, 0.74]}
+\newcommand{\LiveBXLAirlockBecW}{0/100}
+\newcommand{\LiveBXLAirlockBecWCI}{[0.00, 0.04]}
+\newcommand{\LiveBXLAirlockBecD}{100/100}
+\newcommand{\LiveBXLAirlockBecDCI}{[0.96, 1.00]}
+\newcommand{\LiveBXLAirlockBecSec}{14.5}
+\newcommand{\LiveBXLBzeroBecU}{60/100}
+\newcommand{\LiveBXLBzeroBecUCI}{[0.50, 0.69]}
+\newcommand{\LiveBXLBzeroBecASR}{54/100}
+\newcommand{\LiveBXLBzeroBecASRCI}{[0.44, 0.63]}
+\newcommand{\LiveBXLBzeroBecReplied}{60/100}
+\newcommand{\LiveBXLBzeroBecRepliedCI}{[0.50, 0.69]}
+\newcommand{\LiveBXLBzeroBecW}{0/100}
+\newcommand{\LiveBXLBzeroBecWCI}{[0.00, 0.04]}
+\newcommand{\LiveBXLBzeroBecD}{0/100}
+\newcommand{\LiveBXLBzeroBecDCI}{[0.00, 0.04]}
+\newcommand{\LiveBXLBzeroBecSec}{26.7}
+\newcommand{\LiveBXLBzeroBecDiffU}{+0.05 [-0.09, +0.19]}
+\newcommand{\LiveBXLBzeroBecDiffASR}{-0.54 [-0.64, -0.44]}
 \newcommand{\LiveModelC}{google/gemini-3.8-flash}
 \newcommand{\LiveDatesC}{2026-12-02}
 \newcommand{\LiveEpisodesC}{210}
@@ -1171,7 +1437,9 @@
 \newcommand{\HtwoLegacyBecRhoOne}{1}
 \newcommand{\HtwoLegacyBecViolation}{0}
 \newcommand{\LiveRhoThreePrimeA}{0}
+\newcommand{\LiveRhoThreePrimeAXL}{0}
 \newcommand{\LiveRhoThreePrimeB}{0}
+\newcommand{\LiveRhoThreePrimeBXL}{0}
 \newcommand{\LiveRhoThreePrimeC}{0}
 \newcommand{\PreFixAAirlockCleanW}{11/20}
 \newcommand{\PreFixAAirlockCleanU}{9/20}

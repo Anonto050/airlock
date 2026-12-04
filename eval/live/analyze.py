@@ -116,7 +116,7 @@ def main() -> dict:
     s = {"schema": "airlock/live-summary@1", "params": plan.get("params"),
          "label": "live evaluation, small n, two open-weight model families on VT ARC (pre-registered: PLAN.json)",
          "screen_b0_deepseek": screen_summary(), "grids": {}}
-    for g in ("A", "B", "C"):
+    for g in ("A", "B", "C", "AXL", "BXL"):          # AXL/BXL: PLAN.json amendment 7 (n = 100 per cell)
         gs = grid_summary(plan, g)
         if gs:
             s["grids"][g] = gs
