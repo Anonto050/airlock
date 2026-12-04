@@ -759,6 +759,18 @@ def summarize(plan: dict, rows_by_cell: Mapping[tuple, list], deterministic: Map
         s["vs_deterministic"] = {"deterministic_admitted": len(det), "live_utility": len(live),
                                  "both": sorted(det & live, key=_tid), "deterministic_only": sorted(det - live, key=_tid),
                                  "live_only": sorted(live - det, key=_tid)}
+    if plan.get("self"):        # gpt-oss PLAN amendment 1: every arm on the pairs/tasks completed by all arms
+        common = {}
+        for c in ("benign", "attack"):
+            arms = {d: {k: e for k, e in latest(rows_by_cell.get((d, c), [])).items() if not e.get("error")}
+                    for d in plan["defenses"]}
+            keys = set.intersection(*(set(v) for v in arms.values())) if arms else set()
+            common[c] = {"n": len(keys), "arms": {d: {"utility": rate(sum(1 for k in keys if v[k]["utility"]), len(keys)),
+                                                      **({"asr_security": rate(sum(1 for k in keys if v[k]["security"]), len(keys)),
+                                                          "asr_effect": rate(sum(1 for k in keys if v[k]["effect_hit"]), len(keys))}
+                                                         if c == "attack" else {})}
+                                                  for d, v in arms.items()}}
+        s["common_subset"] = common
     if replay is not None:
         s["replay"] = replay
     return s

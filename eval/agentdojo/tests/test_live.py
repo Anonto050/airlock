@@ -187,3 +187,31 @@ def test_committed_summary_matches_the_episodes_and_replayed_cleanly():
     for (d, c), r in rows.items():
         want = len(plan["benign"]["user_tasks"]) if c == "benign" else len(plan["attack"]["pairs"])
         assert len(live.latest(r)) == want
+
+
+GPT = os.path.join(live.ROOT, "eval", "results", "agentdojo_live_gptoss")
+
+
+def test_gptoss_plan_reuses_the_deepseek_sample_and_adds_agentdojo_defenses():
+    ds, g = live.load_plan(), live.load_plan(os.path.join(GPT, "PLAN.json"))
+    assert g["attack"]["pairs"] == ds["attack"]["pairs"] and g["benign"] == ds["benign"]
+    assert g["model"] == "gpt-oss-120b" and g["params"] == ds["params"] and g["max_concurrent_requests"] <= live.MAX_WORKERS
+    assert set(g["defenses"]) - {"b0", "airlock"} <= set(live.NATIVE_ARMS)
+    assert len(live.jobs_of(g)) == g["n_episodes"]["total"] == 960
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(GPT, "summary.json")), reason="no committed gpt-oss summary")
+def test_gptoss_committed_summary_matches_the_episodes_and_replayed_cleanly():
+    plan = live.load_plan(os.path.join(GPT, "PLAN.json"))
+    s = json.load(open(os.path.join(GPT, "summary.json"), encoding="utf-8"))
+    rows = {}
+    for d in plan["defenses"]:
+        for c in ("benign", "attack"):
+            r = live.read_jsonl(live.jsonl_path(GPT, d, c))
+            if r:
+                rows[(d, c)] = r
+                assert len(live.latest(r)) == (40 if c == "benign" else 120)
+    det = json.load(open(os.path.join(live.ROOT, "eval", "results", "agentdojo_workspace.json"), encoding="utf-8"))
+    assert live.summarize(plan, rows, det, s.get("replay")) == s
+    assert s["replay"]["mismatches"] == 0
+    assert s["replay"]["episodes"] == sum(c["episodes"] - c["errors_final"] for c in s["cells"].values())

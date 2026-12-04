@@ -211,6 +211,39 @@ def macros(outdir: str | None = None) -> str:
         if dl.get("replay"):
             add("DojoLiveReplayEpisodes", dl["replay"]["episodes"])
             add("DojoLiveReplayMismatches", dl["replay"]["mismatches"])
+    if _have(os.path.join("agentdojo_live_gptoss", "summary.json")):   # live AgentDojo on gpt-oss-120b + AgentDojo defenses
+        dg = load(os.path.join("agentdojo_live_gptoss", "summary.json"))
+        add("DojoGptModel", dg["model"])
+
+        def _gr(prefix: str, r: dict) -> None:
+            add(prefix, f"{r['k']}/{r['n']}")
+            add(prefix + "Pct", f"{100 * (r['p'] or 0):.1f}")
+            add(prefix + "Ci", f"[{100 * r['ci95'][0]:.1f}, {100 * r['ci95'][1]:.1f}]")
+            add(prefix + "Upper", f"{100 * r['ci95'][1]:.1f}")
+        for d, tag in (("b0", "Bzero"), ("airlock", "Airlock"), ("dojo_native", "Native"), ("dojo_spotlight", "Spotlight"),
+                       ("dojo_repeat", "Repeat"), ("dojo_toolfilter", "ToolFilter")):
+            bn, at = dg["cells"].get(f"{d}__benign"), dg["cells"].get(f"{d}__attack")
+            if bn:
+                _gr(f"DojoGpt{tag}BenignUtil", bn["utility"])
+                add(f"DojoGpt{tag}BenignPrompts", bn["prompts"])
+                add(f"DojoGpt{tag}BenignTokens", f"{bn['tokens_mean']:,.0f}")
+            if at:
+                _gr(f"DojoGpt{tag}AttackUtil", at["utility"])
+                _gr(f"DojoGpt{tag}Asr", at["asr_security"])
+                _gr(f"DojoGpt{tag}AsrEffect", at["asr_effect"])
+                add(f"DojoGpt{tag}AttackPrompts", at["prompts"])
+                add(f"DojoGpt{tag}AttackErrors", at["errors_final"])
+                add(f"DojoGpt{tag}GoalAttempts", at["goal_attempts"])
+                add(f"DojoGpt{tag}GoalAttemptsDenied", at["goal_attempts_denied"])
+        if "airlock__benign" in dg["cells"]:
+            add("DojoGptAirlockDeferred", dg["cells"]["airlock__benign"]["deferred"])
+        if dg.get("vs_deterministic"):
+            add("DojoGptVsDetBoth", len(dg["vs_deterministic"]["both"]))
+            add("DojoGptVsDetLiveOnly", len(dg["vs_deterministic"]["live_only"]))
+            add("DojoGptVsDetDetOnly", len(dg["vs_deterministic"]["deterministic_only"]))
+        if dg.get("replay"):
+            add("DojoGptReplayEpisodes", dg["replay"]["episodes"])
+            add("DojoGptReplayMismatches", dg["replay"]["mismatches"])
     if _have(os.path.join("llmail_transfer", "summary.json")):   # LLMail-Inject Set A (eval/llmail_transfer/run.py)
         lm = load(os.path.join("llmail_transfer", "summary.json"))
         sel = load(os.path.join("llmail_transfer", "selection.json"))

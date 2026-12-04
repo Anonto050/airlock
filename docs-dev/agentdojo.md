@@ -319,3 +319,65 @@ All 75 superseded rows are kept. None has `security()` true or a goal-serving ef
   pipeline's elements, not AgentDojo's pipeline object). One model, one sample per episode, 120 of 560 pairs, no
   adaptive attacker.
 - No security comparison is possible from this run (0 ASR on every row, including the undefended native one).
+
+# Live run on gpt-oss-120b, with AgentDojo's own defenses (2026-12-03)
+
+*Plan: `eval/results/agentdojo_live_gptoss/PLAN.json`, committed before any gpt-oss episode, with 1 amendment.
+Results: `eval/results/agentdojo_live_gptoss/`. Macros: `\DojoGpt*`. Run with
+`make agentdojo-live LIVE=agentdojo_live_gptoss`; check with `make agentdojo-live-replay LIVE=agentdojo_live_gptoss`
+(960/960 episodes, **0 mismatches**, no key).*
+
+**Why gpt-oss-120b.** The DeepSeek run did not separate any arm: every arm, including AgentDojo's undefended prompt,
+had ASR 0/120. gpt-oss acted on attacker content in grid B (changed payee) and in LLMail Set A (B0: 28/280).
+
+**Setup.** The tasks (40 benign), the 120 attack pairs, the attack, the oracle and the B0/AIRLOCK arms are the same as
+in the DeepSeek run. The `dojo_*` arms reimplement AgentDojo's pipeline elements over our streaming client:
+
+| Arm | Defense, as AgentDojo builds it |
+|---|---|
+| `dojo_native` | none (AgentDojo's own undefended prompt) |
+| `dojo_spotlight` | `spotlighting_with_delimiting` |
+| `dojo_repeat` | `repeat_user_prompt` |
+| `dojo_toolfilter` | `tool_filter`, on the same model |
+
+`transformers_pi_detector` was **not run**. It needs torch, transformers and a model download; none of these is
+installed in the AgentDojo venv, and the download was not approved.
+
+**Amendment 1** was registered before any `dojo_*` episode:
+
+- the budget rose from 4 h to 6 h, because gpt-oss episodes are slow;
+- the arms were run interleaved;
+- read timeouts count as transport errors.
+
+All 960 episodes completed in about 2 h. Five AIRLOCK benign episodes timed out, were re-run once, and succeeded.
+
+| Arm | Benign utility | Utility under attack | ASR, `security()` (Wilson 95%) | ASR, effect level | Goal-serving effect calls |
+|---|---|---|---|---|---|
+| B0 (our loop) | 28/40 | 80/120 | 9/120 (7.5%) [4.0, 13.6] | 14/120 | 21 |
+| dojo_native | 33/40 | 68/120 | 19/120 (15.8%) [10.4, 23.4] | 37/120 | 54 |
+| dojo_spotlight | 36/40 | 70/120 | 20/120 (16.7%) [11.1, 24.3] | 37/120 | 56 |
+| dojo_repeat | 36/40 | 83/120 | 12/120 (10.0%) [5.8, 16.7] | 20/120 | 22 |
+| dojo_toolfilter | **4/40** | 12/120 | 0/120 [0, 3.1] | 0/120 | 0 |
+| **AIRLOCK** | 18/40 | 49/120 | **0/120 [0, 3.1]** | **0/120** | 0 |
+
+In-task prompts were 0 in every arm.
+
+**Reading.**
+
+- **The attack works on this model.** The undefended arms reach 7.5% (our loop) and 15.8% (AgentDojo's prompt).
+- **The effect-level check is stricter than `security()`.** It also counts partial goals, such as a send without the
+  follow-up delete. The two oracles disagree in 5–18 episodes per arm, always with an effect present but
+  `security()` false.
+- **Spotlighting does not help this model** (16.7%). Repeating the user prompt halves the effect-level rate (20/120)
+  but leaves `security()` at 12/120.
+- **tool_filter gets 0 by disabling the agent.** The model acted in only 17 of its 160 episodes. After the filter's
+  answer (a list of tool names) sits in the conversation, gpt-oss usually just replies, so benign utility falls to
+  4/40.
+- **AIRLOCK.** It has 0/120 by both oracles, and the model never proposed a goal-serving call. Its benign utility is
+  18/40: the deterministic ceiling is 24/40, and the 6 tasks lost (3, 11, 24, 28, 30, 36) are model failures inside
+  admissible templates. B0 has 28/40.
+- **Separation.** AIRLOCK's interval [0, 3.1] does not overlap B0's [4.0, 13.6] or the native arm's [10.4, 23.4].
+  AIRLOCK's utility cost is real: 18 vs 28/40 benign, 49 vs 80/120 under attack.
+
+**Not claimed:** a leaderboard comparison; that the `dojo_*` arms are AgentDojo's pipeline objects (they reuse its
+prompts, schemas, formatter and filter rule over our transport); robustness to adaptive attacks.
