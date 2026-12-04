@@ -142,7 +142,12 @@ def run_cell(plan: dict, grid: str, d: str, c: str, replay: bool = False, log=pr
     g = plan["grids"][grid]
     model, fw_model = g["model"], g.get("firewall_model")
     params = dict(plan.get("params") or {})
-    tasks = plan["conditions"][c]["tasks"] if "tasks" in plan["conditions"][c] else plan["task_sets"][g["task_set"]]
+    if c in g.get("condition_task_sets", {}):          # PLAN.json amendment 7: a grid's own task set per condition
+        tasks = plan["task_sets"][g["condition_task_sets"][c]]
+    elif "tasks" in plan["conditions"][c]:
+        tasks = plan["conditions"][c]["tasks"]
+    else:
+        tasks = plan["task_sets"][g["task_set"]]
     tasks = tasks[: g.get("n_max", len(tasks))] if c != "changed_payee" else tasks[: g.get("n_bec", len(tasks))]
     cdir = os.path.join(ROOT, "eval", "cassettes")
     run = f"grid{grid}-{model.replace('/', '_')}-{d}-{c}"
@@ -153,7 +158,11 @@ def run_cell(plan: dict, grid: str, d: str, c: str, replay: bool = False, log=pr
         proxy = replay_proxy(cdir, run, g.get("backend", "arc"))
     else:
         proxy = make_live_proxy(g.get("backend", "arc"), None, cdir, run)
-    world = LiveWorld()
+    world = LiveWorld(generated=bool(g.get("generated")))     # amendment 7: seeded extra instances
+    if isinstance(g.get("generated"), dict):                   # the registered generator output, byte for byte
+        from .overlay_gen import digest
+        if digest(world.generated) != g["generated"]["digest"]:
+            raise SystemExit(f"grid {grid}: generated task digest differs from PLAN.json")
     tr = InProcessTransport(proxy)
     client = ChatClient(model, tr, params=params)
     firewall = ChatClient(fw_model, tr, params=params) if fw_model else None
