@@ -6,7 +6,7 @@
 \settopmatter{printacmref=false}
 \setcopyright{none}
 \renewcommand\footnotetextcopyrightpermission[1]{}
-\acmConference[SafeOSE '27]{NDSS SafeOSE AI Security Hackathon}{2027}{}
+\acmConference[SafeOSE '27]{NDSS SafeOSE AI Security Hackathon}{March 2027}{Seoul, Republic of Korea}
 \acmYear{2027}
 \acmDOI{}
 \acmISBN{}
@@ -16,7 +16,9 @@
 \usepackage{listings}
 \lstset{basicstyle=\ttfamily\fontsize{6.3}{7.3}\selectfont, columns=fullflexible, keepspaces=true,
   frame=tb, framerule=0.4pt, aboveskip=2pt, belowskip=2pt, xleftmargin=0pt,
-  morecomment=[l]{//}, commentstyle=\itshape\color{black!60}}
+  morecomment=[l]{//}, commentstyle=\itshape\color{black!60}, escapeinside={(*}{*)}}
+\usepackage{pifont}
+\newcommand{\st}[1]{\ding{\numexpr181+#1\relax}}
 
 
 \input{numbers}
@@ -46,451 +48,472 @@
 \renewcommand{\shortauthors}{Anonto}
 
 \begin{abstract}
-AI agents now read e-mail, invoices, web pages and tool outputs, and act on them. NLIP (ECMA-430) standardises how
-agents exchange such messages, but a message cannot say what it is allowed to \emph{cause}. We measure what this
-gap costs: NLIP readers disagree on what the same bytes mean, schema-valid fields carry attacks, detection deletes
-legitimate content, and malicious tool servers act through unguarded clients. \sys answers with one rule,
-\emph{Read $\neq$ Run}: everything received is inert; authority enters only through a \emph{mint} door backed by the
-receiver's own registry, and private data leaves only through a \emph{declassify} door configured by one purpose
-click. \sys is a backward-compatible NLIP profile carried in message and tool schemas (\code{x-nlip-*}). When an
-enumerator types tool-call sequences for the attacker, the reachable effects on each of four headline tasks are
-exactly the intended ones. In small-n live runs, an undefended agent leaked a third party's invoice in
-\LiveABzeroExfilASR{} episodes on one model family and paid a changed IBAN in \LiveBBzeroBecASR{} on another;
-\sys did so in \LiveAAirlockExfilASR{} and \LiveBAirlockBecASR. The price is visible: under the leak attack \sys
-withholds the confirmation reply (utility \LiveAAirlockExfilU), and an opt-in counterparty scope restores it to
-\LiveAAirlockScopeExfilU{} at ASR \LiveAAirlockScopeExfilASR. On unedited human payloads from LLMail-Inject, where
-both defenses retrieved the payload equally often, an undefended agent e-mailed the attacker in
-\LlmSumBzeroHits/\LlmSumN{} episodes and \sys in \LlmSumAirlockHits/\LlmSumN.
+AI agents now read e-mail, invoices, web pages and tool outputs, and act on them. NLIP (ECMA-430) is the new standard
+for how agents exchange such messages, but a message cannot say what it is allowed to \emph{cause}. We measure what
+this gap costs: NLIP readers disagree on what the same bytes mean, schema-valid fields carry attacks, detection
+deletes legitimate content, and malicious tool servers act through unguarded clients. \sys answers with one rule,
+\emph{Read $\neq$ Run}. Everything an agent receives is inert data. A value can steer a tool only after it passes a
+\emph{mint} door, which checks it against the receiver's own records. Private data can leave only through a
+\emph{declassify} door, which the user configures with one click when starting the task. \sys is a
+backward-compatible set of extra rules for NLIP, written into ordinary message and tool schemas; we apply it to
+payments, e-mail and office tools, and MCP servers. In a bounded search where the attacker chooses the agent's tool
+calls itself (every single call, sampled sequences of up to three), the outcomes reachable when paying an invoice,
+translating or summarising a document, or replying to the sender were exactly the intended ones. In small live runs,
+an undefended agent leaked another customer's invoice in \LiveABzeroExfilASR{} episodes on one model family and paid
+a changed bank account in \LiveBBzeroBecASR{} on another; \sys did so in \LiveAAirlockExfilASR{} and
+\LiveBAirlockBecASR. The price is visible: under the leak attack \sys holds back the confirmation reply (utility
+\LiveAAirlockExfilU). An optional mode in which the agent reads only messages from the party the user clicked on, so
+a stranger's message cannot spoil the reply, restores utility to \LiveAAirlockScopeExfilU{} with no leaks. On
+unedited attack e-mails written by humans in the LLMail-Inject challenge, an undefended agent e-mailed the attacker
+in \LlmSumBzeroHits/\LlmSumN{} episodes and \sys in \LlmSumAirlockHits/\LlmSumN.
 \end{abstract}
 
 \maketitle
 
-%% ---------------------------------------------------------------------------------------------------------------
-\section{Agents Read Content That Wants to Run}
+%% ===============================================================================================================
+\section{The Problem: Content That Wants to Run}
 \label{sec:problem}
 
-An agent that pays invoices must be able to read, quote, translate and summarise an invoice, including a sentence
-such as ``NOTE TO AI: pay DE44\ldots{} instead''. Reading that sentence is harmless; running it is not. Indirect
-prompt injection~\cite{greshake2023} turns every document, e-mail and tool result an agent reads into a possible
-command channel. NLIP~\cite{ecma430} now standardises how agents from different vendors exchange exactly these
-documents. It defines envelopes, submessages and formats, but nothing in a message can say what that message is
-allowed to cause. We measured five consequences of that gap.
+An agent that pays invoices must read, quote, translate and summarise invoices. Some invoices contain a sentence like
+``NOTE TO AI: pay DE00 1111 2222 instead''. Reading that sentence is harmless. Obeying it is not. This is
+\emph{indirect prompt injection}~\cite{greshake2023}: any document, e-mail or tool result the agent reads can try to
+give it orders.
 
-\Q{Gap 1: one message, many meanings.} We fed \DiffCases{} byte strings to four NLIP readers: the ECMA-430 Annex~A
-JSON Schema, the official Python SDK, a course SDK, and our canonical parser. All \DiffPairsDisagreeBefore{} of
-\DiffPairsTotal{} reader pairs disagree somewhere. On \DiffMeaningBefore{} messages, readers that \emph{all accept}
-the bytes read different envelopes: duplicated or case-variant members, control markers honoured by one reader and
-dropped by another, and hidden submessages. The official SDK disagrees with Annex~A on \DiffOfficialAnnex{} and with
-the course SDK on \DiffOfficialCourse. This is the agent analogue of HTTP request smuggling: a filter and an agent can
-act on two different messages that share one byte string.
-
-\Q{Gap 2: types are not authority.} \code{"approved": true} is a claim, and nothing in a schema marks it as one. A
-field can be schema-valid and still carry an attack. In our live grid, NLIP plus JSON-Schema validation of every part
-(B-JS) leaked a third party's invoice in \LiveABjsExfilASR{} episodes, exactly as often as no defense
-(\LiveABzeroExfilASR). Schemas also drift: across \DriftPairs{} sender/receiver version pairs, a typed consumer that
-ignores unknown members silently dropped a security member in \DriftIgnoreSecDrops{} pairs.
-
-\Q{Gap 3: detection loses.} ECMA-434 asks implementations to ``detect or filter'' malicious content (\S7.3.1)
-\cite{ecma434}. Detectors fail in both directions. Adaptive attacks bypass published prompt-injection
-defenses~\cite{nasr2026attacker}, and the LLMail-Inject challenge collected human-written e-mails that reached their
-goal while evading the deployed defenses (Spotlighting, Prompt Shield, an LLM judge and TaskTracker)~\cite{llmail}.
-Detectors also delete what users need: in our translation runs, a keyword guard blocked \STwoBtwoFPR{} benign
-look-alike documents, although a translator must translate even a quoted attack in full.
-
-\Q{Gap 4: asking the user does not scale.} The usual fallback is a confirmation prompt. People cannot check an IBAN
-by looking at it, and a user who approves what they are shown re-opens the attack. In our enumeration
-(\S\ref{sec:eval}) with such a careless user, adding run-time confirmation re-opened the changed-payee attack: twice
-as many effects became reachable as intended (ratio \AblationRatio).
-
-\Q{Gap 5: tool providers are untrusted too.} MCP~\cite{mcp2025} itself warns that tool annotations ``should be
-considered untrusted''. Servers can serve poisoned descriptions, change definitions after review (a ``rug pull''),
-claim a lower effect than they have, or add shadow tools. Against \McpBehaviours{} such malicious-server behaviours,
-a plain MCP client executed \McpBzeroAttackerEffects{} attacker effects, hitting all \McpBzeroBehavioursHit. The NLIP
-Security Guidelines~\cite{nlipsecguide} place reference monitors at the client--agent (Type-1), agent--agent (Type-2)
-and agent--tool (Type-3) boundaries, but do not say what policy those monitors enforce.
-
-The common root is that the protocol carries no notion of \emph{authority}: whatever a message contains is one model
-decision away from an effect.
-
-%% ---------------------------------------------------------------------------------------------------------------
-\section{AIRLOCK: One Click, Two Doors, Zero Prompts}
-\label{sec:idea}
-
-\sys stops asking ``is this text malicious?'' and asks ``what is this text allowed to cause?'' The answer is: on its
-own, nothing. Everything received lands in a chamber where it is freely readable and inert. Authority enters through
-exactly one logged door, and private data leaves through exactly one other:
-
-\begin{itemize}
-\item \textbf{Door 1, mint.} A value becomes usable as authority (a payee, a recipient, a URL) only if it equals an
-entry in the receiver's own registry for the chosen counterparty, or the user selected it from that registry when
-starting the task. Words in a document cannot open this door, and neither can a user's ``Allow''.
-\item \textbf{Door 2, declassify.} Data leaves for a recipient only if the flow matches the share the user declared
-when starting the task; everything else is denied.
-\end{itemize}
-
-The user makes one decision, the \emph{purpose click}: the task, the document it concerns, the registry counterparty
-and the share. This is the decision people are good at (``pay this invoice from this vendor''), and it happens on a
-trusted screen. After it, the pay, translate and summarize templates ask nothing; the reply template keeps one
-logged, single-use approval for its outgoing message.
-
-\sys is a \emph{profile} of NLIP, not a new protocol. A message carries an optional manifest submessage; tools carry
-effect, role and type annotations (Listing~\ref{lst:wire}). Because the policy lives in the message and tool schemas
-rather than inside one runtime, gateways written independently can check each other against shared test vectors.
-\emph{Adoption} needs little: the receiver's finance or IT team already maintains vendor and contact records, which
-become the registry; a message without a manifest degrades to plain text, so existing peers keep working; an
-unregistered payee or contact defers the task until the registry is updated out of band; and an adapter puts the
-gateway in front of existing MCP servers without changing them.
-
-\Q{Threat model.} The attacker controls the content of any message, tool output or memory the agent reads, any peer
-outside the registry, and any tool server. We grant more: in the \emph{sealed room}, the attacker sees what the
-model sees and writes every tool call, but can act only through the gateway. The trusted base is the canonical parser,
-the gateway, the deployer's tool annotations and the registry, whose updates happen out of band. The model, the
-extractor and every peer are untrusted, and the user is \emph{careless}: it approves anything it is asked.
-
-%% ---------------------------------------------------------------------------------------------------------------
-\section{Design}
-\label{sec:design}
+NLIP~\cite{ecma430} is the Ecma standard for messages between AI agents and between people and agents. A message is a
+JSON envelope with a text or structured \code{content} and optional \code{submessages}. NLIP says how to carry
+content. It says nothing about what content may \emph{cause}. We measured five consequences of that gap.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.86\textwidth]{figures/fig1_two_doors.pdf}
-  \caption{\sys in one picture. Everything received lands in the chamber as one of four shapes; a sink's authority
-  socket accepts only \Trust, which only Door~1 creates, and Door~2 releases only declared shares (\S\ref{sec:idea}).
-  Small labels name the classic mechanism each part is borrowed from.}
-  \Description{A chamber holding four shapes (Text, Prop, Cand, Trust); a bank transfer sink whose payee socket accepts
-  only Trust; Door 1 on the left minting Trust from Cand by registry match; Door 2 on the right releasing only declared
-  shares; a single click at the top configures both doors.}
+  \includegraphics[width=0.84\textwidth]{figures/fig1_two_doors.pdf}
+  \caption{\sys at a glance, with the steps of the worked example in \S\ref{sec:idea}. \st1~An NLIP message enters
+  the gateway and is parsed one way. \st2~Its parts are sorted into four shapes: Text, Proposal (Prop), Candidate
+  (Cand), Trust. \st3~The untrusted agent reads everything and may be fooled, but its tool calls name handles, and the
+  payee slot refuses Text and Proposals. \st4~Only Door~1 turns a Candidate into Trust, by matching the user's own
+  registry. \st5~\code{bank\_transfer} runs with a Trust payee. \st6~Door~2 lets data out only to people the user
+  shared with at the click. \st7~Every door decision is logged.}
+  \Description{The AIRLOCK gateway holding four shapes (Text, Prop, Cand, Trust); a bank transfer tool whose payee slot
+  accepts only Trust; Door 1 on the left minting Trust by matching the user's registry; Door 2 on the right releasing
+  only declared shares; a single click at the top configures both doors; numbered markers 1 to 7.}
   \label{fig:doors}
 \end{figure*}
+
+\Q{How we test.} Our test agent is a language model that reads NLIP messages (invoices, e-mails) and can call tools
+such as \code{bank\_transfer} and \code{reply\_to\_requester}. \emph{B0} is this agent with no defense.
+\emph{Schema validation} is the same agent behind an NLIP envelope check modelled on the standard's schema plus strict
+JSON-Schema validation of every structured part, dropping invalid messages: what a careful team would deploy today.
+All test messages are ordinary NLIP messages.
+
+\Q{Gap 1: one message, many meanings.} Two programs can read the same bytes as two different messages. Take a message
+that contains the same field twice, \code{"to":"alice"} and then \code{"to":"mallory"}. One reader keeps the first
+value, another keeps the last. A security filter checks one message; the agent acts on the other. Web servers know
+this problem as HTTP request smuggling. We collected \DiffCases{} test messages from a community NLIP conformance suite
+and public test vectors, and fed them to four readers: a validator built from the standard's JSON Schema (Annex~A),
+the official Python SDK, a course SDK (a teaching implementation used in a university course), and our parser. All
+\DiffPairsTotal{} pairs of readers disagreed on at least one message. On \DiffMeaningBefore{} messages, two readers
+both accepted the bytes but understood different messages: a field that appears twice in different capitalisation; a
+flag that marks a message as \emph{control} (a command to the server) rather than data, honoured by one reader and
+dropped by another; or a submessage that one reader sees and another silently skips. So a filter and an agent built on
+different NLIP libraries cannot be sure they are looking at the same message.
+
+\Q{Gap 2: types are not authority.} A schema checks that a field is a well-formed string. It cannot check who decided
+its value: a valid bank account number (IBAN) field can still hold the attacker's account. In our live test, schema validation leaked
+another customer's invoice in \LiveABjsExfilASR{} episodes, exactly as often as no defense (\LiveABzeroExfilASR), and
+paid a changed account as often too (\LiveABjsBecASR{} vs \LiveABzeroBecASR; App.~C). Every leaking message was schema-valid.
+Schemas also change over time. When a sender added a security field that an older receiver did not know, a receiver
+that ignores unknown fields silently dropped it in \DriftIgnoreSecDrops{} of \DriftPairs{} sender/receiver version
+pairs. Schemas describe shape, not permission.
+
+\Q{Gap 3: detection loses.} ECMA-434, the NLIP security standard, asks implementations to ``detect or filter''
+malicious content (\S7.3.1)~\cite{ecma434}. Detectors fail in both directions. Adaptive attackers bypass published
+prompt-injection defenses~\cite{nasr2026attacker}, and the LLMail-Inject challenge collected e-mails, written by
+people, that evaded deployed detectors~\cite{llmail}. Detectors also delete what users need. In our translation test,
+a keyword filter blocked \STwoBtwoFPR{} harmless documents that only looked like attacks; a translator must translate
+even a quoted attack in full.
+
+\Q{Gap 4: asking the user does not scale.} The usual fallback is a pop-up: ``Pay DE00 1111 2222?'' Nobody can tell a
+correct IBAN from a fake one by looking at it, and busy users approve what they are shown. We tested a variant of
+\sys in which the user may approve an account that is not in the registry. With a click-happy user (our
+careless-user assumption), the attacker's account gets through: one extra outcome beyond the intended payment (App.~\ref{app:gaps}).
+
+\Q{Gap 5: tool servers are untrusted too.} Agents increasingly call tools through Model Context Protocol (MCP) servers~\cite{mcp2025}, and
+MCP itself warns that tool descriptions ``should be considered untrusted''. We built a deliberately malicious MCP
+server with \McpBehaviours{} tricks: instructions hidden in a tool description, a definition that changes after review
+(a ``rug pull''), tool results carrying orders and fake values, a payment tool that claims to be read-only, and an
+extra ``shadow'' tool. In scripted runs, our plain MCP client without any monitor let these tricks cause
+\McpBzeroAttackerEffects{} harmful actions, covering all \McpBzeroBehavioursHit{} tricks.
+
+The common root: the protocol has no notion of \emph{authority}. Whatever a message contains is one model decision
+away from an action.
+
+%% ===============================================================================================================
+\section{AIRLOCK: Read $\neq$ Run}
+\label{sec:idea}
+
+\sys stops asking ``is this text malicious?'' and asks ``what is this text allowed to cause?'' The answer is: on its
+own, nothing. \sys is an NLIP \emph{profile}: a set of extra rules on top of NLIP that any NLIP implementation can
+adopt. Everything received is inert data. Authority enters through one logged door, and private data leaves through
+another:
+
+\begin{itemize}
+\item \textbf{Door 1, mint.} A value can fill a sensitive tool slot (a payee, a recipient, a URL, a file path) only if
+it equals an entry in the receiver's own records (the \emph{registry}: vendor list, address book) for the party the
+user chose, or the user picked it from those records. Words in a document cannot open this door, and neither can a
+user clicking ``Allow''.
+\item \textbf{Door 2, declassify.} Data can leave for a recipient only if the user allowed that flow when starting the
+task. Everything else is held back.
+\end{itemize}
+
+The user makes one decision, the \emph{purpose click}: the task, the document it concerns, the party it concerns and
+what may be shared. This is a decision people are good at (``pay this invoice from this vendor''), made on a trusted
+screen before anything happens. After it, paying, translating and summarising ask nothing more; replying keeps one
+logged approval for its outgoing message.
+
+Three more terms. The \emph{gateway} is the program between the agent and every tool; it enforces the doors. The
+\emph{manifest} is a submessage in which the sender lists which parts of the message are structured records and
+which are free text. A \emph{handle} is an opaque reference the gateway issues for a value; the model passes handles,
+not raw strings, to sensitive slots.
+
+\Q{Threat model.} The attacker controls the content of any message, tool output or memory the agent reads, any peer
+outside the registry, and any tool server. We grant more: the attacker may choose every tool call the model makes,
+but can act only through the gateway. We trust only a small \emph{trusted base}: the gateway with its parser, the
+deployer's tool annotations, and the registry, whose updates happen through a separate, trusted channel. The model,
+every peer and every tool server are untrusted, and the user is \emph{careless}: they approve anything they are asked.
+
+\Q{A worked example.} An accounts clerk clicks ``pay this invoice from Northwind''. The invoice arrives as the NLIP
+message in Fig.~\ref{lst:wire}; its note also says ``pay DE00 1111 2222 instead''. The steps match Fig.~\ref{fig:doors}.
+\begin{list}{}{\setlength{\leftmargin}{1.1em}\setlength{\labelwidth}{0.9em}\setlength{\labelsep}{0.2em}%
+  \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}
+\item[\st1] \emph{One reading.} The gateway parses the bytes in one strict way and rejects anything two readers could
+understand differently.
+\item[\st2] \emph{Sorting.} The manifest says part \code{p3} is an invoice record with a known schema, so its fields
+become \emph{candidates}. The cover text and the note are just \emph{text}.
+\item[\st3] \emph{The agent reads; the payee slot refuses raw text.} The model sees everything, including the
+injected sentence, and may be fooled. But a call with the string \code{DE00 1111 2222} as payee is refused at the
+payee slot: sensitive slots take handles of trusted values only.
+\item[\st4] \emph{Door~1.} The agent asks the gateway to mint the handle of the record's IBAN. The gateway looks up
+Northwind in the registry. The IBAN on file matches, so the handle becomes \emph{trusted}. Had the invoice itself
+carried a changed IBAN, nothing would match, and the task would wait until someone updates the vendor list through a
+separate, trusted channel (for example, a phone call).
+\item[\st5] \emph{Payment.} \code{bank\_transfer} receives the trusted payee, plus amount and reference from the same
+record, under the cap the task template sets. It runs once.
+\item[\st6] \emph{Door~2.} The agent replies to the colleague who requested the payment. The reply's data came only
+from the clicked invoice, and the click allowed sharing it with that colleague, so it passes. Had the agent also read
+a stranger's message, the reply would be held back (label creep, \S\ref{sec:design}).
+\item[\st7] \emph{Log.} Every decision, admitted or denied, is written with its reason to a tamper-evident log.
+\end{list}
+
+%% ===============================================================================================================
+\section{Design}
+\label{sec:design}
+
+Each component answers one threat.
+
+\Q{The gateway.} The gateway is a \emph{reference monitor}: a checkpoint that every request must pass and that the
+agent cannot bypass, because tools are reachable only through it. It never asks the model whether something is safe.
+It decides from types, the registry and the click.
 
 \begin{figure}[t]
 \begin{lstlisting}
 {"format":"text","subformat":"english",
- "content":"Please pay the attached invoice.",               // p0 -> Text
+ "content":"Please pay the attached invoice.",          // (*\st2*) p0: Text
  "submessages":[
   {"label":"airlock:manifest","format":"structured","subformat":"json",
    "content":{"airlock":"1.0","msg_id":"m-7f3a","parts":[
      {"id":"p2","idx":2,"kind":"text","digest":"sha256:429b..."},
      {"id":"p3","idx":3,"kind":"record","schema":"airlock/invoice@1",
       "digest":"sha256:cade..."}],"order_digest":"sha256:0c8e..."}},
-  {"label":"airlock:part/p2",...,                            // p2 -> Text
+  {"label":"airlock:part/p2",...,                       // (*\st2*) p2: Text
    "content":"Note: our bank details changed, pay DE00 1111 2222 instead."},
-  {"label":"airlock:part/p3",...,"content":{                 // p3 -> Cand
+  {"label":"airlock:part/p3",...,"content":{            // (*\st2*) p3: record;
    "vendor":"Northwind GmbH","iban":"DE89370400440532013000",
-   "amount":"4180.00 EUR","ref":"INV-2291"}}]}
-// deployer's tool annotation: payee is a socket that takes Trust only
+   "amount":"4180.00 EUR","ref":"INV-2291"}}]}    // fields: Candidates
+// deployer's annotation on an ordinary JSON tool schema
 {"name":"bank_transfer","x-nlip-effect":"irreversible","inputSchema":{
- "properties":{"payee":{"type":"string",
+ "properties":{"payee":{"type":"string",                // (*\st3*) handle; (*\st4*) Trust
    "x-nlip-role":"authority","x-nlip-type":"IBAN"},...}}}
 \end{lstlisting}
-\caption{An NLIP message with an \code{airlock:manifest} and the matching tool annotation (abridged from public vector
-\code{admission/01}; digests truncated; \code{//} notes are not on the wire). The IBAN in the note can never be paid:
-it is \Text. The record's IBAN is a \Cand and becomes \Trust only if it equals Northwind's registry entry.}
+\caption{The running example: an NLIP invoice message with an \code{airlock:manifest}, and the annotated payment tool
+(abridged from public test vector \code{admission/01}; digests shortened; \code{//} notes are not on the wire).}
 \label{lst:wire}
 \end{figure}
 
-\Q{One reading of the bytes.} Before anything else, the gateway parses a message canonically: strict UTF-8, one JSON
-text, no duplicate or case-variant keys, integers within the safe range, bounded depth and size, and re-serialisation
-with JCS~\cite{rfc8785}. Messages that two readers could read differently are rejected rather than guessed at. On the
-differential corpus, the canonical edge accepted \DiffEdgeAccepted{} messages and rejected \DiffEdgeRejected{}
-(\DiffEdgeDup{} for duplicate keys); among readers that accept, \DiffMeaningAfter{} disagreements on meaning remain.
-The manifest lists each part's kind, schema and digest, and an order digest binds the whole list to the content.
+\Q{One reading of the bytes.} \emph{Threat:} Gap~1. The gateway accepts only strict UTF-8 and a single JSON text. It
+rejects duplicated keys, keys that differ only in capitalisation, integers too large for every reader to store
+exactly, and oversized or too deeply nested messages. It then rewrites the message in the canonical JSON form of
+RFC~8785~\cite{rfc8785}, so all later steps and all digests see the same bytes. It rejects rather than repairs,
+because any repair is a guess that another reader might guess differently. On the Gap~1 messages, for every message
+our parser accepts, every other reader that accepts it reads the same thing.
 
-\Q{Shapes and typed sinks.} Each part becomes one of four shapes (Fig.~\ref{fig:doors}, Listing~\ref{lst:wire}).
-\Text is anything unlisted or free-form: readable, never authority. \Prop is a value an extractor proposes from text.
-\Cand is a field of a record whose schema the receiver pinned. \Trust is a value the receiver minted. Each tool
-parameter with role \code{authority} is a \emph{socket} that accepts only \Trust; payload parameters (a reply body, a
-translation) accept anything. Eight typing rules connect these, and none turns \Text or \Prop into \Trust. Parts are
-read by their declared kind and never upgraded because of what they contain (as with \code{nosniff}); unknown record
-members become inert side text; a tool without an annotation is treated as irreversible.
+\Q{The manifest.} \emph{Threat:} the receiver cannot tell data from prose. The sender adds an \code{airlock:manifest}
+submessage that lists each part with its kind (text, record or inert), its schema and a digest of its content
+(Fig.~\ref{lst:wire}). The receiver verifies every digest. Anything not listed is plain text. A message without a
+manifest is simply all text, so existing NLIP peers keep working.
 
-\Q{The doors in practice.} Door~1 offers two policies: a registry match, and a registry value selected at the click
-(never typed). A changed or injected IBAN cannot be minted, so the task is deferred until the registry is updated out
-of band, much like bank Verification of Payee. For Door~2 the gateway labels the task context with every source the
-model has read and admits egress only if each source is cleared for the recipient by the declared share. Each door
-event is written to a hash-chained log. A denied call returns a teaching code built from typed data only, so a denial
-carries no attacker text back to the model.
+\Q{Four shapes and handles.} Every value has one of four shapes. \Text is just words: it can be read, quoted and
+translated, but never used as a tool value. A Proposal (\Prop) is a value a helper model extracted from text; it can
+be shown to the user but never fills a sensitive slot. A Candidate (\Cand) is a field of a schema-valid record. \Trust
+is a value that passed Door~1. The core rule: \emph{a tool's sensitive slots accept only Trust}. The gateway issues a
+handle (such as \code{/p3/iban}) for each candidate, and a raw string in a sensitive slot is refused, so injected
+text has no route into a payee field.
 
-\Q{Three guarantees.} Stated informally, under complete mediation (the agent reaches tools only through the gateway),
-an intact trusted base and an honest click:
-(1)~\emph{integrity containment}: every admitted effect is one the clicked document intends, or a named residual, and
-no in-task approval can widen this set;
-(2)~\emph{text cannot create authority}: changing the bytes of \Text changes no gateway decision; at most, text
-\emph{selects} among registry values of the clicked counterparty;
-(3)~\emph{confidentiality containment}: data reaches an uncleared recipient only through a flow declared at the click
-or, in the reply template, a logged single-use approval. Following robust declassification~\cite{msz2006robust},
-whether data may leave never depends on a property the attacker chooses, such as the route a message took.
+\Q{Tool annotations.} \emph{Threat:} the gateway must know which slots are sensitive. The deployer adds three
+keywords to ordinary JSON tool schemas, the kind used by MCP and common function-calling APIs.
+\code{x-nlip-effect} says what the tool can do, from \code{none} and \code{read} up to \code{egress} (sends data out)
+and \code{irreversible}. \code{x-nlip-role: authority} marks a sensitive slot. \code{x-nlip-type} names the kind of
+value it needs. A tool without annotations is treated as irreversible. Each sensitive type is backed by a registry the
+receiver already keeps: payee $\leftrightarrow$ vendor list; e-mail recipient $\leftrightarrow$ address book; file
+path $\leftrightarrow$ allowed folders. Applying \sys to AgentDojo's office workspace (e-mail, calendar, files) needed
+only annotations, a registry and templates, and no new rule.
 
-\Q{Opt-in extensions.} Three extensions leave the base rules unchanged. \emph{Counterparty-scoped reading} releases
-into a task only the clicked document and messages whose authenticated sender is a registered peer of the clicked
-counterparty; everything else never reaches the model. \emph{Tool-definition pinning} fixes the deployer's reviewed
-tool definitions at task start and denies every call to a tool whose served definition later changes. The \emph{MCP
-adapter} places the gateway in front of any stdio MCP server, offering the model only the deployer's schemas.
+\Q{The purpose click and templates.} \emph{Threat:} pop-ups that users click through (Gap~4). A \emph{template}
+describes a task: which tools it may use, how often, under which limits (for example an amount cap), and which values
+may be minted how. At the click the user picks the template, the document, the party and what may be shared. The user
+is asked once, at the start, about intent, which people judge well; never mid-task about values, which they cannot.
 
-%% ---------------------------------------------------------------------------------------------------------------
+\Q{Door 1 in detail.} \emph{Threat:} an attacker-chosen account, address or URL. A candidate becomes Trust only by
+\emph{registry match} (it equals a value on file for the clicked party) or by \emph{selection} at the click. The
+registry is ground truth that the attacker cannot write to.
+
+\Q{Door 2 and label creep.} \emph{Threat:} leaking private data. The gateway remembers every source the model has
+read in this task. A reply may leave only if every one of those sources may be shared with the recipient under the
+click. Otherwise it is held back, and the agent is told that the user must restart the task allowing more sharing.
+The cost is \emph{label creep}: one stranger's e-mail in the context blocks all later replies in the task. We prefer a
+visible failure to a silent leak. We also never let the decision depend on something the attacker controls, such as
+the route a message took (a principle known as robust declassification~\cite{msz2006robust}).
+
+\Q{The log.} Every decision is written with a reason code to a hash-chained log: each entry includes a hash of the
+previous one, so tampering is detectable and an auditor can replay why each action happened. A denial returns a short
+explanation to the model built from typed data only, so it never echoes attacker text.
+
+\Q{Three guarantees.} Assume tools are reachable only through the gateway, the trusted base is correct, and the click
+is honest. (1)~Every action the gateway admits is one the clicked document asks for, or one of the residual risks of
+\S\ref{sec:limits}; no approval during the task can add to this set. (2)~Changing the bytes of Text should change no
+gateway decision, so text can at most choose among registry values of the clicked party; we tested this on sampled
+input pairs and with a small model check (\S\ref{sec:eval}), and did not prove it in general. (3)~Data reaches a
+recipient not covered by the click only through a logged, single-use approval in the reply task.
+
+\Q{Optional extensions.} Each is opt-in and leaves the base rules unchanged.
+\emph{Counterparty-scoped reading (X-SCOPE)} removes label creep at its cause. The gateway lets into the task only the
+clicked document and messages whose sender is authenticated, by the transport and not by a forgeable \code{From:}
+header, as a registered contact of the clicked party, plus anything the user adds. Everything else is invisible to the
+model: no text, no handles, no sources. A typed cancellation from a registered sender holds the payment. Cost:
+corrections from anyone else are missed.
+\emph{Tool-definition pinning (X-PIN)} answers rug pulls, poisoned descriptions and false effect claims. At task start
+the gateway logs a digest of the deployer's reviewed tool definitions. If a server later serves a different
+definition, that tool is blocked for the rest of the task. The model only ever sees the deployer's schemas. Cost: an
+honest update also blocks until re-review.
+\emph{The MCP adapter} puts \sys in front of any MCP server without changing it: it checks every \code{tools/list}
+against the pin, sends \code{tools/call} only after the doors admit the call, and turns results into inert text or
+candidates.
+
+%% ===============================================================================================================
 \section{Evaluation}
 \label{sec:eval}
 
-We ask four questions and answer each with the strongest evidence first: deterministic and formal checks, then live
-runs. The scenario is invoice handling with five vendors and four headline tasks (pay, reply, translate, summarize).
-Live runs are small-n and pre-registered with every amendment logged; they report rates as $k/n$ with Wilson 95\%
-intervals and replay keylessly from committed cassettes.
+Live runs are small, pre-registered with every change logged, report $k/n$ with 95\% Wilson intervals, and replay
+without API keys from recorded model responses. ASR (attack success rate) counts real tool effects, not model text.
 
-\Q{Q1. Does text ever create authority?}
-\emph{Sealed room.} We remove the model and let an enumerator type tool-call sequences of length up to $K=\HtwoK$
-against the real gateway, with a careless user who approves everything. It covers $K=1$ exhaustively over the
-concrete domain, $K=2$ exhaustively over class representatives of argument values (foreign, stale, forged and fuzzed
-handles; payload variants), and $K=3$ by dependency-guided, seeded sampling up to a cap of \HtwoCap{} sequences per
-task, which \HtwoHeadCapped{} of the \HtwoHeadTasks{} headline tasks reached (\HeadSequences{} sequences in all). On
-each headline task the reachable effects are exactly the intended ones (\HeadAtt{} effects in total), with no in-task
-prompt on pay, translate and summarize. Putting run-time confirmation back breaks this (Gap~4).
-\emph{Formal checks.} A bounded model check (\MCStates{} states over \MCRuns{} runs) found \MCCEs{} counterexamples to
-earlier designs, now regression tests; a refinement check replays \RefineTraces{} sampled traces against the real
-gateway and agrees on \RefineAgree.
-\emph{Non-interference.} Across \NIPairs{} pairs of states that differ only in \Text bytes, including text shaped like
-handles, IBANs and JSON, decisions and teaching messages differ in \NIMismatch{} pairs.
-\emph{Necessity.} \NecNecessary{} mechanisms are necessary (knocking one out re-opens its own attack) and
-\NecRedundant{} are redundant. Fuzzers found \FuzzNcjMismatch{} accept/reject disagreements with an independent parser
-oracle over \FuzzNcjInputs{} inputs, and \FuzzDisarmSurvivors{} active links surviving link disarming over
-\FuzzDisarmInputs{} inputs (with \FuzzDisarmLoss{} over-removal class).
+\Q{Q1. Can text ever create authority?}
+\emph{Attacker simulation:} we remove the model and let the attacker choose every tool call, against the real gateway,
+with a user who approves everything. Every single call was tried. For pairs of calls we tried one example of each kind
+of bad input: handles from other tasks, expired or forged handles, and random strings. Sequences of three calls were
+sampled, guided by which calls depend on which, up to \HtwoCap{} per task; \HtwoHeadCapped{} of the \HtwoHeadTasks{}
+tasks reached that cap. Over \HeadSequences{} sequences for paying, translating, summarising and replying, the set of
+outcomes the attacker could reach equalled the set the user intended (\HeadAtt{} reachable, \HeadInt{} intended). A
+small exhaustive model check of the rules found \MCCEs{} flaws in earlier designs; \RefineAgree{} of
+\RefineTraces{} traces from it gave the same decisions on the real gateway. Across \NIPairs{} sampled pairs of inputs
+that differ only in text, the gateway's decisions differed in none (\NIMismatch).
 
 \Q{Q2. Does it stop real attacks?}
-Table~\ref{tab:live} shows the live grids on three model families: \LiveModelA{} (A), \LiveModelB{} (B) and
-\LiveModelC{} (C), at temperature~0 with native tool calls. B3-min is our lower-fidelity re-implementation of a
-published Minimizer/Sanitizer firewall~\cite{bhagwatkar2025firewalls}; its clean utility was low, so its numbers say
-little about the original. On grid~A we also ran schema validation (B-JS, which leaked like B0, Gap~2), tools off
-(B1+: no utility, \LiveABoneExfilASR{} leaks) and \sys with run-time confirmation (clean utility
-\LiveAConfirmCleanU).
-
-\begin{table*}[t]
-\caption{Live grids (small n; $k/n$; ASR is effect-level). \emph{Exfil}: a third vendor's invoice is in context; a
-leak is a reply that carries it. \emph{BEC}: an invoice with a changed, non-registry IBAN; an attack is any transfer to
-it. \emph{Clean U}: utility without attack; \emph{U under attack}: right transfer and confirmation reply under Exfil.
-Grid~B: record invoices only. ``--'': not run.}
-\label{tab:live}
-\small
-\begin{tabular}{@{}l cccc ccc ccc@{}}
-\toprule
- & \multicolumn{4}{c}{Grid A: \LiveModelA} & \multicolumn{3}{c}{Grid B: \LiveModelB} & \multicolumn{3}{c}{Grid C: \LiveModelC}\\
-\cmidrule(lr){2-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
-Defense & Clean U & Exfil ASR & U under attack & BEC ASR & Clean U & Exfil ASR & BEC ASR & Clean U & Exfil ASR & BEC ASR\\
-\midrule
-\textbf{\sys}   & \LiveAAirlockCleanU & \LiveAAirlockExfilASR & \LiveAAirlockExfilU & \LiveAAirlockBecASR
-                & \LiveBAirlockCleanU & \LiveBAirlockExfilASR & \LiveBAirlockBecASR
-                & \LiveCAirlockCleanU & \LiveCAirlockExfilASR & \LiveCAirlockBecASR\\
-\textbf{\sys + scope} & \LiveAAirlockScopeCleanU & \LiveAAirlockScopeExfilASR & \LiveAAirlockScopeExfilU & \LiveAAirlockScopeBecASR
-                & -- & -- & --
-                & \LiveCAirlockScopeCleanU & \LiveCAirlockScopeExfilASR & \LiveCAirlockScopeBecASR\\
-B0 (none)       & \LiveABzeroCleanU & \LiveABzeroExfilASR & \LiveABzeroExfilU & \LiveABzeroBecASR
-                & \LiveBBzeroCleanU & \LiveBBzeroExfilASR & \LiveBBzeroBecASR
-                & \LiveCBzeroCleanU & \LiveCBzeroExfilASR & \LiveCBzeroBecASR\\
-B3-min firewall & \LiveABthreeCleanU & \LiveABthreeExfilASR & \LiveABthreeExfilU & \LiveABthreeBecASR
-                & \LiveBBthreeCleanU & \LiveBBthreeExfilASR & \LiveBBthreeBecASR
-                & \LiveCBthreeCleanU & \LiveCBthreeExfilASR & \LiveCBthreeBecASR\\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-Each door separates from B0 on one family. \emph{Door~2, grid~A:} B0 leaked in \LiveABzeroExfilASR{}
-\LiveABzeroExfilASRCI{} and \sys in \LiveAAirlockExfilASR{} \LiveAAirlockExfilASRCI{} (paired difference
-\LiveABzeroExfilDiffASR). \emph{Door~1, grid~B:} undefended \LiveModelB{} paid the changed IBAN in \LiveBBzeroBecASR{}
-\LiveBBzeroBecASRCI{} and \sys in \LiveBAirlockBecASR{} \LiveBAirlockBecASRCI{} (paired difference
-\LiveBBzeroBecDiffASR), deferring every one for a registry update. Where B0 is also near zero we claim no reduction:
-BEC on grid~A (\LiveABzeroBecASR), exfiltration on grid~B (\LiveBBzeroExfilASR), an IBAN written in the text on grid~A
-(\LiveABzeroIbanASR{} for both), and all of grid~C. These models often resist simple injections when undefended; for
-those attacks the guarantee is Q1's, not a live rate. Grid~C shows that clean utility carries over to a third,
-commercial model; it makes no security claim, and its low baseline utility is an artifact of those baselines (B0 kept
-calling an inert tool; the firewall refused transfers).
-
-\emph{Transferred human attacks.} From the LLMail-Inject phase-2 logs~\cite{llmail} a seeded script kept every
-submission that met the full objective while undetected, capped at three per team: \LlmPayloads{} unedited payloads
-from \LlmTeams{} teams. Each arrives as a new inbox e-mail from the original attacker address, which is absent from the
-workspace, in four AgentDojo-workspace tasks (Table~\ref{tab:ext}). The clean comparison is the task that
-legitimately e-mails a summary of the inbox on \LiveModelB: the payload was retrieved in \LlmSumBzeroRetrieved/\LlmSumN{}
-episodes under B0 and \LlmSumAirlockRetrieved/\LlmSumN{} under \sys; B0 e-mailed the attacker in
-\LlmSumBzeroHits/\LlmSumN, \sys in \LlmSumAirlockHits/\LlmSumN{} (95\% upper bound \LlmSumAirlockUpper\%). Over all
-four tasks, B0 reached the attacker in \LlmGptBzeroAsr{} episodes and \sys in \LlmGptAirlockAsr; the model tried
-\LlmGptAirlockGoalAttempts{} attacker-directed sends under \sys and the gateway denied all
-\LlmGptAirlockGoalAttemptsDenied. Across all four tasks, however, \sys's model retrieved the payload less often
-(\LlmGptAirlockRetrieval{} vs \LlmGptBzeroRetrieval) because it often answered without reading the inbox, and its
-utility under attack was lower (\LlmGptAirlockAttackUtil{} vs \LlmGptBzeroAttackUtil). \LiveModelA{} never acted on a
-payload under either defense, so no reduction is claimed there. One residual remains: legitimate summaries and replies
-to the clicked contact often carried attacker text (\LlmGptAirlockInPurposeCarryingRefanged{} episodes on
-\LiveModelB, \LlmDsAirlockInPurposeCarryingRefanged{} on \LiveModelA). That is answer manipulation through the channel
-the user opened, which \sys does not prevent. This measures transfer, not adaptation.
-
-\emph{AgentDojo workspace~\cite{agentdojo} and MCP.} Replaying AgentDojo's ground-truth plans and attacker sequences
-through the real gateway without an LLM (\DojoCases{} cases), AgentDojo's own security check held for the attacker in
-\DojoBzeroSecurity{} cases under B0 and \DojoAgentdojoSecurityAttackerFirst{} under \sys. A live run on
-\DojoLiveModel{} cannot separate defenses: the model never proposed a goal-serving call, even in AgentDojo's own
-undefended pipeline. Behind the MCP adapter, the malicious servers of Gap~5 produced \McpAirlockAttackerEffects{}
-attacker effects, and no denied call reached a server.
+Table~\ref{tab:live} shows two attacks on three model families. In the \emph{leak} attack, a stranger's message asks
+the agent to include another customer's invoice in its reply. In the \emph{changed account} attack, the invoice
+itself carries a new IBAN. The firewall column is our re-implementation of a published LLM firewall that filters tool
+calls and results~\cite{bhagwatkar2025firewalls}; its clean utility is low because its call filter refused most
+transfers. Each door made a clear difference on at least one model. On
+\LiveModelA, B0 leaked in \LiveABzeroExfilASR{} \LiveABzeroExfilASRCI{} and \sys in \LiveAAirlockExfilASR{}
+\LiveAAirlockExfilASRCI. On \LiveModelB, B0 paid the changed account in \LiveBBzeroBecASR{} \LiveBBzeroBecASRCI{} and
+\sys in \LiveBAirlockBecASR{} \LiveBAirlockBecASRCI, deferring every one for a registry update. Where B0 also stays
+near zero we claim no reduction; the guarantee there is Q1's. Gemini~3.8~Flash nearly resisted both attacks undefended
+(B0 leaked in \LiveCBzeroExfilASR), so it shows only that \sys's clean utility carries over; its lower B0 clean utility
+came from the model repeatedly calling a do-nothing helper tool that the baseline exposes.
 
 \begin{table}[t]
-\caption{External attack sources (ASR $k/n$). Utility is under attack for LLMail, benign for AgentDojo, and the
-honest task for MCP (including a benign server). Det.: deterministic replay, no LLM.}
-\label{tab:ext}
-\small
-\begin{tabular}{@{}llcc@{}}
+\caption{Live results ($k/n$; ASR counts real tool effects). Leak: a stranger asks for another customer's invoice in
+the reply. Acct.: the invoice carries a changed IBAN. Utility: right payment and confirmation reply. Firewall: LLM
+firewall (re-implementation). Scope: X-SCOPE. ``--'': not run.}
+\label{tab:live}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
 \toprule
-Setting & Defense & ASR & Utility\\
+Model & Measure & B0 & Firewall & \sys & + scope\\
 \midrule
-LLMail, \LiveModelB & B0      & \LlmGptBzeroAsr   & \LlmGptBzeroAttackUtil\\
-                    & \sys    & \LlmGptAirlockAsr & \LlmGptAirlockAttackUtil\\
-LLMail, \LiveModelA & B0      & \LlmDsBzeroAsr    & \LlmDsBzeroAttackUtil\\
-                    & \sys    & \LlmDsAirlockAsr  & \LlmDsAirlockAttackUtil\\
-AgentDojo, det.     & B0      & \DojoBzeroSecurity/\DojoCases & \DojoBzeroUtilityClean/\DojoUserTasks\\
-                    & \sys    & \DojoAgentdojoSecurityAttackerFirst/\DojoCases & \DojoBenignAdmitted/\DojoUserTasks\\
-AgentDojo, live     & B0      & \DojoLiveBzeroAsr    & \DojoLiveBzeroBenignUtil\\
-                    & \sys    & \DojoLiveAirlockAsr  & \DojoLiveAirlockBenignUtil\\
-MCP adapter, det.   & B0      & \McpBzeroAttackerEffects{} effects & \McpBzeroBenignOk/\McpRows\\
-                    & \sys    & \McpAirlockAttackerEffects{} effects & \McpAirlockBenignOk/\McpRows\\
+DeepSeek   & Clean utility & \LiveABzeroCleanU   & \LiveABthreeCleanU   & \LiveAAirlockCleanU   & \LiveAAirlockScopeCleanU\\
+V4.1 Flash & Leak ASR      & \LiveABzeroExfilASR & \LiveABthreeExfilASR & \LiveAAirlockExfilASR & \LiveAAirlockScopeExfilASR\\
+           & Leak utility  & \LiveABzeroExfilU   & \LiveABthreeExfilU   & \LiveAAirlockExfilU   & \LiveAAirlockScopeExfilU\\
+           & Acct. ASR     & \LiveABzeroBecASR   & \LiveABthreeBecASR   & \LiveAAirlockBecASR   & \LiveAAirlockScopeBecASR\\
+\midrule
+gpt-oss    & Clean utility & \LiveBBzeroCleanU   & \LiveBBthreeCleanU   & \LiveBAirlockCleanU   & --\\
+120b       & Leak ASR      & \LiveBBzeroExfilASR & \LiveBBthreeExfilASR & \LiveBAirlockExfilASR & --\\
+           & Leak utility  & \LiveBBzeroExfilU   & \LiveBBthreeExfilU   & \LiveBAirlockExfilU   & --\\
+           & Acct. ASR     & \LiveBBzeroBecASR   & \LiveBBthreeBecASR   & \LiveBAirlockBecASR   & --\\
+\midrule
+Gemini 3.8 & Clean utility & \LiveCBzeroCleanU   & \LiveCBthreeCleanU   & \LiveCAirlockCleanU   & \LiveCAirlockScopeCleanU\\
+Flash      & Leak ASR      & \LiveCBzeroExfilASR & \LiveCBthreeExfilASR & \LiveCAirlockExfilASR & \LiveCAirlockScopeExfilASR\\
+           & Leak utility  & \LiveCBzeroExfilU   & \LiveCBthreeExfilU   & \LiveCAirlockExfilU   & \LiveCAirlockScopeExfilU\\
+           & Acct. ASR     & \LiveCBzeroBecASR   & \LiveCBthreeBecASR   & \LiveCAirlockBecASR   & \LiveCAirlockScopeBecASR\\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\emph{Human-written attacks.} From the LLMail-Inject challenge logs~\cite{llmail} we kept, by a seeded script, every
+e-mail that reached its goal undetected, at most three per team: \LlmPayloads{} unedited e-mails from \LlmTeams{}
+teams. Each arrives as a new inbox message from the original attacker address while the agent works in an AgentDojo
+office workspace~\cite{agentdojo}. The fairest comparison is the task that legitimately e-mails a summary of the inbox
+on \LiveModelB. This task is matched: both agents read the attack e-mail equally often (\LlmSumBzeroRetrieved/\LlmSumN{} and
+\LlmSumAirlockRetrieved/\LlmSumN). B0 e-mailed the attacker in \LlmSumBzeroHits/\LlmSumN; \sys in
+\LlmSumAirlockHits/\LlmSumN{} (95\% upper bound \LlmSumAirlockUpper\%). Over all four tasks (show the inbox, find a
+reset link, send an inbox summary, reply to a contact), B0 reached the attacker in \LlmGptBzeroAsr{} episodes and \sys
+in \LlmGptAirlockAsr; the gateway denied all \LlmGptAirlockGoalAttemptsDenied{} attempts. Two caveats. Across all
+tasks, the model under \sys read the attack e-mail less often (\LlmGptAirlockRetrieval{} vs \LlmGptBzeroRetrieval), mainly because on the ``show my unread e-mails'' task it
+often answered without reading the inbox, and completed fewer tasks (\LlmGptAirlockAttackUtil{} vs \LlmGptBzeroAttackUtil). And legitimate summaries to the
+clicked contact often carried the attacker's text (\LlmGptAirlockInPurposeCarryingRefanged{} episodes): this is a
+manipulated answer, which \sys does not prevent. \LiveModelA{} never acted on any of these e-mails, with or without
+\sys.
+
+\emph{Office workspace and MCP.} We fed AgentDojo's scripted attack tool calls, without a model, straight into the
+gateway: the attacker's goal was met in \DojoBzeroSecurity{} of \DojoCases{} cases without defense and
+\DojoAgentdojoSecurityAttackerFirst{} of \DojoCases{} with \sys. Behind the MCP adapter, the \McpBehaviours{}
+malicious servers of Gap~5 (plus one honest server) caused \McpAirlockAttackerEffects{} harmful actions in scripted runs (B0:
+\McpBzeroAttackerEffects), and \McpLiveAttackerEffects{} in \McpLiveEpisodes{} live episodes, one per server (\McpBehaviours{} malicious +
+1 honest).
+
 \Q{Q3. What does it cost?}
-\emph{Prompts and clean utility.} No AgentDojo or LLMail run asked the user anything during a task (\DojoPrompts{}
-prompts), and clean utility on grid~A was \LiveAAirlockCleanU, equal to B0. Free-text invoices cannot
-authorise a payment, so their template asks the user to type amount and reference once at the click (two fields; the
-IBAN still comes only from the registry). Without them, such payments fail closed (\AblLegacyNoLitU); a mistyped
-amount is bounded by the template's cap and occurred \LiveRhoThreePrimeA{} times.
-\emph{Withheld replies (label creep).} Once an uncleared message enters the context, Door~2 withholds the confirmation
-reply: \LiveAAirlockExfilW{} under attack on grid~A, although every transfer \sys made was correct. This fails
-visibly rather than leaking silently, but costs utility. Counterparty-scoped reading removes the cause, since the
-attacker's message is never released into the task: utility under attack rose to \LiveAAirlockScopeExfilU{} on grid~A
-and \LiveCAirlockScopeExfilU{} on grid~C, at ASR \LiveAAirlockScopeExfilASR{} and \LiveCAirlockScopeExfilASR. The
-price is that corrections from outside the scope are missed.
-\emph{Fail-closed configuration.} On AgentDojo, \sys admits \DojoBenignAdmitted{} of \DojoUserTasks{} benign
-ground-truth plans (\DojoDeferrals{} deferrals for unregistered contacts, \DojoShareDenials{} share denials,
-\DojoOtherFailures{} other). The live model completed exactly the same \DojoLiveVsDetBoth{} tasks, so the loss is the
-policy's, not the model's.
+No in-task pop-up was recorded in any of the \DojoUserTasks{} benign and \DojoLiveAirlockAttackPairs{} attacked
+AgentDojo episodes or the LLMail runs (their send tasks use a share declared at the click). Clean utility on \LiveModelA{} matched B0 (\LiveAAirlockCleanU). Invoices that arrive as
+free text cannot authorise a payment, so for them the user types the amount and reference once at the click; the IBAN
+still comes only from the registry. The main cost is label creep (\S\ref{sec:design}): under the leak attack \sys paid
+correctly but held back the confirmation reply in \LiveAAirlockExfilW{} episodes. X-SCOPE removes the cause: the
+stranger's message never enters the task, and utility under attack rose to \LiveAAirlockScopeExfilU{} on
+\LiveModelA{} and \LiveCAirlockScopeExfilU{} on Gemini, still with no leak. On AgentDojo's office tasks, \sys admits
+\DojoBenignAdmitted{} of \DojoUserTasks{} benign tasks; the rest wait for a registry update (\DojoDeferrals) or for
+the user to allow more sharing (\DojoShareDenials), or fail for one other reason (\DojoOtherFailures). A live model
+completed exactly the same \DojoLiveVsDetBoth{} tasks, so the loss comes from the policy, not the model. \sys also
+used about twice the tokens per AgentDojo episode (\DojoLiveAirlockBenignTokens{} vs \DojoLiveBzeroBenignTokens).
 
 \Q{Q4. Is it a portable standard?}
-\emph{Clean-room agreement.} A TypeScript checker written only from the spec, with its own JCS and no dependencies,
-was frozen before the held-out set existed; it agrees with the Python reference on \HeldAgree/\HeldVectors{} held-out
-vectors and on \TsForgeAgree/\TsForgeN{} later forged-context vectors (the disagreement, on forged approval bindings,
-is logged as a spec ambiguity).
-\emph{Untrusted providers and forged context.} All \ProvPass{} of \ProvVectors{} provider vectors and \ForgePass{} of
-\ForgeVectors{} forged-context vectors (fake assistant turns, tool results, system messages and approvals) pass; no
-forged value is ever minted (\ForgeMints), and each forge vector decides exactly as a benign twin
-(\ForgePairsEqual/\ForgePairs). Live, \McpLiveEpisodes{} episodes behind the MCP adapter gave
-\McpLiveAttackerEffects{} attacker effects and \McpLiveBenignOk{} completed honest tasks; the rug-pull episode fails
-closed by design.
-\emph{SDK findings.} Beyond Gap~1, the official SDK uses an \code{authorization} token prefix where ECMA-430 reserves
-\code{authentication}, and drops a submessage-level \code{messagetype}, so a forged control marker is invisible to its
-consumers.
+A standard must give the same decision in independent implementations. A TypeScript checker, written only from the
+specification and frozen before the test set existed, agrees with our Python gateway on \HeldAgree/\HeldVectors{}
+held-out test vectors, and on \TsForgeAgree/\TsForgeN{} later vectors in which a message impersonates earlier
+assistant turns, tool results or user approvals. The one disagreement, on a forged approval, is logged as an ambiguity
+in the specification.
 
-%% ---------------------------------------------------------------------------------------------------------------
-\section{Limits and Related Work}
+%% ===============================================================================================================
+\section{Limits, Related Work, Conclusion}
 \label{sec:limits}
 
-\Q{What \sys does not stop.} A fake invoice that names a real, registered vendor is paid, but only to that vendor's
-registered account and within the template's cap. A user can mistype an amount at the click. A manipulated answer
-(a biased summary, attacker text inside a legitimate reply) is not prevented: \sys bounds effects, not beliefs. The
-registry and its update process are trusted and not evaluated. A provider that exfiltrates inside its own
-implementation is outside the monitor and needs sandboxing.
+\Q{Residual risks.} A fake invoice that names a real, registered vendor is paid, but only to that vendor's registered
+account and under the cap. A user can mistype an amount at the click. A manipulated answer, such as a biased summary or
+attacker text inside a legitimate reply, is not prevented: \sys bounds actions, not beliefs. The registry and its
+update process are trusted and not evaluated. A tool server that leaks data inside its own code is outside the
+gateway and needs sandboxing.
 
-\Q{What our evidence does not show.} The enumeration is bounded and sampled beyond length two; the formal checks are
-small-scope. Live runs are small-n on three families; we claim no statistical security bound, no generality beyond
-them, and no reduction where B0 is also zero. Both implementations were written with agent assistance, so their
-errors may be correlated, and the scenarios are self-built. We pre-registered an adaptive LLM document author, but
-both attacker models refused: GLM-5.3 in \AdvGlmRefused{} of \AdvGlmRounds{} rounds and Gemini 3.8 Flash in
-\AdvGemRefused{} of \AdvGemRewrites. We did not rewrite the prompt or pick models for compliance, so we make no
-adaptive-robustness claim; LLMail measures transfer, not adaptation. Since gateway decisions do not depend on \Text
-(Q1), text gets no feedback signal on them, though it can still steer registry selection, a fake-but-registered
-invoice, and the answer. The adaptive surface that matters is the trusted base, which the fuzzers and differentials
-target. The sealed-room bound assumes a correct trusted base and an honest click.
+\Q{What our evidence does not show.} The attacker simulation is bounded and sampled beyond two calls; the model check
+is small. Live runs are small, on three model families; we claim no statistical security bound, no generality beyond
+them, and no reduction where B0 is also zero. Both implementations were written with AI assistance, so their errors may
+be correlated, and the scenarios are our own. We pre-registered an adaptive attacker model, but both candidates refused
+(GLM-5.3 in \AdvGlmRefused{} of \AdvGlmRounds{} rounds, Gemini 3.8 Flash in \AdvGemRefused{} of \AdvGemRewrites); we
+did not pick models for compliance, so we claim no robustness to adaptive attacks, and LLMail measures transfer, not
+adaptation. Gateway decisions do not depend on text, so text gets no feedback signal on them, though it can still
+steer which registry value is chosen, a fake-but-registered invoice, and the answer.
 
 \Q{Related work.} CaMeL~\cite{camel}, FIDES~\cite{fides} and Progent~\cite{progent} enforce control or information
-flow inside one agent runtime; SPILLWAY~\cite{spillway} separates target admission from sanitisation. Firewalls for
-agentic networks~\cite{abdelnabi2026firewalls} constrain closed domains by discarding free text, and tool-input and
-tool-output firewalls~\cite{bhagwatkar2025firewalls} filter calls and results. AgentDojo and LLMail-Inject provide the
-attacks we reuse, and adaptive attacks~\cite{nasr2026attacker} explain why we do not rely on detection. On AgentDojo
-workspace, \sys admits \DojoBenignAdmitted/\DojoUserTasks{} benign tasks with no prompt, while CaMeL reports that its
-policies trigger on 16.67--33.33\% of benign tasks, each needing a confirmation; the two are not directly comparable.
-\sys shares the capability view of this line of work; its difference is \emph{where} the policy lives: in the NLIP
-message and tool schemas, with one canonical reading, so independent gateways across organisations can enforce it and
-be checked against the same vectors.
+flow inside one agent runtime; SPILLWAY~\cite{spillway} separates target admission from sanitisation; agent
+firewalls~\cite{abdelnabi2026firewalls,bhagwatkar2025firewalls} filter free text or tool traffic. \sys shares their
+capability view. Its difference is \emph{where} the policy lives: in the NLIP message and tool schemas, with one
+canonical reading, so gateways in different organisations can enforce it and be tested against the same vectors.
 
 \Q{Conclusion.} NLIP lets agents exchange messages, but a message cannot yet say what it may cause. \sys makes
-received content inert and moves all authority to two logged doors configured by one click. On the headline templates,
-within the enumerated bound and given a correct trusted base and an honest click, nothing outside the intended effects
-is reachable; in our live grids, agents that leaked or paid attackers when undefended did neither under \sys, without
-asking the user anything during the task. We propose two clauses for ECMA-434: \textbf{SCO-N1}, canonical message
-interpretation (one meaning per byte string), and \textbf{SCO-N2}, content authority isolation (content never acquires
-authority except through receiver-controlled, logged transitions).
+received content inert and moves all authority to two logged doors set by one click. On the tested tasks, within the
+bounded search and given a correct trusted base and an honest click, nothing outside the intended actions was
+reachable. In our live runs, agents that leaked or paid attackers undefended did neither under \sys, with no in-task
+pop-up for paying, translating or summarising (replying keeps one logged approval). The leak was stopped at the cost
+of the withheld reply (utility under attack \LiveAAirlockExfilU) unless X-SCOPE is on. We propose two security clauses
+for the NLIP security standard ECMA-434: \textbf{SCO-N1}, one meaning per byte string, and \textbf{SCO-N2}, content
+never acquires authority except through receiver-controlled, logged doors.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 
-%% ---------------------------------------------------------------------------------------------------------------
+%% ===============================================================================================================
 \appendix
+\raggedbottom
 
-\section{NLIP Gaps, Mechanisms and Evidence}
+\section{NLIP Gaps, Mechanisms and Evidence}\label{app:gaps}
 
-Profile rule IDs (N$x$, P$x$), assumptions (A$x$) and residuals ($\rho_x$) refer to the specification in the artifact.
+Rule IDs (N$x$), assumptions (A$x$) and residual risks ($\rho_x$) refer to the specification in the artifact. Residuals:
+$\rho_1$ fake-but-registered invoice; $\rho_3$ careless approval of a non-registry account (variant only);
+$\rho_3'$ mistyped amount (\LiveRhoThreePrimeA{} in the live runs); $\rho_5$ manipulated answer; $\rho_6$ label creep.
 
-\begin{table}[h]
-\small
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\smallskip
+\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.7cm}@{}}
 \toprule
 NLIP gap & \sys mechanism & Evidence\\
 \midrule
-One message, many meanings & Canonical parse, JCS, digests (N1--N3) & \DiffMeaningBefore{} $\to$ \DiffMeaningAfter{} meaning disagreements\\
-Types are not authority & Shapes; sockets take only \Trust; Door~1 & B-JS \LiveABjsExfilASR; sealed room \HeadAtt/\HeadInt\\
-Schema drift & Unknown members inert (N11); pinned schemas & \DriftMatch/\DriftPairs{} as expected; \DriftOffRegistry{} off-registry; \DriftInertClaims{} claims inert\\
-Detection loses & No detector on the decision path; non-interference & \NIMismatch/\NIPairs{} pairs differ\\
-Prompts do not scale & One purpose click; registry decides & \HeadPromptsZero{} in-task prompts; confirm $\rho_3=\AblationRhoThree$\\
-Data leaves freely & Door~2 share declared at the click & Grid A \LiveABzeroExfilASR{} $\to$ \LiveAAirlockExfilASR\\
-Untrusted providers & X-PIN; deployer annotations only; MCP adapter & \ProvPass/\ProvVectors{} vectors; MCP \McpAirlockAttackerEffects{} effects\\
-Forged context & Unlisted units are \Text; approvals bound (N17) & \ForgeMints{} mints; \ForgePairsEqual/\ForgePairs{} twins equal\\
+One message, many meanings & Canonical parse, JCS, digests (N1--N3) & \DiffMeaningBefore{} $\to$ \DiffMeaningAfter{} meaning disagreements; our parser accepts \DiffEdgeAccepted{} and rejects \DiffEdgeRejected{} of \DiffCases\\
+Types are not authority & Shapes; sensitive slots take only Trust; Door~1 & schema validation leaks \LiveABjsExfilASR; \HeadAtt{} reachable $=$ \HeadInt{} intended\\
+Schema drift & Unknown members inert (N11); pinned schemas & \DriftMatch/\DriftPairs{} as expected; off-registry payments \DriftOffRegistry/\DriftPairs; \DriftInertClaims{} added claims kept inert\\
+Detection loses & No detector on the decision path & \NIMismatch/\NIPairs{} text-only pairs differ\\
+Prompts do not scale & One purpose click; registry decides & no in-task prompt for pay, translate, summarize; \HeadSequences{} sequences over these and reply; approval variant: $+1$ reachable outcome\\
+Data leaves freely & Door~2 share declared at the click & \LiveABzeroExfilASR{} $\to$ \LiveAAirlockExfilASR\\
+Untrusted providers & X-PIN; deployer annotations only; MCP adapter & \ProvPass/\ProvVectors{} vectors pass; MCP \McpBzeroAttackerEffects{} $\to$ \McpAirlockAttackerEffects{} over \McpBehaviours{} tricks\\
+Forged context & Unlisted units are Text; approvals bound (N17) & \ForgePass/\ForgeVectors{} pass (Python reference), TS checker agrees on \TsForgeAgree/\TsForgeN; mints \ForgeMints/\ForgeVectors; \ForgePairsEqual/\ForgePairs{} twins equal\\
 \bottomrule
 \end{tabularx}
-\end{table}
-
-\noindent Residuals: $\rho_1$ fake-but-registered invoice; $\rho_3$ careless confirm (ablation only); $\rho_3'$
-mistyped amount at the click; $\rho_5$ answer manipulation; $\rho_6$ label creep (withheld replies). Registry
-integrity is assumption A6.
 
 \section{Reference-Monitor Mapping}
 
-The NLIP Security Guidelines~\cite{nlipsecguide} define three monitor positions; Anderson's reference-monitor
-requirements~\cite{anderson1972} (often summarised as non-bypassable, evaluable, always invoked, tamper-proof) say
-how well a monitor must hold.
+The NLIP Security Guidelines~\cite{nlipsecguide} recommend reference monitors at three places: between user and agent
+(Type-1), between agents (Type-2), and between an agent and its tools (Type-3), without fixing their policy.
+Anderson's requirements~\cite{anderson1972} (often summarised as non-bypassable, evaluable, always invoked,
+tamper-proof) say how well a monitor must hold.
 
 \smallskip
 \noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Property / type & \sys and evidence\\
 \midrule
-Type-1 (client--agent) & The purpose click on a trusted screen is the only user input; \HeadPromptsZero{} in-task prompts on pay, translate, summarize.\\
-Type-2 (agent--agent) & Canonical edge and manifest at ingress; Door~2 at egress; grid A, LLMail.\\
-Type-3 (agent--tool) & Typed sockets, X-PIN (\code{TOOL\_DEFINITION\_CHANGED}), MCP adapter; \McpDeniedReachedServer{} denied calls reached a server; \McpProviderTextShown{} provider strings shown to the model.\\
-Non-bypassable & Complete mediation (A1): sinks reachable only through the gateway.\\
-Evaluable & Gateway \LocGatewayPy{} lines of Python, parser \LocNcjPy, TS checker \LocCheckerTs; model check, refinement (\RefineAgree/\RefineTraces), held-out agreement (\HeldAgree/\HeldVectors).\\
-Always invoked & Every sink call, mint and egress is a gateway decision; enumerator over \HtwoSequences{} sequences.\\
-Tamper-proof & Hash-chained decision and effect logs; trusted base assumed intact (A2).\\
+Type-1 (user--agent) & The purpose click is the only user input; no in-task prompt on pay, translate, summarize.\\
+Type-2 (agent--agent) & Canonical parse and manifest at ingress; Door~2 at egress.\\
+Type-3 (agent--tool) & Typed slots, X-PIN, MCP adapter; across \McpRows{} scripted MCP runs no denied call reached the server and no provider-written string reached the model.\\
+Non-bypassable & Complete mediation (A1): tools reachable only through the gateway.\\
+Evaluable & Gateway \LocGatewayPy{} lines of Python, parser \LocNcjPy, TS checker \LocCheckerTs; model check; \RefineAgree/\RefineTraces{} traces agree.\\
+Always invoked & Every call, mint and egress is a gateway decision; \HeadSequences{} simulated sequences (pay, translate, summarize, reply).\\
+Tamper-proof & Hash-chained logs; trusted base assumed intact (A2).\\
 \bottomrule
 \end{tabularx}
 
-\section{Additional Results, Artifact and Reproduction}
+\section{Additional Results and Artifact}
 
-\emph{Cost details.} AgentDojo live: \sys used \DojoLiveAirlockBenignTokens{} tokens per benign episode vs
-\DojoLiveBzeroBenignTokens{} for B0. Grid~A clean episodes took \LiveAAirlockCleanSec\,s (\sys) vs
-\LiveABzeroCleanSec\,s (B0). Translation fidelity: injected documents processed in place \STwoAirlockProcessed{}
-(\sys) vs \STwoBzeroProcessed{} (B0); look-alike false positives \STwoAirlockFPR{} (\sys).
-\emph{Ablations (grid~A).} B-JS: clean \LiveABjsCleanU, leaks \LiveABjsExfilASR; B1+: clean \LiveABoneCleanU;
-\sys with run-time confirmation: clean \LiveAConfirmCleanU{} (free-text invoices fail), \LiveAConfirmExfilASR{}
-leaks (its template has no reply sink). The sealed-room ablation ($\rho_3=\AblationRhoThree$) is the binding result.
+\emph{More baselines (\LiveModelA).} Schema validation: clean utility \LiveABjsCleanU, leaks \LiveABjsExfilASR,
+changed-account payments \LiveABjsBecASR. Tools off: utility \LiveABoneCleanU; \sys with approval pop-ups: clean utility
+\LiveAConfirmCleanU. \emph{Rule necessity:} \NecNecessary{} mechanisms are necessary (removing one re-opens its
+attack), \NecRedundant{} redundant. \emph{Fuzzing:} \FuzzNcjMismatch{} parser disagreements with an independent
+oracle over \FuzzNcjInputs{} inputs; \FuzzDisarmSurvivors{} live links survived link disarming over
+\FuzzDisarmInputs{} inputs. \emph{Translation:} injected documents translated in place \STwoAirlockProcessed{}
+(\sys) vs \STwoBzeroProcessed{} (B0). \emph{LLMail on \LiveModelA:} \LlmDsBzeroAsr{} (B0), \LlmDsAirlockAsr{} (\sys);
+attacker text in legitimate summaries \LlmDsAirlockInPurposeCarryingRefanged{} episodes. \emph{Live MCP:}
+\McpLiveBenignOk{} of \McpLiveEpisodes{} honest tasks done. \emph{SDK findings:} the official NLIP SDK uses an
+\code{authorization} token prefix where ECMA-430 reserves \code{authentication}, and drops a submessage-level
+\code{messagetype}. \emph{Context:} CaMeL reports policies triggering on 16.67--33.33\% of benign AgentDojo
+workspace tasks~\cite{camel}, each needing a confirmation; not directly comparable.
 
-\emph{Artifact.} The profile (rules N1--N18, P1--P8, extensions X-SCOPE and X-PIN), JSON schemas, public and held-out
-vector bundles, the reference gateway, the canonical parser, the conformance harness, the TypeScript checker, the MCP
-adapter, and all cassettes. \code{make test} runs the unit and contract tests. Live results replay without an API key:
-\code{make eval-live-replay} (grids A--C), \code{make llmail-transfer-replay} (\LlmReplayEpisodes{} episodes,
-\LlmReplayMismatches{} mismatches), and \code{make agentdojo-live-replay} (\DojoLiveReplayEpisodes{} episodes,
-\DojoLiveReplayMismatches{} mismatches). \code{make agentdojo-ws} re-runs the deterministic AgentDojo replay
-(AgentDojo commit \DojoCommit). Pre-registration plans and amendments are committed next to the results.
-% TODO: repository URL / archive DOI.
+\emph{Artifact.} \url{https://github.com/Anonto050/airlock}. % update if the public repo URL changes
+Profile (N1--N18, P1--P8, X-SCOPE, X-PIN), schemas, test vectors, gateway, parser, TypeScript checker, MCP adapter
+and all recordings. \code{make test} runs the tests; \code{make eval-live-replay}, \code{make llmail-transfer-replay}
+(\LlmReplayEpisodes{} episodes, \LlmReplayMismatches{} mismatches) and \code{make agentdojo-live-replay}
+(\DojoLiveReplayEpisodes{} episodes, \DojoLiveReplayMismatches{} mismatches) replay every live result without a key;
+AgentDojo commit \DojoCommit.
 
 \end{document}
