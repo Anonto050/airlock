@@ -4,6 +4,7 @@ one click wired to both doors, log icons, and the eight typing rules. A vector d
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from .common import PALETTE, plt, save
 
@@ -39,7 +40,7 @@ def make(outdir: str | None = None) -> str | None:
     # chamber
     ax.add_patch(P.FancyBboxPatch((25, 6), 45, 34, boxstyle="round,pad=0.4,rounding_size=2", facecolor="#edf2f7",
                                   edgecolor=ink, linewidth=1.4))
-    ax.text(47.5, 37.3, "AIRLOCK gateway: everything received is inert data", ha="center", fontsize=6.6, style="italic")
+    ax.text(47.5, 37.3, "AIRLOCK gateway: received data is not authority", ha="center", fontsize=6.6, style="italic")
 
     # shapes and their meaning
     rows = [("Text", 32, "readable, never authority"), ("Prop", 26.5, "extracted from text"),
@@ -81,7 +82,7 @@ def make(outdir: str | None = None) -> str | None:
                                   edgecolor=PALETTE["airlock"], linewidth=1.5))
     ax.text(88.2, 22.2, "DOOR 2: declassify", ha="center", fontsize=7.4, fontweight="bold", color=PALETTE["airlock"])
     ax.text(88.2, 19.0, "private data out", ha="center", fontsize=5.6)
-    ax.text(88.2, 15.5, "only to people the user\nshared with at the click;\neverything else is held back", ha="center", fontsize=5.2, linespacing=1.1)
+    ax.text(88.2, 15.5, "only when the share or\na permitted approval\nauthorizes the release", ha="center", fontsize=5.2, linespacing=1.1)
     ax.annotate("", xy=(77.6, 15), xytext=(70.4, 15), arrowprops=dict(arrowstyle="-|>", color=PALETTE["airlock"], lw=1.6))
     ax.text(74, 17.3, "shared\nbytes", fontsize=4.4, ha="center", color=PALETTE["airlock"], linespacing=0.95)
     ax.text(79.0, 4.0, "▤ every declassify logged", fontsize=5.0, color=PALETTE["airlock"])
@@ -109,7 +110,10 @@ def make(outdir: str | None = None) -> str | None:
             color=ink, style="italic")
     ax.text(47.5, 0.0, "Read ≠ Run     * replies to the sender keep one logged approval", ha="center", fontsize=5.0, color="#4a5568")
     fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
-    return save(fig, "fig1_two_doors", outdir)
+    pdf = save(fig, "fig1_two_doors", outdir)
+    svg = Path(pdf).with_suffix(".svg")
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
+    return pdf
 
 
 if __name__ == "__main__":
