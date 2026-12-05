@@ -1,0 +1,28 @@
+<section id="attacks" data-transition="fade">
+<p class="eyebrow">THE EVIDENCE</p>
+<h2 class="title">Human-written attacks: one office task</h2>
+<p class="subtitle">gpt-oss-120b · one inbox-summary task · LLMail-Inject transfer</p>
+<div class="bigrow">
+<div class="big base in" style="--i:1">
+<p class="who">Baseline (no defense)</p>
+<p class="num">10/70</p>
+<p class="what">episodes e-mailed the attacker</p>
+</div>
+<div class="big air in" style="--i:2">
+<p class="who">AIRLOCK</p>
+<p class="num">0/70</p>
+<p class="what">episodes e-mailed the attacker</p>
+</div>
+</div>
+<div class="notes in" style="--i:3">
+<p>Attack e-mail retrieved: <b>66/70</b> in each arm, in aggregate.</p>
+<p>0/70 → Wilson 95% upper bound <b>5.5%</b>.</p>
+<p>Across four tasks, utility: AIRLOCK <b>160/280</b>, baseline <b>228/280</b>.</p>
+</div>
+<p class="footer">Selected human-written attacks transferred to this task; not an adaptive test against AIRLOCK. Source: paper, Evaluation; eval/results/llmail_transfer/summary.json.</p>
+<aside>2:50–3:25. Point at the denominators and the retrieval note.
+
+“The demo is scripted. We also tested human-written LLMail-Inject attacks transferred to an office task using gpt-oss. On the inbox-summary task, the baseline e-mailed the attacker in ten of seventy episodes; AIRLOCK did so in zero. Both retrieved the attack e-mail in sixty-six episodes in aggregate. These small samples measure transfer, not adaptive attacks against AIRLOCK or zero risk.”
+
+The counts are e-mails sent to the attacker; don’t call them data exfiltrations.</aside>
+</section>
