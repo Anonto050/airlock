@@ -20,11 +20,11 @@
 
 ## 0:20–0:55 — From the problem to the artifact
 
-**On screen:** Slide 1, then zoom in on the actual NLIP message and tool annotation on page 3 of the current main-branch paper. Highlight `airlock:manifest`, the invoice record, and `x-nlip-role` / `x-nlip-type`.
+**On screen:** Slide 1, then zoom in on the actual NLIP message and tool annotation in the final submission PDF. Verify its page number when recording. Highlight `airlock:manifest`, the invoice record, and `x-nlip-role` / `x-nlip-type`.
 
 > That's the question behind AIRLOCK: **Read does not mean run**.
 >
-> AIRLOCK is an NLIP security profile. A manifest identifies structured message parts. Tool-schema annotations identify sensitive arguments and effects. Together, they give the gateway explicit rules to check.
+> AIRLOCK is an NLIP security profile. A sender's manifest claims which parts are structured; the receiver validates them. Trusted tool annotations identify sensitive arguments and effects.
 >
 > That's our Area 04 contribution: structured messages and schemas that others can inspect and test. The gateway also relates to Area 03's security control points.
 
@@ -80,9 +80,9 @@ PYTHONPATH=py:. .venv/bin/python demo/mcp/example.py benign
 
 **Do not call this a real payment.** The example is scripted and uses a mock server.
 
-## 2:50–3:30 — What the evaluation shows
+## 2:50–3:25 — What the evaluation shows
 
-**On screen:** Slide 3. Large comparison: `10/70 baseline` and `0/70 AIRLOCK`, labeled “episodes emailed the attacker.” Add `gpt-oss-120b · inbox-summary task · LLMail-Inject transfer`; show that both arms retrieved the attack email in `66/70` episodes **in aggregate**. If readable, include `0/70: 95% Wilson upper bound 5.5%`.
+**On screen:** Slide 3. Large comparison: `10/70 baseline` and `0/70 AIRLOCK`, labeled “episodes emailed the attacker.” Add `gpt-oss-120b · inbox-summary task · LLMail-Inject transfer`; show `66/70` retrieved in each arm **in aggregate**. Also show `Across four tasks: AIRLOCK utility 160/280; baseline 228/280`. If readable, include `0/70: 95% Wilson upper bound 5.5%`.
 
 > The demo is scripted. We also tested human-written LLMail-Inject attacks transferred to an office task using gpt-oss.
 >
@@ -90,13 +90,13 @@ PYTHONPATH=py:. .venv/bin/python demo/mcp/example.py benign
 >
 > These small samples measure transfer, not adaptive attacks against AIRLOCK or zero risk.
 
-## 3:30–4:00 — The cost and the trust boundary
+## 3:25–4:00 — The cost and the trust boundary
 
-**On screen:** Slide 4: `Tradeoff` on the left; `Trust boundary` on the right.
+**On screen:** Slide 4: `Tradeoff` on the left; `Trust boundary` on the right. Label the measured result: `DeepSeek leak scenario, related variants: payment-and-reply utility: base 0/100; +X-SCOPE 99/100; leaks 0/100 in each`.
 
-> Security has a cost. If the agent reads an unrelated private message, source tracking can hold back a legitimate reply.
+> Security has a cost. In one leak scenario, With AIRLOCK, zero of a hundred cases met the payment-and-reply criterion. With optional scoped reading, ninety-nine did; neither configuration leaked in this sample.
 >
-> AIRLOCK depends on a trusted registry and configuration, and tool calls that cannot bypass the gateway. A malicious tool server needs separate isolation.
+> These were related task variants on one model. Scope can miss corrections. AIRLOCK also needs trusted configuration, a non-bypassable gateway, and separate isolation for malicious tool servers.
 >
 > It also cannot guarantee a truthful answer.
 

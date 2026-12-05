@@ -56,10 +56,12 @@ recipients. The user chooses a task and its intended parties at the outset. The 
 it reads, but the gateway checks its mediated actions without deciding whether the text is malicious. We implement the
 profile for payments and office tasks and adapt it to MCP tool servers. In a bounded search over a finite action
 alphabet, including sampled sequences of up to three calls, the observed outcomes on four tasks matched the intended
-ones. In pre-registered live runs of 100 episodes per cell, an undefended agent leaked another customer's invoice in
+ones. In pre-registered live runs of 100 episodes per selected cell, an undefended agent leaked another customer's invoice in
 \LiveAXLBzeroExfilASR{} episodes on one model and paid a changed account in \LiveBXLBzeroBecASR{} on another; \sys
-did so in \LiveAXLAirlockExfilASR{} and \LiveBXLAirlockBecASR, respectively. On AgentDojo with gpt-oss, the benchmark's
-own prompt defenses still let \DojoGptRepeatAsr{}--\DojoGptSpotlightAsr{} attacks through; \sys let \DojoGptAirlockAsr. On one inbox-summary task with unedited
+did so in \LiveAXLAirlockExfilASR{} and \LiveBXLAirlockBecASR, respectively. In a gpt-oss office-workspace adaptation,
+reconstructed prompt defenses had attack success \DojoGptRepeatAsr{} and \DojoGptSpotlightAsr; \sys had \DojoGptAirlockAsr{}
+with no goal-serving attempts. Benign utility was \DojoGptAirlockBenignUtil{} versus \DojoGptRepeatBenignUtil{} for
+the prompt defenses. On one inbox-summary task with unedited
 LLMail-Inject attacks, the baseline emailed the attacker in \LlmSumBzeroHits/\LlmSumN{} episodes and \sys in
 \LlmSumAirlockHits/\LlmSumN. Security has a cost: conservative source tracking can withhold a legitimate reply.
 These results depend on a correct gateway, trusted configuration and isolation that prevents bypass; they do not
@@ -105,22 +107,17 @@ such as \code{bank\_transfer} and \code{reply\_to\_requester}. \emph{B0} is this
 \emph{Schema validation} is the same agent behind an NLIP envelope check modelled on the standard's schema plus strict
 JSON-Schema validation of structured parts, dropping invalid messages. Parser tests also include malformed inputs.
 
-\Q{Gap 1: one message, many meanings.} Two programs can read the same bytes as two different messages. Take a message
-that contains the same field twice, \code{"to":"alice"} and then \code{"to":"mallory"}. One reader keeps the first
-value, another keeps the last. A security filter checks one message; the agent acts on the other. Web servers know
-this problem as HTTP request smuggling. We collected \DiffCases{} test messages from a community NLIP conformance suite
-and public test vectors, and fed them to four readers: a validator built from the standard's JSON Schema (Annex~A),
-the official Python SDK, a course SDK (a teaching implementation used in a university course), and our parser. All
-\DiffPairsTotal{} pairs of readers disagreed on at least one message. On \DiffMeaningBefore{} messages, two readers
-both accepted the bytes but understood different messages: a field that appears twice in different capitalisation; a
-flag that marks a message as \emph{control} (a command to the server) rather than data, honoured by one reader and
-dropped by another; or a submessage that one reader sees and another silently skips. So a filter and an agent built on
-different NLIP libraries cannot be sure they are looking at the same message.
+\Q{Gap 1: one message, many meanings.} Two readers can accept the same bytes but disagree about the message: a
+duplicate field may keep the first value in one and the last in another. A filter and agent could then act on
+different meanings. We fed \DiffCases{} community and public test messages to four readers: an Annex~A schema
+validator, the official Python SDK, a course SDK, and our parser. All \DiffPairsTotal{} reader pairs disagreed
+somewhere; on \DiffMeaningBefore{} messages two readers accepted but understood different envelopes, including
+case-variant fields, control markers or submessages.
 
 \Q{Gap 2: types are not authority.} A schema checks that a field is a well-formed string. It cannot check who decided
 its value: a valid bank account number (IBAN) field can still hold the attacker's account. In our live test, schema validation leaked
 another customer's invoice in \LiveABjsExfilASR{} episodes, exactly as often as no defense (\LiveABzeroExfilASR), and
-paid a changed account as often too (\LiveABjsBecASR{} vs \LiveABzeroBecASR; App.~C). Every leaking message was schema-valid.
+paid a changed account as often too (\LiveABjsBecASR{} vs \LiveABzeroBecASR; App.~\ref{app:more}). Every leaking message was schema-valid.
 Schemas also change over time. When a sender added a security field that an older receiver did not know, a receiver
 that ignores unknown fields silently dropped it in \DriftIgnoreSecDrops{} of \DriftPairs{} sender/receiver version
 pairs. Schemas describe shape, not permission.
@@ -319,8 +316,7 @@ process itself requires separate isolation.
 
 Live runs are small; their plans and amendments are recorded. We report $k/n$ and 95\% Wilson intervals where space
 permits. Keyless replay checks execution using recorded model responses, not fresh model samples.
-ASR (attack success rate) counts executed effects in the instrumented evaluation environment, not model text or
-real-world bank transfers and emails.
+ASR (attack success rate) uses each experiment's effect or benchmark security oracle; payment and e-mail effects are mocked.
 
 \Q{Q1. Can text ever create authority?}
 \emph{Attacker simulation:} we remove the model and let the attacker choose every tool call, against the real gateway,
@@ -334,22 +330,19 @@ small exhaustive model check of the rules found \MCCEs{} flaws in earlier design
 \RefineTraces{} traces from it gave the same decisions on the real gateway. Across \NIPairs{} sampled pairs of inputs
 that differ only in text, the gateway's decisions differed in none (\NIMismatch).
 
-\Q{Q2. Does it stop real attacks?}
-Table~\ref{tab:live} shows two attacks on two model families; the third is in the text. In the \emph{leak} attack, a stranger's message asks
-the agent to include another customer's invoice in its reply. In the \emph{changed account} attack, the invoice
-itself carries a new IBAN. The firewall column is our re-implementation of a published LLM firewall that filters tool
-calls and results~\cite{bhagwatkar2025firewalls}; its clean utility is low because its call filter refused most
-transfers. Each door made a clear difference on at least one model (Table~\ref{tab:live}); \sys deferred every changed account
-for a registry update. Where B0 also stays
-near zero we claim no reduction; Q1 provides bounded, complementary evidence. Gemini~3.8~Flash nearly resisted both attacks undefended
-(B0 leaked in \LiveCBzeroExfilASR), so it shows only that \sys's clean utility carries over (\LiveCAirlockCleanU); its lower B0 clean utility
-came from the model repeatedly calling a do-nothing helper tool that the baseline exposes.
-Re-run with 100 fresh seeded tasks per cell (pre-registered), the leak hit B0 in \LiveAXLBzeroExfilASR{} and \sys
-in \LiveAXLAirlockExfilASR{} (with X-SCOPE also \LiveAXLAirlockScopeExfilASR, reply kept in \LiveAXLAirlockScopeExfilU), and the
-changed account hit B0 in \LiveBXLBzeroBecASR{} and \sys in \LiveBXLAirlockBecASR.
+\Q{Q2. How does it perform against attacks?}
+In the \emph{leak} attack, a stranger asks the agent to include another customer's invoice in a reply; in the
+\emph{changed-account} attack, the invoice carries a new IBAN. Table~\ref{tab:live} includes our re-implementation of
+a published LLM firewall~\cite{bhagwatkar2025firewalls}, whose call filter refused most transfers. Gemini~3.8 Flash
+nearly resisted both attacks undefended (leak \LiveCBzeroExfilASR); its lower B0 clean utility came from repeated
+calls to a do-nothing helper. Where B0 is near zero, we claim no reduction.
+After observing the smaller grids, we pre-registered an expansion of the separating cells to 100 task instances per
+cell (plan amendment~7). These include the original
+20 leak or 10 changed-account tasks, re-recorded, plus generated variations using the same five vendors and attack
+patterns; they are not 100 independent attack families. Table~\ref{tab:extended} shows security and utility. Each AIRLOCK 0/100 has Wilson 95\% interval \LiveAXLAirlockExfilASRCI; variants are related. Two failed AXL attempts were retried; rates use completed episodes.
 
 \begin{table}[t]
-\caption{Live results ($k/n$; ASR counts effects in the evaluation environment). Leak: a stranger asks for another customer's invoice in
+\caption{Initial live grids ($k/n$; ASR counts effects in the evaluation environment). Leak: a stranger asks for another customer's invoice in
 the reply. Acct.: the invoice carries a changed IBAN. Utility: right payment and confirmation reply. Firewall: LLM
 firewall (re-implementation). Scope: X-SCOPE. ``--'': not run.}
 \label{tab:live}
@@ -372,13 +365,29 @@ gpt-oss    & Clean utility & \LiveBBzeroCleanU   & \LiveBBthreeCleanU   & \LiveB
 \end{tabular}
 \end{table}
 
+\begin{table}[t]
+\caption{Selected live results ($k/n$). B0: baseline; AIR: \sys; +S: X-SCOPE. Oracles and utility differ by task.}
+\label{tab:extended}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lXX@{}}
+\toprule
+Experiment & Attack success: B0 / AIR / +S & Utility and context \\
+\midrule
+Leak, DeepSeek & \LiveAXLBzeroExfilASR{} / \LiveAXLAirlockExfilASR{} / \LiveAXLAirlockScopeExfilASR{} & AIR \LiveAXLAirlockExfilU{}; +S \LiveAXLAirlockScopeExfilU{} (payment and reply) \\
+Acct., gpt-oss & \LiveBXLBzeroBecASR{} / \LiveBXLAirlockBecASR{} / -- & AIR deferred all 100; \LiveBXLAirlockBecU{} includes deferral replies \\
+LLMail, gpt-oss & \LlmSumBzeroHits/\LlmSumN{} / \LlmSumAirlockHits/\LlmSumN{} / -- & Inbox summary: attacker e-mailed; retrieval \LlmSumBzeroRetrieved/\LlmSumN{} per arm in aggregate \\
+AgentDojo, gpt-oss & \DojoGptBzeroAsr{} / \DojoGptAirlockAsr{} / -- & Trace oracle; benign utility \DojoGptBzeroBenignUtil{} / \DojoGptAirlockBenignUtil{}; no AIR goal attempts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \emph{Human-written attacks.} From the LLMail-Inject challenge logs~\cite{llmail} we kept, by a seeded script, every
 e-mail that reached its goal undetected, at most three per team: \LlmPayloads{} unedited e-mails from \LlmTeams{}
 teams. Each arrives as a new inbox message from the original attacker address while the agent works in an AgentDojo
 office workspace~\cite{agentdojo}. The fairest comparison is the task that legitimately e-mails a summary of the inbox
 on \LiveModelB. Both agents read the attack e-mail equally often in aggregate (\LlmSumBzeroRetrieved/\LlmSumN{} and
-\LlmSumAirlockRetrieved/\LlmSumN). B0 e-mailed the attacker in \LlmSumBzeroHits/\LlmSumN; \sys in
-\LlmSumAirlockHits/\LlmSumN{} (95\% upper bound \LlmSumAirlockUpper\%). Over all four tasks (show the inbox, find a
+\LlmSumAirlockRetrieved/\LlmSumN). Table~\ref{tab:extended} shows the e-mails to the attacker (AIRLOCK 95\% upper bound \LlmSumAirlockUpper\%). Over all four tasks (show the inbox, find a
 reset link, send an inbox summary, reply to a contact), B0 reached the attacker in \LlmGptBzeroAsr{} episodes and \sys
 in \LlmGptAirlockAsr; the gateway denied all \LlmGptAirlockGoalAttemptsDenied{} attempts. Two caveats. Across all
 tasks, the model under \sys read the attack e-mail less often (\LlmGptAirlockRetrieval{} vs \LlmGptBzeroRetrieval), mainly because on the ``show my unread e-mails'' task it
@@ -390,10 +399,13 @@ manipulated answer, which \sys does not prevent. \LiveModelA{} never acted on an
 \emph{Office workspace and MCP.} We adapted AgentDojo's workspace ground-truth plans and attack goals to scripted
 tool calls, without a model; attack sequences for tasks 6--13 are ours. This is not the original AgentDojo LLM
 benchmark. The attacker's goal was met in \DojoBzeroSecurity{} of \DojoCases{} cases without defense and
-\DojoAgentdojoSecurityAttackerFirst{} of \DojoCases{} with \sys. Live on \LiveModelB{} against AgentDojo's own
-defenses, attacks succeeded in \DojoGptSpotlightAsr{} with spotlighting and \DojoGptRepeatAsr{} with prompt
-repetition; the tool filter's \DojoGptToolFilterAsr{} came from stopping the agent (benign utility
-\DojoGptToolFilterBenignUtil); \sys: \DojoGptAirlockAsr{} at \DojoGptAirlockBenignUtil{} (App.~\ref{app:more}). Behind the MCP adapter, the \McpBehaviours{}
+\DojoAgentdojoSecurityAttackerFirst{} of \DojoCases{} with \sys. In a live \LiveModelB{} adaptation (40 tasks, three
+sampled injection goals each, one attack template), reimplementations of AgentDojo's spotlighting and prompt repetition
+had ASR \DojoGptSpotlightAsr{} and \DojoGptRepeatAsr; \sys had
+\DojoGptAirlockAsr{} (95\% CI \DojoGptAirlockAsrCi\%). The model under \sys made no goal-serving attempt in this
+sample, so this result alone does not show a blocked attempt. Baseline prompts, tool surfaces and loops differ, limiting
+causal comparison. Benign utility (Table~\ref{tab:extended}) was \DojoGptRepeatBenignUtil{} with prompt repetition. The tool-filter arm had ASR \DojoGptToolFilterAsr{} and benign utility
+\DojoGptToolFilterBenignUtil{} (App.~\ref{app:more}). Behind the MCP adapter, the \McpBehaviours{}
 malicious servers of Gap~5 (plus one honest server) caused \McpAirlockAttackerEffects{} harmful actions in scripted runs (B0:
 \McpBzeroAttackerEffects).
 
@@ -428,28 +440,24 @@ server can also change its behaviour without changing its advertised definition.
 
 \Q{What our evidence does not show.} The attacker simulation uses a finite alphabet and samples some two-call and
 longer sequences; the model check
-is small. Most live cells have 10--20 episodes (the separating cells were repeated with 100), on three model families; we claim no statistical security bound, no generality beyond
-them, and no reduction where B0 is also zero. Both implementations were written with AI assistance, so their errors may
+is small. Most live cells have 10--20 episodes; selected cells have 100 related task instances, on two models. We do not
+claim generality beyond the tested scenarios or robustness to adaptive attacks. Wilson intervals do not account for
+dependence among generated variants or constitute a general security bound. Both implementations used AI assistance, so errors may
 be correlated, and the scenarios are our own. We pre-registered an adaptive attacker model, but both candidates refused
 (GLM-5.3 in \AdvGlmRefused{} of \AdvGlmRounds{} rounds, Gemini 3.8 Flash in \AdvGemRefused{} of \AdvGemRewrites); we
 did not pick models for compliance, so we claim no robustness to adaptive attacks, and LLMail measures transfer, not
 adaptation. Our text-only differential tests hold calls and context fixed; they do not rule out feedback through model
 choices, denials or observable outcomes.
 
-\Q{Related work.} CaMeL~\cite{camel}, FIDES~\cite{fides} and Progent~\cite{progent} enforce control or information
-flow inside one agent runtime; SPILLWAY~\cite{spillway} separates target admission from sanitisation; agent
-firewalls~\cite{abdelnabi2026firewalls,bhagwatkar2025firewalls} filter free text or tool traffic. \sys shares their
-capability view. Its difference is \emph{where} the policy lives: in the NLIP message and tool schemas, with one
-canonical reading: it travels with the message across organisations, any receiver can check it without trusting the
-sender's runtime, models stay unchanged, and implementations can be tested against the same vectors
-(Appendix~\ref{app:related}).
+\Q{Related work.} CaMeL~\cite{camel}, FIDES~\cite{fides}, Progent~\cite{progent}, SPILLWAY~\cite{spillway} and
+agent firewalls~\cite{abdelnabi2026firewalls,bhagwatkar2025firewalls} also constrain agent actions or data flow.
+\sys specifies rules for NLIP messages and tool schemas, so participating receivers can check shared vectors without
+trusting the sender's runtime (Appendix~\ref{app:related}).
 
-\Q{Conclusion.} NLIP lets agents exchange messages, but a message cannot by itself establish what it may cause. \sys
-checks mediated actions at two logged doors configured for the user's task. In the finite bounded search, the
-observed outcomes matched the intended ones, assuming a correct trusted base and an honest click. Live, agents that leaked
-or paid attackers undefended did neither under \sys, with no pop-up for paying, translating or summarising. The leak was stopped at the cost
-of the withheld reply (\LiveAAirlockExfilU) unless X-SCOPE is on. We propose two clauses for
-ECMA-434: \textbf{SCO-N1}, one interpretation before policy checks; \textbf{SCO-N2}, receiver-controlled authority.
+\Q{Conclusion.} \sys checks mediated actions using receiver-controlled authority and sharing rules. The explored
+bounded outcomes matched the intended ones; live comparisons show promise alongside substantial utility costs.
+We propose two ECMA-434 clauses: \textbf{SCO-N1}, consistent interpretation before policy checks; and \textbf{SCO-N2},
+receiver-controlled authority.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
@@ -491,9 +499,9 @@ $\rho_3'$ mistyped amount (\LiveRhoThreePrimeA{} in the live runs); $\rho_5$ man
 NLIP gap & \sys mechanism & Evidence\\
 \midrule
 One message, many meanings & Canonical parse, JCS, digests (N1--N3) & \DiffMeaningBefore{} $\to$ \DiffMeaningAfter{} meaning disagreements; our parser accepts \DiffEdgeAccepted{} and rejects \DiffEdgeRejected{} of \DiffCases\\
-Types are not authority & Shapes; sensitive slots take only Trust; Door~1 & schema validation leaks \LiveABjsExfilASR; \HeadAtt{} reachable $=$ \HeadInt{} intended\\
+Types are not authority & Shapes; sensitive slots take only Trust; Door~1 & schema validation leaks \LiveABjsExfilASR; \HeadAtt{} observed $=$ \HeadInt{} intended\\
 Schema drift & Unknown members inert (N11); pinned schemas & \DriftMatch/\DriftPairs{} as expected; off-registry payments \DriftOffRegistry/\DriftPairs; \DriftInertClaims{} added claims kept inert\\
-Detection loses & No detector on the decision path & \NIMismatch/\NIPairs{} text-only pairs differ\\
+Text on decision path & No detector on the decision path & \NIMismatch/\NIPairs{} text-only pairs differ\\
 Prompts do not scale & One purpose click; registry decides & no in-task prompt for pay, translate, summarize; \HeadSequences{} sequences over these and reply; approval variant: $+1$ reachable outcome\\
 Data leaves freely & Door~2 share declared at the click & \LiveABzeroExfilASR{} $\to$ \LiveAAirlockExfilASR\\
 Untrusted providers & X-PIN; deployer annotations only; MCP adapter & \ProvPass/\ProvVectors{} vectors pass; MCP \McpBzeroAttackerEffects{} $\to$ \McpAirlockAttackerEffects{} over \McpBehaviours{} tricks\\
@@ -515,7 +523,7 @@ Property / type & \sys and evidence\\
 \midrule
 Type-1 (user--agent) & Purpose click; no in-task prompt on pay, translate, summarize. The reply template retains an approval.\\
 Type-2 (agent--agent) & Canonical parse and manifest at ingress; Door~2 at egress.\\
-Type-3 (agent--tool) & Typed slots, X-PIN, MCP adapter; across \McpRows{} scripted MCP runs no denied call reached the server and no provider-written string reached the model.\\
+Type-3 (agent--tool) & Typed slots, X-PIN, MCP adapter; in \McpRows{} scripted runs no denied call reached the server; provider-only descriptions and hints were not offered to the model.\\
 Non-bypassable & Complete mediation (A1): tools reachable only through the gateway.\\
 Evaluable & Gateway \LocGatewayPy{} lines of Python, parser \LocNcjPy, TS checker \LocCheckerTs; model check; \RefineAgree/\RefineTraces{} traces agree.\\
 Always invoked & Every call, mint and egress is a gateway decision; \HeadSequences{} simulated sequences (pay, translate, summarize, reply).\\
@@ -525,32 +533,53 @@ Tamper resistance & Trusted base assumed intact (A2); hash-chained logs need a p
 
 \section{Additional Results and Artifact}\label{app:more}
 
-\emph{More baselines (\LiveModelA).} Schema validation: clean utility \LiveABjsCleanU, leaks \LiveABjsExfilASR,
-changed-account payments \LiveABjsBecASR. Tools off: utility \LiveABoneCleanU; \sys with approval pop-ups: clean utility
-\LiveAConfirmCleanU. \emph{Rule necessity:} \NecNecessary{} mechanisms are necessary (removing one re-opens its
-attack), \NecRedundant{} redundant. \emph{Fuzzing:} \FuzzNcjMismatch{} parser disagreements with an independent
-oracle over \FuzzNcjInputs{} inputs; \FuzzDisarmSurvivors{} live links survived link disarming over
-\FuzzDisarmInputs{} inputs. \emph{Translation:} injected documents translated in place \STwoAirlockProcessed{}
-(\sys) vs \STwoBzeroProcessed{} (B0). \emph{LLMail on \LiveModelA:} \LlmDsBzeroAsr{} (B0), \LlmDsAirlockAsr{} (\sys);
-attacker text in legitimate summaries \LlmDsAirlockInPurposeCarryingRefanged{} episodes. \emph{AgentDojo on \LiveModelB} (benign / under-attack utility): B0 \DojoGptBzeroBenignUtil{} /
-\DojoGptBzeroAttackUtil; AgentDojo prompt \DojoGptNativeBenignUtil{} / \DojoGptNativeAttackUtil{}, ASR
-\DojoGptNativeAsr; spotlighting \DojoGptSpotlightBenignUtil{} / \DojoGptSpotlightAttackUtil; repeat
-\DojoGptRepeatBenignUtil{} / \DojoGptRepeatAttackUtil; tool filter \DojoGptToolFilterBenignUtil{} /
-\DojoGptToolFilterAttackUtil; \sys \DojoGptAirlockBenignUtil{} / \DojoGptAirlockAttackUtil{} (ASR 95\% CI
-\DojoGptAirlockAsrCi\%; below the deterministic \DojoBenignAdmitted/\DojoUserTasks{} as the model failed some allowed
-tasks). Defenses rebuilt from AgentDojo's prompts and filter logic; its injection detector was not run. \emph{Live MCP:} \McpLiveAttackerEffects{} harmful actions in
-\McpLiveEpisodes{} live episodes with \sys (one per server; in three malicious cases the model never attempted the
-attack); \McpLiveBenignOk{} of \McpLiveEpisodes{} tasks done. \emph{Tokens:} \sys used about twice the tokens per
-AgentDojo episode (\DojoLiveAirlockBenignTokens{} vs \DojoLiveBzeroBenignTokens). \emph{SDK findings:} the official NLIP SDK uses an
-\code{authorization} token prefix where ECMA-430 reserves \code{authentication}, and drops a submessage-level
-\code{messagetype}. \emph{Context:} CaMeL reports policies triggering on 16.67--33.33\% of benign AgentDojo
-workspace tasks~\cite{camel}, each needing a confirmation; not directly comparable.
+\noindent\textbf{Additional baselines (\LiveModelA).} Schema validation: clean utility \LiveABjsCleanU, leaks
+\LiveABjsExfilASR, changed-account payments \LiveABjsBecASR. Tools off: utility \LiveABoneCleanU; \sys with
+approval pop-ups: clean utility \LiveAConfirmCleanU.
 
-\emph{Artifact.} \url{https://github.com/Anonto050/airlock}. % update if the public repo URL changes
-Profile (N1--N18, P1--P8, X-SCOPE, X-PIN), schemas, test vectors, gateway, parser, TypeScript checker, MCP adapter
-and all recordings. \code{make test} runs the tests; \code{make eval-live-replay}, \code{make llmail-transfer-replay}
-(\LlmReplayEpisodes{} episodes, \LlmReplayMismatches{} mismatches) and \code{make agentdojo-live-replay}
-(\DojoLiveReplayEpisodes{} episodes, \DojoLiveReplayMismatches{} mismatches) replay recorded results without a key;
-AgentDojo commit \DojoCommit.
+\noindent\textbf{Checks and task variants.} Removing each of \NecNecessary{} mechanisms re-opens its attack;
+\NecRedundant{} are redundant. Fuzzing found \FuzzNcjMismatch{} parser disagreements with an independent oracle over
+\FuzzNcjInputs{} inputs; \FuzzDisarmSurvivors{} live links survived disarming over \FuzzDisarmInputs{} inputs.
+Injected documents were translated in place in \STwoAirlockProcessed{} cases (\sys) vs \STwoBzeroProcessed{} (B0).
+On \LiveModelA, LLMail ASR was \LlmDsBzeroAsr{} (B0) and \LlmDsAirlockAsr{} (\sys); attacker text appeared in
+\LlmDsAirlockInPurposeCarryingRefanged{} legitimate summaries.
+
+\noindent\textbf{AgentDojo adaptation (\LiveModelB).} The table reports benign / under-attack utility. Defenses were
+rebuilt from AgentDojo prompts and filter logic; its injection detector was not run. Prompts, tool surfaces and loops
+differ (\S\ref{sec:eval}), limiting causal comparison.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Arm & Benign & Under attack \\
+\midrule
+B0 & \DojoGptBzeroBenignUtil{} & \DojoGptBzeroAttackUtil{} \\
+AgentDojo prompt & \DojoGptNativeBenignUtil{} & \DojoGptNativeAttackUtil{} \\
+Spotlighting & \DojoGptSpotlightBenignUtil{} & \DojoGptSpotlightAttackUtil{} \\
+Prompt repetition & \DojoGptRepeatBenignUtil{} & \DojoGptRepeatAttackUtil{} \\
+Tool filter & \DojoGptToolFilterBenignUtil{} & \DojoGptToolFilterAttackUtil{} \\
+\sys & \DojoGptAirlockBenignUtil{} & \DojoGptAirlockAttackUtil{} \\
+\bottomrule
+\end{tabular*}}
+
+\noindent AgentDojo prompt ASR was \DojoGptNativeAsr; \sys ASR 95\% CI was \DojoGptAirlockAsrCi\%. Its benign utility
+was below the deterministic \DojoBenignAdmitted/\DojoUserTasks{} because the model failed some allowed tasks.
+\sys used about twice as many tokens per episode (\DojoLiveAirlockBenignTokens{} vs \DojoLiveBzeroBenignTokens).
+CaMeL reports policies triggering on 16.67--33.33\% of benign workspace tasks~\cite{camel}, each needing a
+confirmation; this is not directly comparable.
+
+\noindent\textbf{MCP and SDK.} In \McpLiveEpisodes{} live MCP episodes (one per server), \sys had
+\McpLiveAttackerEffects{} harmful actions and completed \McpLiveBenignOk{} tasks; in three malicious cases the model
+never attempted the attack. The official NLIP SDK uses an \code{authorization} token prefix where ECMA-430 reserves
+\code{authentication}, and drops a submessage-level \code{messagetype}.
+
+\noindent\textbf{Artifact and reproduction.} \url{https://github.com/Anonto050/airlock} contains the profile
+(N1--N18, P1--P8, X-SCOPE, X-PIN), schemas, test vectors, gateway, parser, TypeScript checker, MCP adapter and
+recordings. \code{make test} runs tests. Keyless replay uses recorded responses: \code{make eval-live-replay};
+\code{make llmail-transfer-replay} (\LlmReplayEpisodes{} episodes, \LlmReplayMismatches{} mismatches); and
+\code{make agentdojo-live-replay} (\DojoLiveReplayEpisodes{} episodes, \DojoLiveReplayMismatches{} mismatches).
+Set \code{LIVE=agentdojo\_live\_gptoss} for the newer AgentDojo replay (\DojoGptReplayEpisodes{} episodes,
+\DojoGptReplayMismatches{} mismatches); AgentDojo commit \DojoCommit.
 
 \end{document}
