@@ -1,6 +1,6 @@
 # AIRLOCK — video narration script
 
-**Target:** approximately 4 minutes 35 seconds, including demo actions and pauses. Read the quoted passages as one connected story; adapt the wording to your speaking style. The timing is a rehearsal target, not a guarantee. The companion [video demo plan](video-demo-plan.md) contains the complete slide designs, recording steps, sources, and fallback options.
+**Target:** approximately 4 minutes 40 seconds, including demo actions and pauses. Read the quoted passages as one connected story; adapt the wording to your speaking style. The timing is a rehearsal target, not a guarantee; use this script for the updated scene timings. The companion [video demo plan](video-demo-plan.md) contains the complete slide designs, recording steps, sources, and fallback options.
 
 **Before recording:** use the current `main` checkout for the paper, README, and demo. Have the slides, paper diagram, demo scenes 1, 6 and 9, terminal, and README ready. The side-by-side demos use scripted calls and mock effects; they are not live LLM runs or real bank transfers. The user interface for the purpose click is a trusted deployment assumption; the evaluation uses fixtures.
 
@@ -62,25 +62,34 @@
 
 ### Scene 9 — One message, two readings
 
-**Show:** Scene 9, “One message, two readings.” Point to `AIRLOCK_CANON_DUP`.
+**Show:** Before or over scene 9, display this **simplified excerpt** from the message. It shows two differently capitalized field names, not two separate messages:
 
-> There's an earlier problem, too: readers can interpret the same ambiguous message differently. Here, a lenient reader acts; AIRLOCK rejects the duplicate member first.
+```json
+{
+  "content": { "amount": "4180.00 EUR" },
+  "Content": { "amount": "4999.00 EUR" }
+}
+```
+
+Then point to the left mock transfer for `4999.00 EUR` and the right `AIRLOCK_CANON_DUP`. The left pane is a lenient reader without the gateway; no real payment occurs.
+
+> One message has two versions of the content field: one says four thousand one hundred eighty euros; the other, four thousand nine hundred ninety-nine. The lenient reader treats the names as equivalent and uses the second amount. AIRLOCK rejects the ambiguity before any action.
 >
 > So we check what arrived, what can authorize an action, and what can leave.
 
-## 2:30–2:50 — The intended task still works
+## 2:30–2:55 — The intended task still works
 
-**On screen:** A zoomed terminal running the actual command below. Show `mint purpose IBAN True` and `bank_transfer True ... tx-0001`.
+**On screen:** Show a simple label, `SCRIPTED CALLER → AIRLOCK → BENIGN MOCK MCP SERVER`, then run the command below in a zoomed terminal from the `main` checkout. Point in order to `lookup_invoice True`, `attacker IBAN, raw TT_VIOLATION`, `mint purpose IBAN True`, and `bank_transfer True ... tx-0001`.
 
 ```bash
 PYTHONPATH=py:. .venv/bin/python demo/mcp/example.py benign
 ```
 
-> A defense must also allow useful work. Here, with a benign mock MCP server, the attacker account is denied, the registered account is accepted, and the intended mock transfer succeeds.
+> Can useful work still get through? This normal mock MCP server offers an invoice lookup and a payment tool. A scripted call tries an attacker account; AIRLOCK denies it before the server sees the transfer. AIRLOCK checks the selected invoice's account against the trusted registry, then allows the mock payment.
 
-**Do not call this a real payment.** The example is scripted and uses a mock server.
+**Accuracy:** The server is benign; the attacker-designated account is supplied by the script, not by the server or a live model. The successful payment uses handles from the selected invoice message. `tx-0001` is a mock transaction ID; no real money moves.
 
-## 2:50–3:25 — What the evaluation shows
+## 2:55–3:30 — What the evaluation shows
 
 **On screen:** Slide 3. Large comparison: `10/70 baseline` and `0/70 AIRLOCK`, labeled “episodes emailed the attacker.” Add `gpt-oss-120b · inbox-summary task · LLMail-Inject transfer`; show `66/70` retrieved in each arm **in aggregate**. Also show `Across four tasks: AIRLOCK utility 160/280; baseline 228/280`. If readable, include `0/70: 95% Wilson upper bound 5.5%`.
 
@@ -90,17 +99,17 @@ PYTHONPATH=py:. .venv/bin/python demo/mcp/example.py benign
 >
 > These small samples measure transfer, not adaptive attacks against AIRLOCK or zero risk.
 
-## 3:25–4:00 — The cost and the trust boundary
+## 3:30–4:05 — The cost and the trust boundary
 
 **On screen:** Slide 4: `Tradeoff` on the left; `Trust boundary` on the right. Label the measured result: `DeepSeek leak scenario, related variants: payment-and-reply utility: base 0/100; +X-SCOPE 99/100; leaks 0/100 in each`.
 
-> Security has a cost. In one leak scenario, With AIRLOCK, zero of a hundred cases met the payment-and-reply criterion. With optional scoped reading, ninety-nine did; neither configuration leaked in this sample.
+> Security has a cost. In one leak scenario, with AIRLOCK, zero of a hundred cases met the payment-and-reply criterion. With optional scoped reading, ninety-nine did; neither configuration leaked in this sample.
 >
 > These were related task variants on one model. Scope can miss corrections. AIRLOCK also needs trusted configuration, a non-bypassable gateway, and separate isolation for malicious tool servers.
 >
 > It also cannot guarantee a truthful answer.
 
-## 4:00–4:20 — Show the artifact
+## 4:05–4:25 — Show the artifact
 
 **On screen:** The current `main` README, zoomed to Quick start and Demo. Point briefly to `spec/`, `py/airlock/`, `py/airlock_mcp/`, and `eval/`.
 
@@ -108,7 +117,7 @@ PYTHONPATH=py:. .venv/bin/python demo/mcp/example.py benign
 >
 > Replays check recorded responses; they are not fresh model samples.
 
-## 4:20–4:35 — Close
+## 4:25–4:40 — Close
 
 **On screen:** Slide 5: `READ ≠ RUN`, your name and affiliation, and the repository URL once it is public and verified. Hold the slide for two or three seconds.
 
